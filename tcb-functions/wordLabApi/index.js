@@ -141,6 +141,15 @@ async function findOne(collection, where) {
   return (result.data || [])[0] || null;
 }
 
+async function updateActiveTeacherUnit(id, teacherId, changes) {
+  const result = await db.collection(UNITS).where({ _id: id, teacher_id: teacherId, status: _.neq('deleted') }).update(changes);
+  if (result.updated !== 1) {
+    const error = new Error('单元已删除或不可修改，请刷新工作台。');
+    error.status = 409;
+    throw error;
+  }
+}
+
 async function queryRows(collection, where, max = 500) {
   const rows = [];
   for (let offset = 0; offset < max; offset += 100) {
@@ -434,7 +443,7 @@ async function handleTeacherListUnits(event, body) {
   if (!session) return response(event, 401, { ok: false, error: '登录已失效，请重新登录。' });
   const teacherId = session.role === 'admin' ? cleanText(body.teacherId, 64) : session.teacher_id;
   if (!teacherId) return response(event, 400, { ok: false, error: '请选择教师。' });
-  const result = (await queryRows(UNITS, { teacher_id: teacherId }, 200)).filter(belongsToProject);
+  const result = (await queryRows(UNITS, { teacher_id: teacherId, status: _.neq('deleted') }, 200)).filter(belongsToProject);
   const parsedWords = result.map((unit) => cleanWords(parseJson(unit.words_json || '[]', [])));
   const urls = await temporaryUrlMap(parsedWords.flatMap((words) => words.flatMap(audioIdsForWord)));
   const rows = result.map((unit, index) => {
@@ -539,6 +548,7 @@ async function handleTeacherSaveUnit(event, body) {
   const id = cleanText(body.id, 64) || randomUUID();
   const existing = await getDocument(UNITS, id);
   if (existing && (!belongsToProject(existing) || existing.teacher_id !== session.teacher_id)) return response(event, 403, { ok: false, error: '无权修改此单元。' });
+  if (existing?.status === 'deleted') return response(event, 409, { ok: false, error: '单元已删除，请先撤销删除。' });
   let shareCode = existing?.share_code || '';
   if (!shareCode) {
     for (let tries = 0; tries < 8 && !shareCode; tries += 1) {
@@ -554,7 +564,8 @@ async function handleTeacherSaveUnit(event, body) {
     status: existing?.status === 'published' ? 'draft' : (existing?.status || 'draft'),
     created_at: existing?.created_at || now, updated_at: now, published_at: existing?.published_at || null,
   };
-  await db.collection(UNITS).doc(id).set(record);
+  if (existing) await updateActiveTeacherUnit(id, session.teacher_id, record);
+  else await db.collection(UNITS).doc(id).set(record);
   return response(event, 200, { ok: true, unit: { ...record, words, words_json: undefined, demoCount: words.filter((word) => word.audio_file_id).length } });
 }
 
@@ -575,6 +586,7 @@ async function handleTeacherSmartImport(event, body) {
   const id = cleanText(body.id, 64) || randomUUID();
   const existing = await getDocument(UNITS, id);
   if (existing && (!belongsToProject(existing) || existing.teacher_id !== session.teacher_id)) return response(event, 403, { ok: false, error: '无权修改此单元。' });
+  if (existing?.status === 'deleted') return response(event, 409, { ok: false, error: '单元已删除，请先撤销删除。' });
   const existingWords = cleanWords(parseJson(existing?.words_json || '[]', []));
   const existingMap = new Map(existingWords.map((word) => [word.word.toLowerCase(), word]));
   const lookups = await Promise.all(entries.map(async ({ term, meaning: meaningOverride }) => {
@@ -619,7 +631,14 @@ async function handleTeacherSmartImport(event, body) {
     status: existing?.status === 'published' ? 'draft' : (existing?.status || 'draft'),
     created_at: existing?.created_at || now, updated_at: now, published_at: existing?.published_at || null,
   };
-  await db.collection(UNITS).doc(id).set(record);
+  try {
+    if (existing) await updateActiveTeacherUnit(id, session.teacher_id, record);
+    else await db.collection(UNITS).doc(id).set(record);
+  } catch (error) {
+    const newFiles = lookups.filter((item) => item.ok && !item.reused).flatMap((item) => audioIdsForWord(item.word));
+    if (newFiles.length) await app.deleteFile({ fileList: newFiles }).catch(() => undefined);
+    throw error;
+  }
   const keptIds = new Set(words.flatMap(audioIdsForWord));
   const removedFiles = existingWords.flatMap(audioIdsForWord).filter((fileId) => fileId && !keptIds.has(fileId));
   if (removedFiles.length) await app.deleteFile({ fileList: removedFiles }).catch(() => undefined);
@@ -633,7 +652,7 @@ async function handleTeacherUploadReference(event, body) {
   const session = await validSession(body.token, ['teacher']);
   if (!session) return response(event, 401, { ok: false, error: '登录已失效，请重新登录。' });
   const unit = await getDocument(UNITS, cleanText(body.unitId, 64));
-  if (!unit || !belongsToProject(unit) || unit.teacher_id !== session.teacher_id) return response(event, 404, { ok: false, error: '没有找到这个单元。' });
+  if (!unit || !belongsToProject(unit) || unit.teacher_id !== session.teacher_id || unit.status === 'deleted') return response(event, 404, { ok: false, error: '没有找到这个单元。' });
   const audio = decodeAudio(body.audio);
   if (!audio) return response(event, 400, { ok: false, error: '示范音频无效或超过2MB。' });
   const words = cleanWords(parseJson(unit.words_json || '[]', []));
@@ -646,7 +665,12 @@ async function handleTeacherUploadReference(event, body) {
   words[wordIndex].audio_file_id = upload.fileID;
   words[wordIndex].audio_file_ids = [upload.fileID];
   words[wordIndex].audio_type = audio.type;
-  await db.collection(UNITS).doc(unit.id).update({ words_json: JSON.stringify(words), status: 'draft', updated_at: Date.now() });
+  try {
+    await updateActiveTeacherUnit(unit.id, session.teacher_id, { words_json: JSON.stringify(words), status: 'draft', updated_at: Date.now() });
+  } catch (error) {
+    await app.deleteFile({ fileList: [upload.fileID] }).catch(() => undefined);
+    throw error;
+  }
   if (oldFileIds.length) await app.deleteFile({ fileList: oldFileIds }).catch(() => undefined);
   return response(event, 200, { ok: true, fileId: upload.fileID });
 }
@@ -655,12 +679,12 @@ async function handleTeacherPublish(event, body) {
   const session = await validSession(body.token, ['teacher']);
   if (!session) return response(event, 401, { ok: false, error: '登录已失效，请重新登录。' });
   const unit = await getDocument(UNITS, cleanText(body.unitId, 64));
-  if (!unit || !belongsToProject(unit) || unit.teacher_id !== session.teacher_id) return response(event, 404, { ok: false, error: '没有找到这个单元。' });
+  if (!unit || !belongsToProject(unit) || unit.teacher_id !== session.teacher_id || unit.status === 'deleted') return response(event, 404, { ok: false, error: '没有找到这个单元。' });
   const words = cleanWords(parseJson(unit.words_json || '[]', []));
   const missing = words.filter((word) => !audioIdsForWord(word).length).map((word) => word.word);
   if (missing.length) return response(event, 400, { ok: false, error: `这些单词还没有自动获取到词典发音，请检查拼写后重新智能添加：${missing.slice(0, 8).join('、')}${missing.length > 8 ? '等' : ''}` });
   const publishedAt = Date.now();
-  await db.collection(UNITS).doc(unit.id).update({ status: 'published', published_at: publishedAt, updated_at: publishedAt });
+  await updateActiveTeacherUnit(unit.id, session.teacher_id, { status: 'published', published_at: publishedAt, updated_at: publishedAt });
   return response(event, 200, { ok: true, shareCode: unit.share_code });
 }
 
@@ -957,6 +981,29 @@ async function handleAdminSetTeacherActive(event, body) {
   return response(event, 200, { ok: true });
 }
 
+async function handleTeacherDeleteUnit(event, body) {
+  const session = await validSession(body.token, ['teacher']);
+  if (!session) return response(event, 401, { ok: false, error: '登录已失效，请重新登录。' });
+  const unit = await getDocument(UNITS, cleanText(body.unitId, 80));
+  if (!unit || !belongsToProject(unit) || unit.teacher_id !== session.teacher_id) return response(event, 404, { ok: false, error: '没有找到您的单元。' });
+  if (unit.status !== 'deleted') {
+    const now = Date.now();
+    await db.collection(UNITS).where({ _id: unit.id, teacher_id: session.teacher_id, status: _.neq('deleted') }).update({ status: 'deleted', deleted_at: now, updated_at: now });
+  }
+  return response(event, 200, { ok: true });
+}
+
+async function handleTeacherRestoreUnit(event, body) {
+  const session = await validSession(body.token, ['teacher']);
+  if (!session) return response(event, 401, { ok: false, error: '登录已失效，请重新登录。' });
+  const unit = await getDocument(UNITS, cleanText(body.unitId, 80));
+  if (!unit || !belongsToProject(unit) || unit.teacher_id !== session.teacher_id) return response(event, 404, { ok: false, error: '没有找到您的单元。' });
+  if (unit.status === 'deleted') {
+    await db.collection(UNITS).where({ _id: unit.id, teacher_id: session.teacher_id, status: 'deleted' }).update({ status: 'draft', deleted_at: null, updated_at: Date.now() });
+  }
+  return response(event, 200, { ok: true });
+}
+
 async function handleAdminDeleteUnit(event, body) {
   const session = await validSession(body.token, ['admin']);
   if (!session) return response(event, 401, { ok: false, error: '管理员登录已失效。' });
@@ -989,10 +1036,12 @@ exports.main = async (event) => {
     if (action === 'teacherListSharedUnits') return handleTeacherListSharedUnits(event, body);
     if (action === 'teacherGetSharedUnit') return handleTeacherGetSharedUnit(event, body);
     if (action === 'teacherCloneUnit') return handleTeacherCloneUnit(event, body);
-    if (action === 'teacherSaveUnit') return handleTeacherSaveUnit(event, body);
-    if (action === 'teacherSmartImport') return handleTeacherSmartImport(event, body);
-    if (action === 'teacherUploadReference') return handleTeacherUploadReference(event, body);
-    if (action === 'teacherPublishUnit') return handleTeacherPublish(event, body);
+    if (action === 'teacherDeleteUnit') return await handleTeacherDeleteUnit(event, body);
+    if (action === 'teacherRestoreUnit') return await handleTeacherRestoreUnit(event, body);
+    if (action === 'teacherSaveUnit') return await handleTeacherSaveUnit(event, body);
+    if (action === 'teacherSmartImport') return await handleTeacherSmartImport(event, body);
+    if (action === 'teacherUploadReference') return await handleTeacherUploadReference(event, body);
+    if (action === 'teacherPublishUnit') return await handleTeacherPublish(event, body);
     if (action === 'studentGetUnit') return handleStudentGetUnit(event, body);
     if (action === 'studentStart') return await handleStudentStart(event, body);
     if (action === 'recognizeWordChunk') return handleRecognizeWordChunk(event, body);
@@ -1008,7 +1057,7 @@ exports.main = async (event) => {
     if (action === 'adminDeleteUnit') return handleAdminDeleteUnit(event, body);
     return response(event, 404, { ok: false, error: '未知操作。' });
   } catch (error) {
-    if (error?.status === 401) return response(event, 401, { ok: false, error: error.message });
+    if (error?.status === 401 || error?.status === 409) return response(event, error.status, { ok: false, error: error.message });
     console.error('wordLab API failed', error?.stack || error?.message || error);
     return response(event, 500, { ok: false, error: '服务暂时不可用，请稍后重试。' });
   }

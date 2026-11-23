@@ -150,6 +150,11 @@ select:focus-visible {
   background: white;
   color: #334155;
 }
+.word-secondary.word-danger {
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: #be123c;
+}
 .word-record {
   background: #e0e7ff;
   color: #3730a3;

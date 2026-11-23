@@ -19,6 +19,8 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
+  Undo2,
   Users,
   Volume2,
   X,
@@ -997,6 +999,9 @@ function TeacherApp({ add }: { add: boolean }) {
   const [expanded, setExpanded] = useState('');
   const [notice, setNotice] = useState('');
   const [qrUnit, setQrUnit] = useState<UnitRow | null>(null);
+  const [unitActionId, setUnitActionId] = useState('');
+  const [deleteTargetId, setDeleteTargetId] = useState('');
+  const [deletedUnit, setDeletedUnit] = useState<UnitRow | null>(null);
   async function load() {
     setLoading(true);
     const token = getWordToken();
@@ -1086,6 +1091,37 @@ function TeacherApp({ add }: { add: boolean }) {
     window.history.replaceState(window.history.state, '', url);
     void load();
   }
+  async function deleteUnit(unit: UnitRow) {
+    setUnitActionId(unit.id);
+    try {
+      await wordRequest('teacherDeleteUnit', { unitId: unit.id }, getWordToken());
+      setUnits((current) => current.filter((item) => item.id !== unit.id));
+      setSharedUnits((current) => current.filter((item) => item.id !== unit.id));
+      setExpanded((current) => current === unit.id ? '' : current);
+      setDeletedUnit(unit);
+      setDeleteTargetId('');
+      setNotice(`已删除“${unit.title}”。已有学生练习记录保留。`);
+    } catch (requestError) {
+      setNotice(requestError instanceof Error ? requestError.message : '删除失败，请重试。');
+    } finally {
+      setUnitActionId('');
+    }
+  }
+  async function restoreUnit() {
+    if (!deletedUnit) return;
+    const unit = deletedUnit;
+    setUnitActionId(unit.id);
+    try {
+      await wordRequest('teacherRestoreUnit', { unitId: unit.id }, getWordToken());
+      setDeletedUnit(null);
+      setNotice(`已恢复“${unit.title}”为草稿，需要使用时请重新发布。`);
+      await load();
+    } catch (requestError) {
+      setNotice(requestError instanceof Error ? requestError.message : '恢复失败，请重试。');
+    } finally {
+      setUnitActionId('');
+    }
+  }
   async function logout() {
     if (getTeacherSession()) await signOutTeacher();
     else {
@@ -1130,6 +1166,12 @@ function TeacherApp({ add }: { add: boolean }) {
           <p className="mt-4 rounded-2xl bg-cyan-50 px-4 py-3 text-sm font-bold text-cyan-950">
             {notice}
           </p>
+        )}
+        {deletedUnit && (
+          <button type="button" onClick={() => void restoreUnit()} disabled={Boolean(unitActionId)} className="word-secondary mt-3 text-sm">
+            <Undo2 className="h-4 w-4" />
+            {unitActionId === deletedUnit.id ? '正在恢复…' : `撤销删除“${deletedUnit.title}”`}
+          </button>
         )}
         {loading && (
           <div className="grid place-items-center py-24 text-indigo-700">
@@ -1209,6 +1251,7 @@ function TeacherApp({ add }: { add: boolean }) {
                         <div className="flex flex-wrap gap-2">
                           <button
                             onClick={() => setEditing(unit)}
+                            disabled={unitActionId === unit.id}
                             className="word-secondary text-sm"
                           >
                             <Sparkles className="h-4 w-4" />
@@ -1234,6 +1277,7 @@ function TeacherApp({ add }: { add: boolean }) {
                           )}
                           <button
                             onClick={() => void publish(unit)}
+                            disabled={unitActionId === unit.id}
                             className="word-primary text-sm"
                           >
                             <Radio className="h-4 w-4" />
@@ -1241,8 +1285,30 @@ function TeacherApp({ add }: { add: boolean }) {
                               ? '重新发布'
                               : '实时发布'}
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTargetId(unit.id)}
+                            disabled={Boolean(unitActionId)}
+                            aria-label={`删除词单“${unit.title}”`}
+                            className="word-secondary word-danger text-sm"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            {unitActionId === unit.id ? '正在删除…' : '删除'}
+                          </button>
                         </div>
                       </div>
+                      {deleteTargetId === unit.id && (
+                        <div className="border-t border-rose-200 bg-rose-50 p-5" role="group" aria-label={`确认删除“${unit.title}”`}>
+                          <p className="font-bold text-rose-950">确定删除“{unit.title}”吗？</p>
+                          <p className="mt-2 text-sm leading-6 text-rose-900">词单将从工作台和共享库移除，学生链接停用。已有练习记录保留，删除后可以撤销。</p>
+                          <div className="mt-4 flex flex-wrap gap-3">
+                            <button type="button" onClick={() => setDeleteTargetId('')} disabled={Boolean(unitActionId)} className="word-secondary text-sm">取消</button>
+                            <button type="button" onClick={() => void deleteUnit(unit)} disabled={Boolean(unitActionId)} className="word-secondary word-danger text-sm">
+                              {unitActionId === unit.id ? '正在删除…' : '确认删除'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                       {expanded === unit.id && (
                         <div className="border-t border-slate-200 bg-slate-50 p-5">
                           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
