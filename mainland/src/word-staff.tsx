@@ -580,7 +580,7 @@ function UnitEditor({
             rows={10}
             value={lines}
             onChange={(event) => setLines(event.target.value)}
-            className="word-input mt-2 h-auto resize-y py-3 text-base leading-7"
+            className="word-input word-import-textarea mt-2"
             placeholder={
               'carrier 载体\nleave behind 留下\nrailway locomotive | 铁道机车\nenergy storage technology'
             }
@@ -1077,8 +1077,13 @@ function TeacherApp({ add }: { add: boolean }) {
   }
   function applied(unit: UnitRow) {
     setNotice(`已把“${unit.title}”复制到您的工作台，可编辑后再发布。`);
+    setEditing(null);
+    setUnits((current) => [unit, ...current.filter((item) => item.id !== unit.id)]);
     setExpanded(unit.id);
     setTab('units');
+    const url = new URL(window.location.href);
+    url.searchParams.delete('action');
+    window.history.replaceState(window.history.state, '', url);
     void load();
   }
   async function logout() {
