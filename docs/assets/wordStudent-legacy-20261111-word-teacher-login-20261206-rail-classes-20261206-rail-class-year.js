@@ -1,0 +1,1 @@
+System.register(["./chunks/profile-api-legacy-20261111-word-teacher-login-20261206-rail-classes-20261206-rail-class-year.js","./chunks/word-main-legacy-20261111-word-teacher-login-20261206-rail-classes-20261206-rail-class-year.js"],function(e,n){return{setters:[function(e){},function(e){}],execute:function(){}}});
