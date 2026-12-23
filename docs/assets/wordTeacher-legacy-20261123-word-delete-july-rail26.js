@@ -1,0 +1,1 @@
+System.register(["./chunks/profile-api-legacy-20261123-word-delete-july-rail26.js","./chunks/word-main-legacy-20261123-word-delete-july-rail26.js"],function(e,n){return{setters:[function(e){},function(e){}],execute:function(){}}});
