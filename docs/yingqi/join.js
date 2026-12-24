@@ -7,6 +7,130 @@ const $=s=>document.querySelector(s),main=$('section')
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let active=false,last='',stage,timer,workKey=''
 main.insertAdjacentHTML('afterend','<p role="status" id="notice"></p><button id="retry" hidden>重新连接</button>')
+function voiceBox(line,student=false){
+ if(student&&!line)return ''
+ return '<section class="card voice" data-voice><div class="between"><div><h2>'+(student?'听一听，再跟读':'口语示范')+'</h2><small>'+(student?'自愿练习，不计入成绩。':'一句英文，最多 23 个词。可输入或用英语口述。')+'</small></div>'+(student?'':'<button type="button" data-a="asr">口述例句</button>')+'</div>'+
+ (student?'<p class="ref" lang="en">'+esc(line)+'</p>':'<textarea aria-label="英文示范句" rows="2" id="example" maxlength="130" lang="en">'+esc(line)+'</textarea>')+
+ '<div class="voice-btn"><button type="button" data-a="play">▶ 听范读</button><button type="button" data-a="assess">● '+(student?'开始跟读':'试读这句')+'</button></div>'+
+ '<div class="vmsg" role="status"></div><div class="vresult"></div><small>录音最多 10 秒，发送至腾讯云做语音识别或评测，平台不保存原始录音。'+(student?'老师可查看全班练习统计。':'不要录入个人信息。预设范读不消耗语音额度。')+'</small></section>'
+}
+function bindVoice(scope,request){
+ let clip,lastAudio,job,generation=0,cache=new Map(),utterance
+ const stop=()=>{
+  generation++
+  if(clip){const old=clip;clip=null;old.finish(false)}
+  lastAudio?.pause();lastAudio=null
+  if(utterance){window.speechSynthesis?.cancel();utterance=null}
+ }
+ function show(box,s){box.querySelector('.vmsg').textContent=s}
+ const setBusy=(box,busy,only)=>box.querySelectorAll('button[data-a]').forEach(b=>b.disabled=busy&&b!==only)
+ function pack(blocks,len,rate){
+  const raw=new Float32Array(len);let at=0
+  for(const b of blocks){raw.set(b,at);at+=b.length}
+  const step=rate/16000,n=Math.min(160000,Math.floor(len/step)),out=new DataView(new ArrayBuffer(n*2))
+  for(let i=0;i<n;i++){
+   const l=Math.floor(step*i),r=Math.max(l+1,Math.floor(step*(i+1)))
+   let v=0;for(let j=l;j<r;j++)v+=raw[j]||0
+   out.setInt16(i*2,Math.max(-32767,Math.min(32767,Math.round(v*32767/(r-l)))),true)
+  }
+  let s='';const bytes=new Uint8Array(out.buffer)
+  for(let i=0;i<bytes.length;i+=12000)s+=String.fromCharCode(...bytes.subarray(i,i+12000))
+  return btoa(s)
+ }
+ async function capture(box,b,id){
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('请用系统浏览器打开，允许麦克风后再试。')
+  let stream,source,meter,out,timer,blocks=[],len=0,ctx
+  const release=()=>{clearInterval(timer);if(meter)meter.onaudioprocess=null
+    for(const item of [source,meter,out])try{item?.disconnect()}catch{}
+    stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{})
+  }
+  try{
+   ctx=new (window.AudioContext||window.webkitAudioContext)()
+   await ctx.resume();stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true},video:false})
+   if(id!==generation||!box.isConnected){release();return}
+   source=ctx.createMediaStreamSource(stream);meter=ctx.createScriptProcessor(2048,1,1);out=ctx.createGain();out.gain.value=0
+   source.connect(meter);meter.connect(out);out.connect(ctx.destination)
+   const started=Date.now()
+   return await new Promise((resolve,reject)=>{
+     let done=false
+     const finish=keep=>{
+       if(done)return;done=true;clip=null
+       const hz=ctx.sampleRate;release()
+       if(!keep)return resolve()
+       if(len<hz*.55)return reject(Error('录音太短，请重新读一句。'))
+       try{resolve(pack(blocks,len,hz))}catch(e){reject(e)}
+     }
+     meter.onaudioprocess=e=>{const part=e.inputBuffer.getChannelData(0).slice();blocks.push(part);len+=part.length;if(len>=ctx.sampleRate*10)finish(true)}
+     clip={finish,box};setBusy(box,true,b);b.textContent='■ 说完了';b.classList.add('recording')
+     show(box,'正在聆听，请读英文。')
+     timer=setInterval(()=>{if(!box.isConnected||document.hidden)return finish(false)
+      const d=Math.ceil(10-(Date.now()-started)/1000)
+      if(d<=0)finish(true);else show(box,'正在录音 · 剩余 '+d+' 秒')},250)
+   })
+  }catch(e){release();throw e}
+ }
+ scope.addEventListener('click',async event=>{
+  const b=event.target.closest('button[data-a]');if(!b)return
+  const box=b.closest('[data-voice]')
+  if(clip?.box===box){clip.finish(true);return}
+  if(job===box)return
+  stop();job=box
+  const id=generation,op=b.dataset.a,label=b.textContent,input=box.querySelector('#example'),line=(input?.value??box.querySelector('.ref').textContent).trim()
+  const target=box.querySelector('.vresult');target.replaceChildren()
+  setBusy(box,true)
+  try{
+   if(op!=='asr'&&!line)throw Error('请先输入英文。')
+   if(op==='play'){
+    show(box,'正在准备英文范读…')
+    let model=cache.get(line)
+    if(!model){model=await request({audioOp:op,line});if(model.audio)cache.set(line,model)}
+    const data=model.audio
+    if(!data)throw Error('没有收到范读，请重试。')
+    if(id!==generation||!box.isConnected)return
+    const player=new Audio('data:audio/mpeg;base64,'+data);lastAudio=player
+    player.onended=()=>{if(id===generation)show(box,'范读结束，可以跟读了。')}
+    try{await player.play();show(box,model.builtin?'正在播放 · 课程范读':'正在播放 · 腾讯云英文范读')}catch{target.append(player);player.controls=true;show(box,'请点击播放器开始。')}
+    return
+   }
+   show(box,'请允许使用麦克风…')
+   const pcm=await capture(box,b,id)
+   if(!pcm||id!==generation||!box.isConnected){show(box,'已停止录音。');return}
+   setBusy(box,true);b.textContent='处理中…';b.classList.remove('recording')
+   show(box,op==='asr'?'正在转成英文…':'正在评测发音…')
+   const r=await request({audioOp:op,line,pcm})
+   if(id!==generation||!box.isConnected)return
+   if(op==='asr'){
+    const t=document.createElement('p');t.textContent=r.text
+    const use=document.createElement('button');use.type='button';use.textContent='用这句替换'
+    use.onclick=()=>{input.value=r.text.slice(0,130);input.dispatchEvent(new Event('input',{bubbles:true}));target.replaceChildren();show(box,'已填入，请核对后保存。')}
+    target.append(t,use);show(box,'识别结果请核对。')
+   }else if(r.mode==='asr'){
+    const heard=document.createElement('p'),hint=document.createElement('p')
+    heard.textContent='听到的句子　'+r.text
+    hint.textContent=r.words?.length?'再听一遍，核对这些词　'+r.words.join(' · '):'示范句中的词都识别到了。试试不看文字再读一次。'
+    target.append(heard,hint)
+    show(box,'跟读文本核对 · 对上 '+r.matched+' / '+r.total+' 个词。识别可能有误，不作发音评分。')
+   }else{
+    const scores=[['准确度',r.accuracy],['流利度',r.fluency],['完整度',r.complete]]
+    if(!scores.every(([,v])=>Number.isFinite(v)))throw Error('没有取得完整结果。')
+    target.innerHTML='<div class="vscore">'+scores.map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')+'</div>'
+    show(box,r.complete<80?'先放慢语速，读完句尾。':r.accuracy<78?'再听一遍，留意重音和词尾。':r.fluency<75?'试着按意群连读，减少逐词停顿。':'读得很完整，试着脱离文字再说一遍。')
+   }
+  }catch(e){show(box,e.name==='NotAllowedError'?'未获得麦克风权限。可继续听范读或输入文字。':e.name==='NotFoundError'?'未检测到麦克风。':e.message||'语音连接暂不可用。')
+   if(op==='play'&&window.speechSynthesis&&line){
+    const a=document.createElement('button');a.type='button';a.textContent='临时用设备朗读'
+    a.onclick=()=>{stop();const u=new SpeechSynthesisUtterance(line);utterance=u;u.lang='en-US';u.rate=.88;u.onstart=()=>show(box,'正在使用设备朗读');u.onend=()=>show(box,'设备朗读结束，可以跟读了。');u.onerror=()=>show(box,'此设备无法朗读英语，可直接跟读。');window.speechSynthesis.speak(u)};target.append(a)
+   }
+  }finally{b.textContent=label;b.classList.remove('recording');setBusy(box,false);if(job===box)job=null}
+ })
+ window.addEventListener('pagehide',stop)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+ return stop
+}
+
+const readStation=document.createElement('div');readStation.id='readStation';main.after(readStation);let lastLine='';
+const stopVoice=bindVoice(readStation,async obj=>{const r=await fetch(backend,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'englishStudio',op:'join',room,device,...obj})});const reply=await r.json();if(!r.ok||!reply.payload)throw Error(reply.error||'本轮课堂已关闭。');return reply.payload})
+function drawVoice(d){const line=d.closed||d.writing?'':d.voice||'';if(line===lastLine)return;stopVoice();lastLine=line;readStation.innerHTML=voiceBox(line,true)}
 function draft(){
  if(!$('#essay'))return
  const entry={essay:$('#essay').value,reason:$('#why')?.value,answers:[0,1,2,3,4].map(i=>$('#f'+i).value)}
@@ -39,7 +163,7 @@ async function send(extra={}){
   clearTimeout(tm)
   const json=await res.json()
   if(!res.ok)throw Error(json.error||'暂时无法提交，请重试。')
-  const d=json.payload
+  const d=json.payload;drawVoice(d)
   $('#notice').textContent='';$('#retry').hidden=true
   if(d.closed){clearInterval(timer);main.innerHTML='<h1>本轮已结束</h1><p>谢谢参与。</p>';return}
   const marker=JSON.stringify(d)
