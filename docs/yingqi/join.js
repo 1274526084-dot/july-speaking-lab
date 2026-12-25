@@ -11,8 +11,8 @@ function voiceBox(line,student=false){
  if(student&&!line)return ''
  return '<section class="card voice" data-voice><div class="between"><div><h2>'+(student?'听一听，再跟读':'口语示范')+'</h2><small>'+(student?'自愿练习，不计入成绩。':'一句英文，最多 23 个词。可输入或用英语口述。')+'</small></div>'+(student?'':'<button type="button" data-a="asr">口述例句</button>')+'</div>'+
  (student?'<p class="ref" lang="en">'+esc(line)+'</p>':'<textarea aria-label="英文示范句" rows="2" id="example" maxlength="130" lang="en">'+esc(line)+'</textarea>')+
- '<div class="voice-btn"><button type="button" data-a="play">▶ 听范读</button><button type="button" data-a="assess">● '+(student?'开始跟读':'试读这句')+'</button></div>'+
- '<div class="vmsg" role="status"></div><div class="vresult"></div><small>录音最多 10 秒，发送至腾讯云做语音识别或评测，平台不保存原始录音。'+(student?'老师可查看全班练习统计。':'不要录入个人信息。预设范读不消耗语音额度。')+'</small></section>'
+ '<div class="voice-btn"><button type="button" data-a="play">▶ 听范读</button><button type="button" data-a="slow">慢速听</button><button type="button" data-a="assess">● '+(student?'开始跟读':'试读这句')+'</button></div>'+
+ '<div class="vmsg" role="status"></div><div class="vmodel"></div><div class="vresult"></div><div class="vown"></div><small>录音最多 10 秒，发送至腾讯云识别或评测。仅当前页面可回听，平台不保存录音。'+(student?'老师可查看全班练习统计。':'请勿录入个人信息。预设范读不消耗语音额度。')+'</small></section>'
 }
 function bindVoice(scope,request){
  let clip,lastAudio,job,generation=0,cache=new Map(),utterance
@@ -23,6 +23,19 @@ function bindVoice(scope,request){
   if(utterance){window.speechSynthesis?.cancel();utterance=null}
  }
  function show(box,s){box.querySelector('.vmsg').textContent=s}
+ function replay(box,pcm){
+   const head=new ArrayBuffer(44),w=new DataView(head),len=atob(pcm).length
+   const chars=(at,s)=>[...s].forEach((c,i)=>w.setUint8(at+i,c.charCodeAt(0)))
+   chars(0,'RIFF');w.setUint32(4,36+len,true);chars(8,'WAVEfmt ')
+   w.setUint32(16,16,true);w.setUint16(20,1,true);w.setUint16(22,1,true)
+   w.setUint32(24,16000,true);w.setUint32(28,32000,true)
+   w.setUint16(32,2,true);w.setUint16(34,16,true);chars(36,'data');w.setUint32(40,len,true)
+   const a=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...new Uint8Array(head))+atob(pcm)))
+   a.controls=true;a.preload='metadata';a.setAttribute('aria-label','回听本次跟读')
+   a.onplay=()=>{if(lastAudio!==a){stop();lastAudio=a}}
+   const caption=document.createElement('small');caption.textContent='回听本次跟读'
+   box.querySelector('.vown').replaceChildren(caption,a)
+ }
  const setBusy=(box,busy,only)=>box.querySelectorAll('button[data-a]').forEach(b=>b.disabled=busy&&b!==only)
  function pack(blocks,len,rate){
   const raw=new Float32Array(len);let at=0
@@ -75,8 +88,12 @@ function bindVoice(scope,request){
   if(clip?.box===box){clip.finish(true);return}
   if(job===box)return
   stop();job=box
-  const id=generation,op=b.dataset.a,label=b.textContent,input=box.querySelector('#example'),line=(input?.value??box.querySelector('.ref').textContent).trim()
-  const target=box.querySelector('.vresult');target.replaceChildren()
+  const slow=b.dataset.a==='slow'
+  const id=generation,op=slow?'play':b.dataset.a,label=b.textContent,input=box.querySelector('#example'),line=(input?.value??box.querySelector('.ref').textContent).trim()
+  const target=box.querySelector('.vresult'),modelBox=box.querySelector('.vmodel')
+  let recorded
+  modelBox.replaceChildren()
+  if(op!=='play'){target.replaceChildren();box.querySelector('.vown').replaceChildren()}
   setBusy(box,true)
   try{
    if(op!=='asr'&&!line)throw Error('请先输入英文。')
@@ -88,15 +105,18 @@ function bindVoice(scope,request){
     if(!data)throw Error('没有收到范读，请重试。')
     if(id!==generation||!box.isConnected)return
     const player=new Audio('data:audio/mpeg;base64,'+data);lastAudio=player
+    player.defaultPlaybackRate=player.playbackRate=slow ? 0.8 : 1
+    player.onplay=()=>{if(lastAudio!==player){stop();lastAudio=player}}
     player.onended=()=>{if(id===generation)show(box,'范读结束，可以跟读了。')}
-    try{await player.play();show(box,model.builtin?'正在播放 · 课程范读':'正在播放 · 腾讯云英文范读')}catch{target.append(player);player.controls=true;show(box,'请点击播放器开始。')}
+    try{await player.play();show(box,(model.builtin?'正在播放 · 课程范读':'正在播放 · 腾讯云英文范读')+(slow?' · 0.8 倍速':''))}catch{if(id!==generation)return;modelBox.append(player);player.controls=true;show(box,'请点击播放器开始。')}
     return
    }
    show(box,'请允许使用麦克风…')
    const pcm=await capture(box,b,id)
    if(!pcm||id!==generation||!box.isConnected){show(box,'已停止录音。');return}
+   if(op==='assess')recorded=pcm
    setBusy(box,true);b.textContent='处理中…';b.classList.remove('recording')
-   show(box,op==='asr'?'正在转成英文…':'正在评测发音…')
+   show(box,op==='asr'?'正在转成英文…':'正在核对跟读…')
    const r=await request({audioOp:op,line,pcm})
    if(id!==generation||!box.isConnected)return
    if(op==='asr'){
@@ -108,22 +128,33 @@ function bindVoice(scope,request){
     const heard=document.createElement('p'),hint=document.createElement('p')
     heard.textContent='听到的句子　'+r.text
     hint.textContent=r.words?.length?'再听一遍，核对这些词　'+r.words.join(' · '):'示范句中的词都识别到了。试试不看文字再读一次。'
-    target.append(heard,hint)
-    show(box,'跟读文本核对 · 对上 '+r.matched+' / '+r.total+' 个词。识别可能有误，不作发音评分。')
+    const label=document.createElement('strong');label.textContent='跟读文本核对 · 对上 '+r.matched+' / '+r.total+' 个词'
+    target.append(label,heard,hint)
+    show(box,'识别可能有误，不作发音评分。')
    }else{
     const scores=[['准确度',r.accuracy],['流利度',r.fluency],['完整度',r.complete]]
     if(!scores.every(([,v])=>Number.isFinite(v)))throw Error('没有取得完整结果。')
     target.innerHTML='<div class="vscore">'+scores.map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')+'</div>'
     show(box,r.complete<80?'先放慢语速，读完句尾。':r.accuracy<78?'再听一遍，留意重音和词尾。':r.fluency<75?'试着按意群连读，减少逐词停顿。':'读得很完整，试着脱离文字再说一遍。')
    }
-  }catch(e){show(box,e.name==='NotAllowedError'?'未获得麦克风权限。可继续听范读或输入文字。':e.name==='NotFoundError'?'未检测到麦克风。':e.message||'语音连接暂不可用。')
+  }catch(e){if(id!==generation||!box.isConnected)return
+   show(box,e.name==='NotAllowedError'?'未获得麦克风权限。可继续听范读。':e.name==='NotFoundError'?'未检测到麦克风。':e.message||'语音连接暂不可用。')
    if(op==='play'&&window.speechSynthesis&&line){
     const a=document.createElement('button');a.type='button';a.textContent='临时用设备朗读'
-    a.onclick=()=>{stop();const u=new SpeechSynthesisUtterance(line);utterance=u;u.lang='en-US';u.rate=.88;u.onstart=()=>show(box,'正在使用设备朗读');u.onend=()=>show(box,'设备朗读结束，可以跟读了。');u.onerror=()=>show(box,'此设备无法朗读英语，可直接跟读。');window.speechSynthesis.speak(u)};target.append(a)
+    a.onclick=()=>{stop();const u=new SpeechSynthesisUtterance(line);utterance=u;u.lang='en-US';u.rate=slow?.71:.88;u.onstart=()=>show(box,'正在使用设备朗读');u.onend=()=>{if(utterance===u)show(box,'设备朗读结束，可以跟读了。')};u.onerror=()=>{if(utterance===u)show(box,'此设备无法朗读英语，可直接跟读。')};window.speechSynthesis.speak(u)};modelBox.append(a)
    }
-  }finally{b.textContent=label;b.classList.remove('recording');setBusy(box,false);if(job===box)job=null}
+  }finally{
+   b.textContent=label;b.classList.remove('recording');setBusy(box,false);if(job===box)job=null
+   if(recorded&&id===generation&&box.isConnected)replay(box,recorded)
+  }
  })
- window.addEventListener('pagehide',stop)
+ scope.addEventListener('input',e=>{
+  if(e.target.id!=='example')return
+  stop()
+  const box=e.target.closest('[data-voice]')
+  box.querySelectorAll('.vmodel,.vown,.vresult,.vmsg').forEach(el=>el.replaceChildren())
+ })
+ window.addEventListener('pagehide',()=>{stop();scope.querySelectorAll('.vown').forEach(el=>el.replaceChildren())})
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
  return stop
 }
