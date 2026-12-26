@@ -23,7 +23,7 @@ function install(){
  host.id='desk-host';host.hidden=true
  document.body.insertBefore(host,document.getElementById('root'))
  const init=document.createElement('script')
- init.src=new URL('desk-v3.js?v=23',src).href
+ init.src=new URL('desk-v3.js?v=23.1',src).href
  init.onerror=()=>{a.textContent='重试加载智联课堂'}
  window.addEventListener('desk-loaded',()=>{
   host.hidden=false
