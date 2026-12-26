@@ -162,6 +162,28 @@ function bindVoice(scope,request){
 const readStation=document.createElement('div');readStation.id='readStation';main.after(readStation);let lastLine='';
 const stopVoice=bindVoice(readStation,async obj=>{const r=await fetch(backend,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'englishStudio',op:'join',room,device,...obj})});const reply=await r.json();if(!r.ok||!reply.payload)throw Error(reply.error||'本轮课堂已关闭。');return reply.payload})
 function drawVoice(d){const line=d.closed||d.writing?'':d.voice||'';if(line===lastLine)return;stopVoice();lastLine=line;readStation.innerHTML=voiceBox(line,true)}
+let activeLevel=0
+function practice(x){
+ if(!x)return
+ if(!x.ready)activeLevel=0
+ const box=document.createElement('div')
+ box.className='extraPractice'
+ main.append(box)
+ function draw(){
+   const i=activeLevel,p=x.items[i],sent=p.answer!=null
+   box.innerHTML='<h1>03　换个场景试一试</h1>'+
+   (x.ready?'<p>推荐从「'+['','基础','巩固','提升'][x.recommended]+'」开始，也可自行切换。</p><div class="tier">'+['新题','基础','巩固','提升'].map((v,j)=>'<button type="button" data-level="'+j+'" aria-pressed="'+(i===j)+'">'+v+(x.items[j]?.answer!=null?' ✓':'')+'</button>').join('')+'</div>':'<p>请先独立选择。答完后可选分层练习，不计入平时成绩。</p>')+
+   '<h2 lang="en">'+esc(p.stem)+'</h2>'+p.choices.map((v,j)=>'<button type="button" data-extra="'+j+'" '+(sent?'disabled':'')+' class="'+(p.answer===j?'chosen ':'')+(p.key===j?'right':'')+'"><b>'+('ABC'[j])+'</b>'+esc(v)+'</button>').join('')+
+   (sent?'<aside>'+(p.key===p.answer?'答对了！':'正确答案 '+('ABC'[p.key]))+'　'+esc(p.why)+'</aside>'+(i===0?'<button class="chosen" data-level="'+x.recommended+'">开始推荐练习 →</button>':''):'')
+ }
+ box.onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return
+  if(b.dataset.level!=null){activeLevel=+b.dataset.level;draw()}
+  else if(b.dataset.extra!=null)send({extra:{level:activeLevel,answer:+b.dataset.extra}})
+ }
+ draw()
+}
+
 function draft(){
  if(!$('#essay'))return
  const entry={essay:$('#essay').value,reason:$('#why')?.value,answers:[0,1,2,3,4].map(i=>$('#f'+i).value)}
@@ -203,6 +225,7 @@ async function send(extra={}){
   if(d.writing){draft();if(d.pending)sessionStorage.removeItem(workKey);showWriting(d);return}
   const sent=d.answer!=null
   main.innerHTML='<h1>'+['01　先试一题','一起看答案','02　换题再试'][stage]+'</h1><h2>'+esc(d.stem)+'</h2>'+d.choices.map((x,i)=>'<button data-i="'+i+'" '+(sent||stage===1?'disabled':'')+' class="'+(d.answer===i?'chosen ':'')+(d.key===i?'right':'')+'"><b>'+('ABCD'[i])+'</b>'+esc(x)+'</button>').join('')+(d.reason?'<aside>参考答案 '+('ABCD'[d.key])+'　'+esc(d.reason)+'</aside>':sent?'<aside>已经收到，等待讲评。</aside>':'<p>点选一个答案提交。</p>')
+  practice(d.practice)
  }catch(e){$('#notice').textContent=(e.name==='Error'?e.message:'暂时连不上，未提交的内容仍保留在本页。')+' 请重新连接并确认提交状态。';$('#retry').hidden=false}
  finally{active=false}
 }
