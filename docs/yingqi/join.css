@@ -8,3 +8,6 @@ label{font-size:14px;display:block;margin:10px 0}input,textarea{width:100%;paddi
 #retry[hidden]{display:none!important}
 
 body{background:#f4f7f4;color:#0d373a}main{margin:3vh auto}header{display:flex;align-items:center;gap:10px;position:relative;background:#dcefe4;color:#00665b;overflow:hidden;padding:21px 18px;border-radius:19px;font-size:18px;letter-spacing:.01em;margin:0 auto 18px;isolation:isolate}header small{font-size:10px;display:block;letter-spacing:.06em}header .sky{position:absolute;bottom:0;right:0;width:40%;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 35%)}section{border-color:#d5e6de;box-shadow:none}button{border-color:#d6e6dd} @media(max-width:480px){header{padding:17px 13px;font-size:16px}header small{font-size:8px}header .sky{width:33%}header>svg:first-child{width:32px}}
+header{background:#eef6ed;min-height:74px;padding:16px}
+header .yqPainting{position:absolute;right:0;top:0;width:54%;height:100%;object-fit:cover;object-position:59% center;mask-image:linear-gradient(90deg,transparent,#000 34%);z-index:-1}
+@media(max-width:520px){header{min-height:64px;padding:12px}header .yqPainting{width:42%;object-position:78% center}header small{letter-spacing:.02em}}
