@@ -81,7 +81,7 @@ function home(){
  const s=db.summary
  app.innerHTML=title('全课教学记录','统计上限 2026 年 12 月 31 日　·　当前最后一笔纳入记录 '+s.latest,btn('同步云端记录','sync')+btn('导出全课明细','csv','','pri'))+
  '<div class="grid four">'+card('有记录班级',s.classes,s.participating.length+' 位教师有对应班级')+card('参与学生分组',s.n,'同班同名归组，待核验标识保留')+card('已纳入记录',s.sub,'含问卷 '+s.modules['问卷'].sub+' 份，复练保留')+card('海报写作提交',s.writing.sub,s.writing.n+' 组 · 可逐稿复核')+'</div>'+
- '<div class="notice" id="syncInfo">'+esc(s.sync||db.sync)+'　已读取 '+fmt(s.raw)+' 条。'+(s.pending!=null?'身份待核的 '+fmt(s.pending)+' 条仅供教学分析。':'仅显示账号负责的班级。')+''+(db.syncing?'正在同步…':'')+'</div>'+
+ '<div class="notice" id="syncInfo">'+esc(s.sync||db.sync)+'　已读取 '+fmt(s.raw)+' 条。'+(s.pending!=null?'身份待核的 '+fmt(s.pending)+' 条仅供教学分析。'+(s.matched!=null?'其中 '+fmt(s.matched)+' 条与班级名册唯一同名。':''):'仅显示账号负责的班级。')+''+(db.syncing?'正在同步…':'')+'</div>'+
  '<div class="grid"><section class="card"><div class="between"><h2>各课提交分布</h2><small>按提交次数</small></div>'+s.lessons.map(x=>bar(lesson(x.l),x.sub,Math.max(...s.lessons.map(y=>y.sub)),fmt(x.sub))).join('')+'</section>'+
  '<section class="card"><h2>写作教学对照</h2><p class="muted">第8课　·　同一份英文海报，两个班怎么教？</p>'+featured().map(c=>{let t=db.classes[c];return '<div class="line"><strong>'+c+'</strong>'+[1,0].map(i=>bar(t.fields[i].name,t.fields[i].lost,t.fields[i].n,t.fields[i].lost+' / '+t.fields[i].n,i===1)).join('')+'</div>'}).join('')+'<p class="muted">横条表示首稿分项未得满分的组数。请结合原句判断原因。</p><div class="row pad">'+btn('对照两班 →','compare','','pri')+btn('复核 '+s.paired+' 组分差','flags')+'</div></section></div>'+
  '<div class="card"><div class="between"><h2>班级与任务明细</h2><small>分数按各任务末次记录汇总。无分数显示 —</small></div><div id="filters" class="row tools"></div><div id="rows"></div></div>'+
@@ -163,17 +163,48 @@ async function rooms(){
  await publish();if(at!==sequence)return
  clearInterval(poll);if(tab===3)poll=setInterval(async()=>{try{let d=await call('rooms',{room}),x=d.rooms.find(x=>x.id===room);if(at!==sequence||tab!==3||!x)return;if(x.step!==db.rooms.find(y=>y.id===room)?.step||db.ip!==d.ip){Object.assign(db,d);await publish()}else update(x)}catch{toast('暂时未能刷新，保留上次结果。')}},5000)
 }
+function outstanding(q){
+ const done=new Set([...(db.done||[]).filter(([id])=>id===q.id).map(([,draft])=>draft),...db.reviews.filter(r=>r.id===q.id).map(r=>r.draft)])
+ return q.alerts.filter(([,j],i)=>!done.has(q.targets?.[i]||q.drafts?.[j]?.id))
+}
+function reviewStatus(q){
+ if(!q.alerts.length)return ''
+ const n=outstanding(q).length
+ return n?'待核 '+n+' / '+q.alerts.length:'分差已复核'
+}
+function reviewProgress(items,focus){
+ const count=items.reduce((n,q)=>n+q.alerts.length,0)
+ if(!count)return ''
+ const missing=items.reduce((n,q)=>n+outstanding(q).length,0)
+ const next=items.find(q=>outstanding(q).length)
+ return '<section class="card" data-progress><div class="between"><strong>'+esc(focus)+' · 同文分差复核</strong><span>已核 '+(count-missing)+' / '+count+' 次　待核 '+missing+' 次</span>'+
+ (next?btn('下一份待复核 →','view',next.id,'pri'):'<b>已全部复核</b>')+'</div><progress aria-label="分差复核进度" value="'+(count-missing)+'" max="'+count+'" style="display:block;width:100%;accent-color:#007563;height:13px;margin:10px 0"></progress><small>按右侧分差稿计次。同一稿多次留意见只计一次，其他稿件的意见不计入。</small></section>'
+}
+function queueForView(){
+ const scoped=classes().includes(review)
+ return db.pairs.filter(q=>!scoped||q.c===review)
+}
+function dataStatus(){
+ const s=db.summary
+ return '<div class="between" style="margin:14px 0;gap:8px"><small role="status" id="syncNote">'+esc(db.sync)+'　·　最近提交 '+esc(s.latest)+'</small><small>'+fmt(s.sub)+' 条记录　·　'+(s.unmapped?'待归课 '+fmt(s.unmapped)+' 条':'跟读已归课')+'</small></div>'
+}
+let reloading
+function syncDesk(){
+ if(!reloading)reloading=call('sync').then(d=>{applyData(d);return d}).finally(()=>{reloading=null})
+ return reloading
+}
+
 function writing(){
  let cl=classes().filter(c=>db.classes[c].ids.length)
  let all=cl.flatMap(c=>db.classes[c].ids)
- const flags=db.pairs,queue=flags.filter(q=>!db.reviews.some(r=>r.id===q.id))
+ const flags=db.pairs,queue=flags.filter(q=>outstanding(q).length)
  let list=review==='pendingFlags'?queue:review==='flags'?flags:review==='five'?flags.filter(e=>db.notes[e.id]):review==='edited'?all.filter(r=>r.changed):review==='all'?all:all.filter(e=>e.c===review&&(filterWeak===-1||e.weak.includes(filterWeak)))
  const seen=new Set(db.reviews.map(r=>r.id))
  app.innerHTML=title('写作轨迹与教师复核','信息栏 5 分，正文 5 分。教师复核只另存意见，原始分数与综合成绩不变。',btn('匿名试写与评分','trial','','pri'))+
- '<div class="grid four">'+card('写作分组',all.length,'共 '+db.summary.writing.sub+' 份提交')+card('多次提交',all.filter(x=>x.count>1).length,'每组保留全部版本')+card('同文分差',flags.length,'共 '+db.summary.anomalies+' 次评分不同')+card('已留复核意见',flags.filter(x=>seen.has(x.id)).length,'独立复核记录')+'</div>'+
- '<div class="notice attention">同一课堂身份、同一题目及评分版本、五栏和正文完全相同，系统给出的正文分数却不同。此类分差单独标记，不能作为进步证据。</div>'+
- '<div class="card"><div class="row tools">'+select('review',[['pendingFlags','未留意见的同文分差（'+queue.length+'）'],['flags','全部同文分差'],['five','最初核查的 5 组'],['edited','正文发生变化'],['all','全部作品'],...pairs(cl)],review)+'<span>'+list.length+' 组</span>'+(filterWeak>=0?btn('清除分项筛选 ×','clearWeak'):'')+'</div>'+
- table(['班级','作品','版本数','首稿正文 / 5','末次正文 / 5','标记',''],list.map(e=>[e.c,e.index,e.count,e.first,e.last,[e.alerts.length?'同文分差':'',e.mixed?'跨身份待核':'',seen.has(e.id)?'已有意见':''].filter(Boolean).join(' · ')||'—',btn('逐稿对照','view',e.id)]))+'</div>'
+ '<div class="grid four">'+card('写作分组',all.length,'共 '+db.summary.writing.sub+' 份提交')+card('多次提交',all.filter(x=>x.count>1).length,'每组保留全部版本')+card('同文分差',flags.length,'共 '+db.summary.anomalies+' 次评分不同')+card('分差复核完成',flags.length-queue.length,'共 '+flags.length+' 组 · 仅本人意见')+'</div>'+
+ reviewProgress(queueForView(),classes().includes(review)?review:'所辖班级')+'<div class="notice attention">同一课堂身份、同一题目及评分版本、五栏和正文完全相同，系统给出的正文分数却不同。此类分差单独标记，不能作为进步证据。</div>'+
+ '<div class="card"><div class="row tools">'+select('review',[['pendingFlags','待复核的同文分差（'+queue.length+'）'],['flags','全部同文分差'],['five','最初核查的 5 组'],['edited','正文发生变化'],['all','全部作品'],...pairs(cl)],review)+'<span>'+list.length+' 组</span>'+(filterWeak>=0?btn('清除分项筛选 ×','clearWeak'):'')+'</div>'+
+ table(['班级','作品','版本数','首稿正文 / 5','末次正文 / 5','标记',''],list.map(e=>[e.c,e.index,e.count,e.first,e.last,[reviewStatus(e),e.mixed?'跨身份待核':'',!e.alerts.length&&seen.has(e.id)?'已有意见':''].filter(Boolean).join(' · ')||'—',btn('逐稿对照','view',e.id)]))+'</div>'
  if(Object.keys(db.trials).length)app.innerHTML+='<section class="card"><h2>匿名试写</h2><div class="row">'+Object.values(db.trials).map(t=>btn(esc(t.index)+' · '+t.drafts.length+' 稿','view',t.id)).join('')+'</div></section>'
 }
 function diff(a,b){
@@ -195,9 +226,9 @@ function drafts(e,i=e.alerts[0]?.[0]??0,j=e.alerts[0]?.[1]??e.drafts.length-1){
  selected=e;const a=e.drafts[i],b=e.drafts[j],text=diff(a.essay,b.essay)
  const options=e.drafts.map((d,k)=>[k,'第 '+(k+1)+' 稿 · '+d.at])
  app.innerHTML=title(esc(e.c)+'　'+esc(e.index),'红色标注原稿中删改的内容，绿色标注新稿中增加的内容。',(tab===10?go(10,'回到教学成效'):tab===5?btn('返回本轮','nav',5):btn('返回列表','back'))+(e.c==='试写区'&&e.id.startsWith('try-')?btn('继续修改','trial',e.id,'pri'):''))+
- (e.mixed?'<div class="notice attention">该组跨不同课堂身份，需核实名册后再判断是否为同一学生。</div>':'')+
+ (e.alerts.length?reviewProgress(queueForView(),classes().includes(review)?review:'所辖班级'):'')+(e.mixed?'<div class="notice attention">该组跨不同课堂身份，需核实名册后再判断是否为同一学生。</div>':'')+
  (db.notes[e.id]?'<div class="notice">初步复核　'+esc(db.notes[e.id])+'</div>':'')+
- (e.alerts.length?'<div class="row tools">定位分差 '+e.alerts.map(([x,y])=>btn('第'+(x+1)+'稿 ↔ 第'+(y+1)+'稿','pair',x+','+y)).join('')+'</div>':'')+
+ (e.alerts.length?'<div class="row tools">定位分差 '+e.alerts.map(([x,y])=>btn((outstanding(e).some(p=>p[1]===y)?'待核 · ':'已核 · ')+'第'+(x+1)+'稿 ↔ 第'+(y+1)+'稿','pair',x+','+y)).join('')+'</div>':'')+
  '<div class="grid">'+[a,b].map((d,k)=>'<section class="card">'+select('ver'+k,options,k?j:i)+'<p>'+esc(d.tier||'')+'　信息 '+d.blank+'/5　正文 '+d.points+'/5　合计 '+d.total+'/10</p><div class="essay">'+text[k]+'</div><details><summary>核对五项填答</summary>'+d.feedback.map(f=>'<p>'+esc(f[0])+'　'+esc(f[1])+'　'+(f[2]?'✓':'待核')+'</p>').join('')+'</details><h3 class="pad">AI 原点评</h3><p>'+esc(d.overall)+'</p>'+d.rubric.map(([v,m,s],idx)=>'<div class="line"><b>'+names[idx]+'　'+v+' / '+m+'</b><p class="muted">'+esc(s)+'</p></div>').join('')+d.tips.map(t=>'<p>'+esc(t[0])+' → '+esc(t[1])+'<br><small>'+esc(t[2])+'</small></p>').join('')+'<p>'+esc(d.next)+'</p>'+(d.reason?'<div class="notice">修改理由　'+esc(d.reason)+'</div>':'')+'</section>').join('')+'</div>'+
  '<section class="card"><p class="notice">复核依据为原稿、五栏信息和正文四项评分。请核对证据后逐项给分，说明具体理由。复核意见单独保存。</p><h2>复核右侧第 '+(j+1)+' 稿</h2><div class="grid four">'+b.rubric.map(([v,m],k)=>'<label>'+names[k]+' / '+m+'<input type="number" id="score'+k+'" min="0" step="0.5" max="'+m+'" value="'+v+'"></label>').join('')+'</div><label>复核依据<textarea id="reason" maxlength="400" placeholder="引用原句，简要说明保留或调整分数的原因。"></textarea></label>'+btn('另存复核意见','reviewSave',b.id,'pri')+db.reviews.filter(r=>r.id===e.id).map(r=>'<div class="line">第 '+(1+e.drafts.findIndex(d=>d.id===r.draft))+' 稿 · '+r.time+'　原 '+r.old+' 分 → 复核 '+r.points+' 分　'+esc(r.reason)+'</div>').join('')+'</section>'
 }
@@ -238,7 +269,7 @@ scope.addEventListener('click',async ev=>{
  if(k==='weak'){const [c,n]=v.split('|');one=c;review=c;filterWeak=+n;await show(4)}
  if(k==='clearWeak'){filterWeak=-1;writing()}
  if(k==='csv')await call('csv',{},'公共英语_全课班级明细.csv')
- if(k==='sync'){$('#syncInfo').textContent='正在从腾讯云核对最新记录，请稍候…';try{applyData(await call('sync'));if(tab===0)home()}catch(e){if($('#syncInfo'))$('#syncInfo').textContent='本次没有完成同步，保留此前统计。';throw e}}
+ if(k==='sync'){$('#syncInfo').textContent='正在从腾讯云核对最新记录，请稍候…';try{await syncDesk();if(tab===0)home()}catch(e){if($('#syncInfo'))$('#syncInfo').textContent='本次没有完成同步，保留此前统计。';throw e}}
  if(k==='preset'||k==='ai'){
   if(!leave())return
   const c=one,n=l
@@ -285,12 +316,12 @@ scope.addEventListener('click',async ev=>{
  if(k==='lan'){
   if(v==='on'&&!confirm('仅向同一局域网开放匿名答题页。结束后请关闭入口。'))return
   await call('lan',{ip:v==='on'?$('#ip').value:''});await show(3)}
- if(k==='view'){const at=++sequence;const d=await call('draft',{id:v});if(at!==sequence)return;drafts(d);window.scrollTo(0,0)}
+ if(k==='view'){const at=++sequence;const d=await call('draft',{id:v});if(at!==sequence)return;drafts(d,...(outstanding(d)[0]||[]));window.scrollTo(0,0)}
  if(k==='pair'){const [x,y]=v.split(',').map(Number);drafts(selected,x,y)}
  if(k==='reviewSave'){
   const at=sequence,x=+$('#ver0').value,y=+$('#ver1').value
   const note=await call('saveReview',{id:selected.id,draft:v,reason:$('#reason').value,values:names.map((_,i)=>$('#score'+i).valueAsNumber)})
-  db.reviews.push(note);if(at!==sequence)return;drafts(selected,x,y);toast('已另存复核意见，未改原始成绩。')
+  db.reviews.push(note);if(at!==sequence)return;drafts(selected,x,y);if(selected.alerts.length)window.scrollTo(0,0);toast('已另存复核意见，未改原始成绩。')
  }
  if(k==='back'){const at=++sequence;await refresh();if(at===sequence)writing()}
  if(k==='trial')trial(v)
@@ -436,9 +467,9 @@ function bindVoice(scope,request){
    }
   }catch(e){if(id!==generation||!box.isConnected)return
    show(box,e.name==='NotAllowedError'?'未获得麦克风权限。可继续听范读。':e.name==='NotFoundError'?'未检测到麦克风。':e.message||'语音连接暂不可用。')
-   if(op==='play'&&window.speechSynthesis&&line){
-    const a=document.createElement('button');a.type='button';a.textContent='临时用设备朗读'
-    a.onclick=()=>{stop();const u=new SpeechSynthesisUtterance(line);utterance=u;u.lang='en-US';u.rate=slow?.71:.88;u.onstart=()=>show(box,'正在使用设备朗读');u.onend=()=>{if(utterance===u)show(box,'设备朗读结束，可以跟读了。')};u.onerror=()=>{if(utterance===u)show(box,'此设备无法朗读英语，可直接跟读。')};window.speechSynthesis.speak(u)};modelBox.append(a)
+   if(op==='play'&&window.speechSynthesis&&window.SpeechSynthesisUtterance&&line&&/^[a-zA-Z ,.!?\x27’\-]+$/.test(line)&&line.split(/\s+/).length<=23){
+    const a=document.createElement('button');a.type='button';a.textContent='再听设备朗读'
+    a.onclick=()=>{stop();const u=new SpeechSynthesisUtterance(line);utterance=u;u.lang='en-US';const voices=window.speechSynthesis.getVoices?.().filter(v=>/^en[-_]/i.test(v.lang))||[];const preferred=voices.find(v=>/natural|neural|premium|enhanced/i.test(v.name))||voices.find(v=>v.lang==='en-US')||voices[0];if(preferred){u.voice=preferred;u.lang=preferred.lang}u.rate=slow?.71:.88;u.onstart=()=>show(box,'云端范读暂不可用 · 正在用设备朗读');u.onend=()=>{if(utterance===u)show(box,'设备朗读结束，可以跟读了。')};u.onerror=()=>{if(utterance===u)show(box,'此设备无法朗读英语，可直接跟读。')};window.speechSynthesis.speak(u)};modelBox.append(a);show(box,'已切换到设备朗读，若未听到声音请点下方按钮。');a.click()
    }
   }finally{
    b.textContent=label;b.classList.remove('recording');setBusy(box,false);if(job===box)job=null
@@ -511,7 +542,7 @@ function selectStart(){
  l=[deep,cur?.l,target,8,...days].find(x=>days.includes(x))||8
  one=[cur?.c,...fav.filter(c=>available(l).includes(c)),...fav].find(c=>fav.includes(c))
  if(!one)throw Error('当前账号还没有负责的班级。')
- if(frozen.get('mode')==='course'||deep)lastView=8
+ if(frozen.get('mode')==='course'||(deep&&!frozen.has('view')))lastView=8
  else if(frozen.get('view')==='review')lastView=7
  else if(frozen.get('view')==='analysis')lastView=0
  else if(frozen.get('view')==='prep')lastView=2
@@ -559,9 +590,9 @@ function dashboard(){
  const status=live?'继续'+esc(live.mode)+' · '+['初测','讲评','复测'][live.step]:last?'查看上一轮成效':'准备本课'
  app.innerHTML='<section class="land"><div class="art" aria-hidden="true">'+illustration+'</div><div class="landtxt"><div class="route">UNIT '+String(unitAt(l).unit).padStart(2,'0')+'　 /　 '+lesson(l)+'</div><h1>'+escLesson()+'</h1><p>'+esc(one)+'　·　'+(n?fmt(n)+' 次提交':'暂无提交')+(has?'　·　'+has+' 组首稿':'')+'</p><div class="row">'+go(live?3:last?5:2,status+moreIcon,'action')+go(8,'布置任务','glass')+'</div></div></section>'+
  '<div class="flow">'+[[1,'课前备课','分析学情','page',2],[2,'课堂互动',live?'继续本轮':'扫码与复测','play',3],[3,'课后反馈',has?'讲评与改稿':'成绩与讲评','review',7],[4,'教学成效','比较两次作答','chart',10]].map(([i,h,t,icon,v])=>go(v,'<i>'+glyph(icon)+'</i><span><strong>'+h+'</strong><small>'+t+'</small></span>'+moreIcon,'phase')).join('')+'</div>'+
- assistantStrip()+'<div class="grid"><article class="card today"><div class="between"><h2>本课任务</h2>'+go(7,'实时反馈 '+moreIcon,'textBtn')+'</div>'+(list?'<small>末次成绩均分 · 百分制</small><ul>'+list+'</ul>':'<p class="muted">发布任务后，学生仍从原来的学习入口进入。已有提交可点「同步学情」。</p>')+
+ dataStatus()+assistantStrip()+'<div class="grid"><article class="card today"><div class="between"><h2>本课任务</h2>'+go(7,'实时反馈 '+moreIcon,'textBtn')+'</div>'+(list?'<small>末次成绩均分 · 百分制</small><ul>'+list+'</ul>':'<p class="muted">发布任务后，学生仍从原来的学习入口进入。已有提交可点「同步学情」。</p>')+
  (items.length?'<div class="recent">'+go(5,'本课 '+items.length+' 轮课堂记录 '+moreIcon,'textBtn')+'</div>':'')+'</article><article class="card today"><div class="between"><h2>讲评重点</h2><small>'+(has?'首稿分项未满分':'本班学情')+'</small></div>'+trend()+'</article></div>'+
- '<div class="between"><h2>常用入口</h2><small id="syncNote" role="status">统计截至 '+esc(db.summary.latest)+' · 同班同名归组</small></div>'+quick()
+ '<div class="between"><h2>常用入口</h2><small>同班同名归组 · 仅供教学分析</small></div>'+quick()
 }
 function formNotice(txt){return '<section class="card empty"><h2>'+esc(txt)+'</h2><p>可先发布任务，或同步后查看最新情况。</p>'+go(8,'布置任务')+' '+go('update','同步学情','pri')+'</section>'}
 function statsLine(a){
@@ -638,7 +669,7 @@ function weakest(list){return list.map((x,i)=>({...x,i})).filter(x=>Number.isFin
 function pairedSkills(people){
  const avg=values=>values.reduce((s,v)=>s+v,0)/values.length
  return axes.flatMap((name,i)=>{
-   const groups=people.map(p=>p.skills[i].tasks.filter(q=>q.n>1&&Number.isFinite(q.first)&&Number.isFinite(q.last)))
+   const groups=people.map(p=>p.skills[i].tasks.filter(q=>q.n>1&&!q.pending&&!q.flag&&Number.isFinite(q.first)&&Number.isFinite(q.last)))
      .filter(xs=>xs.length)
    if(!groups.length)return []
    const mean=key=>Math.round(avg(groups.map(xs=>avg(xs.map(q=>q[key]))))*10)/10
@@ -649,7 +680,7 @@ function pairedChart(people,individual){
  const paired=pairedSkills(people)
  const caption=individual?'同一任务至少提交两次才比较，按各项任务等权计算。':'只比较同一组在同一任务的多次提交。先按组求均分，再对各组取平均。'
  const heading='<h3>同一任务的成绩变化</h3>'
- if(!paired.length)return '<section class="nxPaired">'+heading+'<p class="muted">暂无可比记录。同一任务至少提交两次后显示变化。</p></section>'
+ if(!paired.length)return '<section class="nxPaired">'+heading+'<p class="muted">暂无可比记录。仅比较身份已核且无同文分差的重复任务。</p></section>'
  return '<section class="nxPaired">'+heading+'<p class="muted">'+caption+' 折线仅连接首末两次均分，纵轴为 0–100 分。</p><div class="nxSlopeList">'+paired.map(({name,n,tasks,first,last})=>{
   const diff=Math.round((last-first)*10)/10
   const label=diff===0?'持平':(diff>0?'提高 ':'下降 ')+Math.abs(diff)+' 分'
@@ -672,15 +703,16 @@ async function portraits(t){
  const data=await call('profile',teachCtx());if(t!==sequence)return
  const people=data.people
  app.innerHTML=title('英语能力画像','本班全部课次 · 同班同名归组 · 最近提交 '+esc(data.latest),go(10,'教学成效'))+
- (people.length?'<div class="card"><div class="between"><h2>'+esc(one)+' · '+people.length+' 组</h2><div class="row"><input type="search" placeholder="查找姓名" id="nxSearch" aria-label="查找姓名">'+select('nxPerson',[[-1,'全班概览'],...people.map((p,i)=>[i,p.name])],-1)+'</div></div><div id="nxAxes"></div></div>':'<section class="card"><h2>暂时没有可用成绩</h2><p>仅显示已核实身份且有对应任务成绩的分组。</p></section>')+
- '<p class="muted">每个任务取末次百分制成绩，先按分组求均值，再计算班级均值。听力仅含听对话选答。无记录不补零，待审核与同班同名学号冲突的记录已排除。个别任务可反复练习，结果仅供教学参考。</p>'
+ (people.length?'<div class="card"><div class="between"><h2>'+esc(one)+' · '+people.length+' 组</h2><div class="row"><input type="search" placeholder="查找姓名" id="nxSearch" aria-label="查找姓名">'+select('nxPerson',[[-1,'全班概览'],...people.map((p,i)=>[i,p.name])],-1)+'</div></div><div id="nxAxes"></div></div>':'<section class="card"><h2>暂时没有可用成绩</h2><p>本班还没有符合统计条件的任务成绩。</p></section>')+
+ '<p class="muted">每个任务取末次百分制成绩，先按分组求均值，再计算班级均值。听力仅含听对话选答。口语含单词跟读。待核记录仅用于教学分析，不写入正式成绩。同班同名学号冲突不归组，待核任务和同文分差不作进步比较，缺项不补零。</p>'
  if(!people.length)return
  function paint(){
   const p=people[+$('#nxPerson').value],list=p?.skills||data.means,low=weakest(list)
-  $('#nxAxes').innerHTML='<div class="grid nxProfile"><div><div class="row"><span class="nxDot">● '+(p?'个人':'全班')+'均分</span>'+(p?'<small>│ 班级均分</small>':'')+'</div>'+
+  const pending=p?p.pending:people.reduce((n,v)=>n+(v.pending||0),0)
+   $('#nxAxes').innerHTML=(pending?'<p class="notice">同班同名自动归组 · 含 '+pending+' 条待核身份记录，仅供教学分析。</p>':'')+'<div class="grid nxProfile"><div><div class="row"><span class="nxDot">● '+(p?'个人':'全班')+'均分</span>'+(p?'<small>│ 班级均分</small>':'')+'</div>'+
   list.map((x,j)=>'<div class="nxAxis"><strong>'+axes[j]+'</strong><div class="nxTrack">'+(x.mean==null?'':'<div style="width:'+x.mean+'%"></div>')+(p&&data.means[j].mean!=null?'<i style="left:'+data.means[j].mean+'%" title="班级 '+data.means[j].mean+'"></i>':'')+'</div><span>'+(x.mean==null?'暂无记录':x.mean+' · '+(p?x.tasks.length+' 项':x.n+' 组'))+'</span></div>').join('')+'</div>'+
   practiceFocus(p,data,low)+'</div>'+pairedChart(p?[p]:people,!!p)+
-  (p?'<h3>任务明细</h3>'+list.flatMap((x,k)=>x.tasks.map(v=>'<div class="between line"><span>'+axes[k]+'　'+esc(v.title)+'</span><strong>'+(v.n>1?v.first+' → '+v.last+'　'+(v.last>v.first?'提高 '+Math.round((v.last-v.first)*10)/10+' 分':v.last===v.first?'持平':'下降 '+Math.round((v.first-v.last)*10)/10+' 分'):'仅一次 · '+v.last)+'</strong></div>')).join(''):'<p>选取一位学生，可查看同一任务首次与末次表现。</p>')
+  (p?'<h3>任务明细</h3>'+list.flatMap((x,k)=>x.tasks.map(v=>'<div class="between line"><span>'+axes[k]+'　'+(v.l>0?'第 '+v.l+' 课 · ':'')+esc(v.title)+'</span><strong>'+(v.pending||v.flag?'末次 '+v.last+(v.pending?' · 身份待核':'')+(v.flag?' · 同文分差':''):v.n>1?v.first+' → '+v.last+'　'+(v.last>v.first?'提高 '+Math.round((v.last-v.first)*10)/10+' 分':v.last===v.first?'持平':'下降 '+Math.round((v.first-v.last)*10)/10+' 分'):'仅一次 · '+v.last)+'</strong></div>')).join(''):'<p>选取一位学生，可查看同一任务首次与末次表现。</p>')
  }
  $('#nxSearch').oninput=e=>{
   const list=people.map((p,i)=>[i,p.name]).filter(x=>x[1].includes(e.target.value.trim()))
@@ -790,7 +822,7 @@ scope.addEventListener('click',async e=>{
    try{
     const d=await run('voiceCheck')
     el.innerHTML=[['asr','语音识别'],['soe','口语评测'],['tts','动态范读']].map(([k,s])=>'<div class="between line"><b>'+s+'</b><span>'+esc(d[k])+'</span></div>').join('')+
-    '<small>未接通时可用课程范读或设备朗读。仅转写不生成发音分。</small>'
+    '<small>动态范读受限时自动切换为设备朗读。评测受限时只核对识别词，不生成发音分。</small>'+((d.soe+d.tts).includes('授权')?'<p>请管理员检查英语平台云函数的语音合成、智聆新版评测权限，授权后重新检测。</p>':'')
    }catch(err){el.textContent='检测未完成，请稍后重试。';throw err}
   }
   if(key==='declinePlan'){
@@ -928,7 +960,7 @@ scope.addEventListener('click',async e=>{
   if(target==='update'){
     const note=$('#syncNote')
     if(note)note.textContent='正在核对云端记录…'
-    try{applyData(await call('sync'));if(tab===6)dashboard();if(tab===1)await show(1);toast('已同步云端学情。')}
+    try{await syncDesk();if(tab===6)dashboard();if(tab===1)await show(1);toast('已同步云端学情。')}
     catch(e){if(note)note.textContent='同步未完成，当前仍为上次统计。';throw e}
   }else if(target.startsWith('analysis:')){
     const box=b.nextElementSibling
@@ -963,6 +995,10 @@ async function boot(){
  if(!rootNode.querySelector('main header'))throw Error('请在统一登录页选择教师账号。')
  speechStop=bindVoice(scope,v=>call('voice',v))
  await render(lastView)
+ if((tab===6||tab===0)&&(!db.syncedMs||Date.now()-db.syncedMs>1800000)){
+ const note=$('#syncNote')||$('#syncInfo');if(note)note.textContent+=' · 正在核对云端…'
+ syncDesk().then(()=>{if(tab===6)dashboard();if(tab===0)home()}).catch(()=>{if(note)note.textContent=db.sync+' · 同步未完成，请重试。'})
+ }
  guideCourse()
  new MutationObserver(()=>{if(tab===8)syncCourse()}).observe(rootNode,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-pressed']})
  rootNode.addEventListener('change',e=>{if(tab===8&&e.target.matches('.tt-controls select')&&allowedClasses().includes(e.target.value)){one=e.target.value;remember()}})

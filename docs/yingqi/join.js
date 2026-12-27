@@ -139,9 +139,9 @@ function bindVoice(scope,request){
    }
   }catch(e){if(id!==generation||!box.isConnected)return
    show(box,e.name==='NotAllowedError'?'未获得麦克风权限。可继续听范读。':e.name==='NotFoundError'?'未检测到麦克风。':e.message||'语音连接暂不可用。')
-   if(op==='play'&&window.speechSynthesis&&line){
-    const a=document.createElement('button');a.type='button';a.textContent='临时用设备朗读'
-    a.onclick=()=>{stop();const u=new SpeechSynthesisUtterance(line);utterance=u;u.lang='en-US';u.rate=slow?.71:.88;u.onstart=()=>show(box,'正在使用设备朗读');u.onend=()=>{if(utterance===u)show(box,'设备朗读结束，可以跟读了。')};u.onerror=()=>{if(utterance===u)show(box,'此设备无法朗读英语，可直接跟读。')};window.speechSynthesis.speak(u)};modelBox.append(a)
+   if(op==='play'&&window.speechSynthesis&&window.SpeechSynthesisUtterance&&line&&/^[a-zA-Z ,.!?\x27’\-]+$/.test(line)&&line.split(/\s+/).length<=23){
+    const a=document.createElement('button');a.type='button';a.textContent='再听设备朗读'
+    a.onclick=()=>{stop();const u=new SpeechSynthesisUtterance(line);utterance=u;u.lang='en-US';const voices=window.speechSynthesis.getVoices?.().filter(v=>/^en[-_]/i.test(v.lang))||[];const preferred=voices.find(v=>/natural|neural|premium|enhanced/i.test(v.name))||voices.find(v=>v.lang==='en-US')||voices[0];if(preferred){u.voice=preferred;u.lang=preferred.lang}u.rate=slow?.71:.88;u.onstart=()=>show(box,'云端范读暂不可用 · 正在用设备朗读');u.onend=()=>{if(utterance===u)show(box,'设备朗读结束，可以跟读了。')};u.onerror=()=>{if(utterance===u)show(box,'此设备无法朗读英语，可直接跟读。')};window.speechSynthesis.speak(u)};modelBox.append(a);show(box,'已切换到设备朗读，若未听到声音请点下方按钮。');a.click()
    }
   }finally{
    b.textContent=label;b.classList.remove('recording');setBusy(box,false);if(job===box)job=null

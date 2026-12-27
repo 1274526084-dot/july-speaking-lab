@@ -2,6 +2,30 @@
 'use strict'
 const workbench=location.pathname.replace(/\/+$/,'').endsWith('/workbench'),site='/july-speaking-lab/'
 const src=document.currentScript?.src||location.href
+// Store only allowed destinations in this tab. No names, tokens or arbitrary return URLs.
+function destination(restore){
+ if(!workbench)return
+ try{
+  const key='yq.workbench.return.v1',q=new URLSearchParams(location.search)
+  const target=new URLSearchParams()
+  if(['profile','center','impact','prep','analysis','teach','review'].includes(q.get('view')))target.set('view',q.get('view'))
+  if(q.get('mode')==='course')target.set('mode','course')
+  if(/^[1-9]\d?$/.test(q.get('unit'))&&/^[1-3]$/.test(q.get('lesson'))){target.set('unit',q.get('unit'));target.set('lesson',q.get('lesson'))}
+  if(!restore){
+   if(target.size)sessionStorage.setItem(key,JSON.stringify({q:target.toString(),at:Date.now()}))
+   return
+  }
+  const saved=JSON.parse(sessionStorage.getItem(key)||'null')
+  sessionStorage.removeItem(key)
+  if(!target.size&&saved&&Date.now()-saved.at<900000&&Date.now()>=saved.at&&/^(?:(?:view=(?:profile|center|impact|prep|analysis|teach|review)|mode=course|unit=[1-9]\d?|lesson=[1-3])(?:&|$)){1,4}$/.test(saved.q)){
+   const url=new URL(location.href)
+   new URLSearchParams(saved.q).forEach((v,k)=>url.searchParams.set(k,v))
+   history.replaceState(history.state,'',url)
+  }
+ }catch{}
+}
+destination(false)
+
 function install(){
  const slot=document.querySelector(workbench?'#root main header':'.at-top-actions')
  if(!slot||slot.querySelector('[data-yq]'))return
@@ -13,6 +37,7 @@ function install(){
  if(!workbench){slot.prepend(a);return}
  const signout=slot.querySelector(':scope>button')
  if(!signout)return
+ destination(true)
  slot.insertBefore(a,signout)
  if(document.getElementById('desk-host'))return
  const css=document.createElement('style')
@@ -23,7 +48,7 @@ function install(){
  host.id='desk-host';host.hidden=true
  document.body.insertBefore(host,document.getElementById('root'))
  const init=document.createElement('script')
- init.src=new URL('desk-v3.js?v=23.1',src).href
+ init.src=new URL('desk-v3.js?v=37.2',src).href
  init.onerror=()=>{a.textContent='重试加载智联课堂'}
  window.addEventListener('desk-loaded',()=>{
   host.hidden=false
