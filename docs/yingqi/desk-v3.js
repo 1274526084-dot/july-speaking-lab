@@ -144,9 +144,10 @@ async function rooms(){
   const qr=r.step<3?await call('qr',{room}):null
   if(at!==sequence||tab!==3||r.id!==room)return
   $('#roomview').innerHTML='<section class="card"><div class="between"><div><span class="tag">'+esc(r.mode)+' · '+['正在初测','讲评阶段','换题复测','本轮已结束'][r.step]+'</span><h2>'+esc(r.c)+' · '+lesson(r.l)+'</h2></div><div class="row">'+(r.step<3?btn(['结束初测，展示讲评','开始复测','结束本轮'][r.step],'step',r.step,'pri'):'')+'</div></div>'+
-   (qr?'<div class="row"><img class="roomcode" src="'+qr.image+'" alt="本轮课堂二维码"><div style="flex:1;min-width:170px"><a class="btn" href="'+esc(qr.url)+'" target="_blank" rel="noopener">打开学生页 ↗</a> '+go('fullQr','放大投屏')+'<dialog id="displayQr"><b>'+esc(r.c)+' · '+lesson(r.l)+'</b><img alt="学生扫码" src="'+qr.image+'">'+go('closeQr','退出投屏')+'</dialog><p>请本班学生扫码，在同一浏览器完成两次作答。本轮 8 小时内有效。</p></div></div>':'')+'<small>每5秒刷新。同一浏览器在本轮只计一次初测和一次复测。请勿把匿名浏览器数当作学生名册人数。</small></section>'+
+   (qr?'<div class="row"><img class="roomcode" src="'+qr.image+'" alt="本轮课堂二维码"><div style="flex:1;min-width:170px"><a class="btn" href="'+esc(qr.url)+'" target="_blank" rel="noopener">打开学生页 ↗</a> '+go('fullQr','放大投屏')+''+(r.rail56?board56(r,qr):'<dialog id="displayQr"><b>'+esc(r.c)+' · '+lesson(r.l)+'</b><img alt="学生扫码" src="'+qr.image+'">'+go('closeQr','退出投屏')+'</dialog>')+'<p>请本班学生扫码，在同一浏览器完成两次作答。本轮 8 小时内有效。</p></div></div>':'')+'<small>每5秒刷新。同一浏览器在本轮只计一次初测和一次复测。请勿把匿名浏览器数当作学生名册人数。</small></section>'+
    '<div class="grid">'+r.questions.map((q,i)=>'<section class="card"><div class="kicker">'+(i?'02　复测':'01　初测')+'</div><h3>'+esc(q.stem)+'</h3><div id="stats'+i+'"></div></section>').join('')+'</div><div id="pair"></div>'
-  if(r.l===8&&r.step>=2)$('#pair').insertAdjacentHTML('afterend','<section class="card"><h2>'+(r.task==='safety'?'铁路实训中心安全体验日':'火车模型展')+' · 匿名改稿</h2>'+(r.writing?'<div id="queue"></div><div class="row">'+btn('点评本批待评稿','markQueue',r.id,'pri')+btn('查看作品与复核','nav',5)+'</div><p id="markStatus" class="muted">点评会将学生提交的匿名英文练习交给 DeepSeek。学生在同一页面查看反馈和修改。请等改稿完成再结束本轮。</p>':r.step===2?'<p>答完复测即可写作。沿用本轮二维码，每人最多三稿。只提交虚构的练习内容，不填个人信息。</p>'+btn('开启本轮匿名写作','enableWriting',r.id,'pri'):'本轮未安排改稿。')+'</section>')
+  if(r.l===8&&r.step>=2&&!r.rail56)$('#pair').insertAdjacentHTML('afterend','<section class="card"><h2>'+(r.task==='safety'?'铁路实训中心安全体验日':'火车模型展')+' · 匿名改稿</h2>'+(r.writing?'<div id="queue"></div><div class="row">'+btn('点评本批待评稿','markQueue',r.id,'pri')+btn('查看作品与复核','nav',5)+'</div><p id="markStatus" class="muted">点评会将学生提交的匿名英文练习交给 DeepSeek。学生在同一页面查看反馈和修改。请等改稿完成再结束本轮。</p>':r.step===2?'<p>答完复测即可写作。沿用本轮二维码，每人最多三稿。只提交虚构的练习内容，不填个人信息。</p>'+btn('开启本轮匿名写作','enableWriting',r.id,'pri'):'本轮未安排改稿。')+'</section>')
+  if(r.rail56&&r.step<3)$('#roomview').querySelector('h2').textContent+=' · '+r.rail56.title
   if(r.comment)$('#pair').insertAdjacentHTML('beforebegin','<section class="card"><h2>本轮讲评</h2><p>'+esc(r.comment)+'</p></section>')
   if(r.step===1)$('#pair').insertAdjacentHTML('beforebegin','<section class="card" id="explain"><h2>根据初测结果调整讲评</h2><p class="muted">至少3份初测回答后，可根据选项分布生成新的讲评与同考点复测题。确认采用前保留原题。</p>'+btn('生成讲评与复测题','explain',r.id,'pri')+'<div id="proposal"></div></section>')
   update(r)
@@ -493,7 +494,7 @@ const rootNode=document.getElementById('root')
 const dataKey=()=> 'english.lesson.selection.'+db.staff.code
 const path='/july-speaking-lab/',classroom=path+'workbench/'
 const navBar=$('#topnav')
-const allowedDays=()=>db.summary.lessons.map(u=>+u.l).filter(x=>x>0)
+const allowedDays=()=>[...db.summary.lessons.map(u=>+u.l),...(db.rooms||[]).map(x=>x.l)].filter(x=>x>0)
 const schoolDays=()=>[...new Set([...allowedDays(),...(catalog?.units||[]).flatMap(u=>u.lessons.map(x=>(u.number-1)*3+x))])].sort((a,b)=>a-b)
 const allowedClasses=()=>[...new Set([...((db.assigned||[]).filter(x=>x&&!x.includes('测试'))),...classes()])]
 const currentRows=()=>db.bins.filter(x=>x.c===one&&+x.l===+l)
@@ -1002,7 +1003,7 @@ async function boot(){
  if(!rootNode.querySelector('main header'))throw Error('请在统一登录页选择教师账号。')
  speechStop=bindVoice(scope,v=>call('voice',v))
  await render(lastView)
- if((tab===6||tab===0||tab===12)&&(!db.syncedMs||Date.now()-db.syncedMs>1800000)){
+ if((tab===6||tab===0||tab===12)&&(!db.syncedMs||Date.now()-db.syncedMs>1800000||Object.values(db.classes).some(x=>!x.track56))){
  const note=$('#syncNote')||$('#syncInfo');if(note)note.textContent+=' · 正在核对云端…'
  syncDesk().then(()=>{if(tab===12)showRail(12);if(tab===6)dashboard();if(tab===0)home()}).catch(()=>{if(note)note.textContent=db.sync+' · 同步未完成，请重试。'})
  }
@@ -1237,7 +1238,28 @@ const railArea=document.createElement('div')
 railArea.id='railRoot'
 railArea.hidden=true
 app.before(railArea)
+const qrStyle56=document.createElement('style')
+qrStyle56.textContent=`
+#displayQr.liu56{padding:0;color:#f8fff8;max-height:95vh;max-width:95vw;width:min(94vw,146vh,1230px);overflow:auto;background:#0b383d;text-align:left}
+#displayQr.liu56::backdrop{background:#051e24}
+.liu56 .board56{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:radial-gradient(ellipse at 15% 90%,#19615c,transparent 58%),linear-gradient(115deg,#082e37,#0f494b);position:relative;isolation:isolate;align-items:center;gap:3%;padding:4%}
+.liu56 .board56 section{padding:0 5% 21% 2%}#displayQr.liu56 .valley56{position:absolute;bottom:0;left:0;width:100%;height:auto;z-index:-1}
+.liu56 .ticket56{background:#fff;border-radius:19px;padding:4%}.liu56 .ticket56 img{image-rendering:pixelated}
+#displayQr.liu56 .board56 h2{font:700 clamp(28px,4.3vw,68px)/1.12 Georgia,serif!important;color:#fff7e7;margin:.38em 0 .29em}
+.liu56 .board56 b{font-size:clamp(15px,1.7vw,26px);color:white}.liu56 .board56 small{font-size:clamp(12px,1.2vw,16px);color:#ffca87;letter-spacing:.09em;font-weight:bold}
+.liu56 .board56 p{color:#c3e8df;font-size:clamp(14px,1.4vw,22px);margin:1em 0 0}
+#displayQr.liu56 button{position:absolute;bottom:10px;left:6%;color:white;background:#0c393cda;border:1px solid #b2d5c6a0;padding:7px 14px;border-radius:9px}
+@media(max-width:650px),(max-aspect-ratio:1/1){.liu56 .board56{grid-template-columns:1fr;gap:15px;padding:6% 8% 68px}.liu56 .board56 section{padding:0}.liu56 .ticket56{margin:auto;max-width:min(76vw,48vh)}}
+`
+scope.append(qrStyle56)
+const board56=(r,qr)=>'<dialog class="liu56" id="displayQr"><div class="board56"><section><small>LIUZHOU　/　RAIL ENGLISH</small><h2>'+esc(r.rail56.name)+'</h2><b>'+esc(r.c)+'　·　'+esc(r.rail56.title)+'</b><p>扫码参与　·　全程使用同一浏览器<br>初测　→　讲评　→　换题复测</p></section><div class="ticket56"><img src="'+qr.image+'" alt="柳铁随堂活动二维码"></div>'+`<svg class="valley56" viewBox="0 0 870 137" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#75cdbb" fill-opacity=".12" d="M0 22Q31 11 54 41T91 61Q116 53 122 38T153 31Q173 60 188 63T220 38Q232 16 241 15Q267 9 275 53Q291 81 313 84Q351 79 377 57Q408 40 425 66Q450 97 495 91L561 76Q581 69 599 75L635 82Q663 24 698 42T761 66Q777 65 792 43Q817 -2 870 29V137H0Z"/>
+<path fill="#0d3139" opacity=".5" d="M0 71Q10 62 42 65T93 89Q120 98 147 86T215 74Q247 53 269 64T330 90Q382 110 427 92Q479 80 525 99T614 96Q650 84 694 93Q731 94 755 63Q780 38 807 71T870 45V137H0Z"/>
+<path d="M0 116H870M12 124H215M360 126H740M536 130H760M117 133H393M715 120H853" stroke="#83d2c4" stroke-opacity=".27"/>
+<g stroke="#6eada6" fill="none" stroke-width="1.3"><path d="M0 90H870M0 93H870M0 108Q56 77 112 108Q168 77 224 108Q280 77 336 108Q392 77 448 108Q504 77 560 108Q616 77 672 108Q728 77 784 108Q840 77 896 108"/>${Array.from({length:8},(_,i)=>'<path d="M'+(110+i*112)+' 104v12m5 0v-12"/>').join('')}</g>
+<g transform="translate(-12 68)"><path d="M0 1H348Q376 2 399 14Q404 18 394 18H0" fill="#cff4e5"/><path d="M0 5H348Q357 5 368 8L371 10H0Z" fill="#163f47"/><path d="M0 15H374Q392 15 388 12" stroke="#fb9847" stroke-width="2" fill="none"/><path d="M80 1v17M183 1v17M286 1v17" stroke="#17535a" stroke-width="3"/><path d="M1 7h332" stroke="#c7ede6" stroke-width="4" stroke-dasharray="2 15"/><path d="M324 0l-8 -6H337" fill="none" stroke="#d2e9df"/></g></svg>`+'</div>'+go('closeQr','退出投屏')+'</dialog>'
+
 const railHost={
+ room56:async r=>{one=r.c;l=r.l;room=r.id;remember();await render(3);if(tab===3&&room===r.id){const display=$('#displayQr.liu56');if(display&&!display.open)display.showModal()}},
  to:where=>{const next=where==="map"?12:13;if(tab===next)return false;changeView(next);return true}, read:()=>db,choose:()=>one,days:schoolDays,classes:allowedClasses,
  set:(c,n)=>{if(allowedClasses().includes(c)){one=c;if(schoolDays().includes(n))l=n;remember()}},
  ask:(op,x)=>call(op,x),
@@ -1415,7 +1437,7 @@ function detail(){
    return '<div class="mini '+(cls===index?'chosen':'')+'"><span>'+esc(x.c.slice(3))+'</span><i><span style="width:'+(z?.v||0)+'%"></span></i><b>'+txt+'</b></div>'
  }).join('')
  return '<div><div class="row"><span class="badge">'+units[item[0]][0]+'　'+lesson()+'</span><span class="code">'+cfg[cls]+'</span></div><h2>'+item[1]+'</h2><div class="lessonLabel">'+item[4]+'</div></div><div class="metrics"><small>'+(!m?'样本不足，暂不判断掌握情况':kind?'首稿该项未满分的组数占比':'关联任务末次作答均分')+'</small><div class="big">'+display+'<span>'+(m?kind?m.lost+' / '+m.n+' 组':m.n+' 组作答':'暂无充分记录')+'</span></div>'+(m||db.some((x,i)=>stat(i))?bars:'')+'<small>'+(kind?'按同班同名归组，分项可重叠。':'任务均分仅供参考，不等于知识点掌握率。')+'</small></div>'+
- '<div class="highlight"><b>本班可以怎样教 · '+majors[cls].name+'</b><p>'+item[5]+'</p><div class="example">'+example()+'</div></div>'+
+ tool('growth','看学习变化与学期记录 →','path56')+'<div class="highlight"><b>本班可以怎样教 · '+majors[cls].name+'</b><p>'+decision().title+' · '+item[5]+'</p><div class="example">'+example()+'</div></div>'+
  topicDetail()+'<div class="bottom"><button class="main wide" data-a="prepare">用这个知识点备课 <span>→</span></button><small>可选教法、用已有 PPT 或生成新课件</small></div>'
 }
 function showMap(){
@@ -1465,7 +1487,7 @@ function draft(){
  ]
  if(source)items.unshift(['From your slides',source.text.slice(0,175),source.name+' · 第 '+source.no+' 页选文。请核对与知识点的联系。'+source.text.slice(175,500)])
  if(teacherTip)items[0][2]+=' '+teacherTip
- return items
+ return adaptStarter(items)
 }
 function savePpt(){
  const ppt=new window.yqPPT52.PptxGenJS();ppt.layout='LAYOUT_WIDE';ppt.author='公共英语教研室';ppt.title=t()[1];ppt.subject=modes[style]
@@ -1560,7 +1582,7 @@ function chatHTML(){
 function showPlan(){
  const s=$('#stage')
  s.innerHTML='<div class="top"><div><button class="back" data-a="map">← 班级图谱</button><h1>'+esc(t()[1])+'</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX</button></div></div>'+
- (work.loading?'<article class="paper">正在读取本班备课草稿…</article>':'<div class="studio"><aside class="paper lesson">'+controls()+chatHTML()+'</aside><section class="paper deck">'+
+ (work.loading?'<article class="paper">正在读取本班备课草稿…</article>':'<div class="studio"><aside class="paper lesson">'+controls()+railLinks()+chatHTML()+'</aside><section class="paper deck">'+
  (work.readError?'<div class="highlight">云端草稿暂未读到。仍可编辑和导出。<button data-a="reload" class="textlink">重新读取</button></div>':'')+
  '<div class="row"><h3>课堂课件　<small id="saveState">'+(work.changed?'有未保存的改动':work.synced?'已从云端保存的版本载入':'起始示例 · 可修改')+'</small></h3><div class="flex"><button class="ghost" data-a="play">▷ 放映</button><button class="ghost" data-a="ppt">导出 PPTX</button><button class="main" id="saveDeck" data-a="save" '+(work.saving?'disabled':'')+'>保存云稿</button></div></div>'+stageHTML()+
  '<div class="cont"><span>'+esc(cfg[cls])+' · '+esc(lesson())+'</span>'+(ctx.days().includes(t()[2])?'<button class="textlink" data-a="regular">本课教案与课堂互动 →</button>':'<small>此课可独立备课和放映</small>')+'</div></section></div>')
@@ -1574,7 +1596,7 @@ function proposal(){
  const offer=work.offer;if(!offer)return
  modal('<h2>'+esc(offer.model)+' · '+(offer.goal==='page'?'修改第 '+(offer.at+1)+' 页':'更新整套课件')+'</h2><p>'+esc(offer.answer)+'</p><div class="files">'+offer.pages.map((x,i)=>'<article class="suggest"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p><small>备注　'+esc(x[2])+'</small></article>').join('')+'</div><div class="bottomTools"><button class="ghost" data-a="dismiss">放弃建议</button><button class="main" data-a="accept">采用这次修改</button></div>')
 }
-async function send(){
+async function send(borrowed){
  const item=work
  if(!item||item.pending||item.loading)return
  if(item.offer){proposal();return}
@@ -1582,7 +1604,7 @@ async function send(){
  if(!q){$('#question').focus();return}
  const state=JSON.stringify(slides)
  item.pending=q;item.prompt='';item.goal='ask'
- const req={...identity(),at,q,goal,slides,logs}
+ const req={...identity(),at:borrowed?0:at,q,goal,slides:borrowed||slides,logs:borrowed?[]:logs}
  showPlan()
  try{
   const result=await ctx.ask('coachAsk',req)
@@ -1778,6 +1800,235 @@ listener('click',async e=>{
 $('#importer').onclose=()=>{imported=[]}
 window.addEventListener('beforeunload',e=>{
  if(Object.values(drafts).some(x=>x.changed||x.pending)){e.preventDefault();e.returnValue=true}
+})
+
+ const decoration=document.createElement('style')
+ decoration.textContent=".railBtns,.bar56,.check56,.entry56,.steps56,.jump56{display:flex;align-items:center;gap:9px;flex-wrap:wrap}\n.railBtns{display:grid;grid-template-columns:1.3fr 1fr 1fr;margin-bottom:4px;gap:5px}\n.path56,.pill56{border:1px solid #d6e6dd;background:#f1f7f1;color:#135e53;font-weight:650;line-height:1.5;font-size:13px;padding:9px 6px;border-radius:10px}\n.path56:hover,.pill56:hover{background:#e0f1e9;border-color:#48957a}.path56:last-child{background:#103e41;color:#fff;border-color:#103e41}\n.detail .path56{border:0;background:none;color:#0c6258;padding:0;font-size:13px;text-decoration:underline;text-underline-offset:3px;margin:0 0 7px}\n.rail56{width:min(625px,78vw);line-height:1.65;font-size:15px}.rail56 h2{font-size:23px;line-height:1.4;margin:15px 0 10px}.rail56 h3{font-size:17px;margin:18px 0 6px}.rail56 p{margin:6px 0}.rail56 .hint{color:#50655f;font-size:13px}\n.rail56 .route56{position:relative;overflow:hidden;background:linear-gradient(112deg,#0d363e,#145957);color:white;padding:22px 23px 46px;border-radius:16px;margin:12px 0 18px;isolation:isolate}\n.route56 .land{position:absolute;bottom:-15%;left:0;width:100%;z-index:-1;opacity:.75}\n.route56 .eyebrow{color:#ffc380;font-size:12px}.route56 h2{margin:5px 0;color:#fffaf0;letter-spacing:.01em}.route56 p{font-size:14px;color:#e3f5ec;margin:0}\n.rail56 .bar56{margin:15px 0 8px}.rail56 .bar56 b{margin-right:auto}.rail56 button{font-size:14px}.rail56 .main{margin:0!important;padding:10px 15px}.rail56 .ghost{padding:9px 12px}.rail56 .entry56{justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--edge)}.entry56 .bar56{margin:0}.entry56 small,.pair56 small{color:#536762;display:block;margin-top:5px}\n.rail56 .preview56{max-height:41vh;overflow:auto;margin:16px 0;overscroll-behavior:contain}.preview56 article,.explain56,.qa56{padding:14px;background:#f3f7f4;border-radius:12px;margin-bottom:9px;white-space:pre-wrap;overflow-wrap:anywhere}.preview56 article p{font:16px/1.6 Arial,sans-serif}\n.label56 input{display:block;width:100%;border-radius:9px;border:1px solid #b1cac5;padding:10px;font:inherit}.check56{flex-wrap:nowrap;font-size:14px}.check56 input{width:20px;height:20px;accent-color:#135e53}\n.pair56{padding:14px 16px;border-radius:14px;background:#f1f6f2}.pair56>div{display:grid;grid-template-columns:45px 1fr 72px;gap:8px;align-items:center;margin-bottom:9px}.pair56 b{color:#0b584f}.pair56 i{border-radius:10px;background:#d8e6df;height:10px}.pair56 em{height:100%;background:#80a69f;border-radius:10px;display:block}.pair56>div+div em{background:#057768}\n.months56{display:grid;grid-template-columns:repeat(auto-fit,minmax(73px,1fr));gap:6px;align-items:end}.months56>div{display:flex;gap:3px;align-items:center;flex-direction:column;color:#315b53;font-size:13px}.months56 i{width:42%;background:linear-gradient(#318975,#12665e);border-radius:5px 5px 0 0}\n.rail56 .jump56{display:grid;grid-template-columns:1fr 1fr;gap:5px}.rail56 .pill56{text-align:left;padding:9px 12px;font-size:13px}.steps56{gap:0;background:#f0f3eb;border-radius:12px;overflow:hidden}.steps56 span{flex:1;padding:9px 0;text-align:center;color:#23534c;font-size:14px;font-weight:bold}.steps56 .here{color:#103e41;background:#ffd39a}\n.ans56{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.ans56 button{font:17px/1.5 Arial,sans-serif;color:#16433e;text-align:left;padding:15px;border:1px solid #c9ded6;border-radius:12px;background:#f2f8f6}.ans56 .chosen{background:#d9eee8;box-shadow:inset 0 0 0 2px #006456}.qa56 summary{font-weight:650;cursor:pointer}.qa56 b,.explain56 strong{color:#006456}.explain56{margin:12px 0}\n#railMsg{font-size:14px;color:#85420e;overflow-wrap:anywhere}.rail56 button:disabled{cursor:wait;opacity:.55}\n@media(max-width:620px){.rail56{width:100%;font-size:14px}.rail56 .route56{padding:16px 14px 31px}.rail56 .route56 h2{font-size:19px}.rail56 .jump56,.ans56{grid-template-columns:1fr}.ans56 button{font-size:15px;padding:11px}.path56{font-size:12px;padding:9px 4px}.steps56 span{font-size:12px}.bar56 .main,.bar56 .ghost{font-size:13px}.route56 .land{bottom:-3%}.rail56 .bar56{gap:6px}#importer:has(.rail56){width:94vw;padding:17px}}\n"
+ dom.append(decoration)
+ // Faculty room, lesson pathway, class history and station activities.
+let shelf=[],template=null,station=null,proofMode=0,roundPick=-1,visit=0
+const tool=(cmd,label,look='ghost')=>'<button type="button" class="'+look+'" data-rail="'+cmd+'">'+label+'</button>'
+const dlg=()=>$('#importer')
+function panel(html){
+ modal('<section class="rail56">'+html+'<div id="railMsg" role="status"></div></section>')
+ dlg().scrollTop=0
+}
+const railHead=(k,h,info='')=>'<div class="route56"><div class="eyebrow">'+k+'</div><h2>'+esc(h)+'</h2>'+(info?'<p>'+esc(info)+'</p>':'')+land+'</div>'
+const unitCode=()=>units[t()[0]][0]+'　·　'+lesson()
+const asNote=x=>'<p class="hint">'+esc(x)+'</p>'
+function decision(){
+ const x=stat(),loss=x&&x.lost!=null
+ const band=!x?0:loss?x.v>=50?1:x.v>=25?2:3:x.v<70?1:x.v<85?2:3
+ const title=['先摸底','搭支架','抓易错点','做迁移'][band]
+ const why=!x?'缺少可用的作答样本，先独立做题。':loss?
+  '本项首稿未满分占 '+x.v+'%。达到 50% 先示范，25% 至不足 50% 做对比，其余尝试迁移。':
+  '末次均分 '+x.v+' 分。低于 70 分先示范，70 至不足 85 分做对比，85 分起尝试迁移。'
+ const clue=['Name your major. Then greet your partner.','Circle the time word before choosing the tense.','Find the place after “meet at”.','Does a delay mean the event is canceled?','Look for an action that supports the idea.','Start with “Would you like to…?”','Who receives the action? Use will + be + V-ed.','Find the finishing time. Is it a.m. or p.m.?','Check what, when, where and how to sign up.','What did they learn? How did they use it?','Listen for where, when or how.','Read the words before and after the gap.','Find the last day to book.','Check the day, time and meeting point.'][topic]
+ const minutes=Math.min(pref.minutes,[4,9,6,5][band])
+ const how=['独立初测 → 同伴说理由 → 换题检查','教师示范 → 带提示练习 → 撤去提示再做','同伴对比 → 说出依据 → 独立改写','独立作答 → 交换角色 → 设计新任务'][band]
+ const extra=['Try it on your own. Then explain your choice.','Hint: '+clue,'Compare your answers. Which clue helped you?','Give your answer. Then write one more example for a visitor.'][band]
+ return {title,band,why,clue,how,minutes,extra}
+}
+function adaptStarter(items){
+ const a=decision()
+ items[0][2]+='\n建议用 '+a.minutes+' 分钟。'+a.how+'。'
+ items[1][1]+='\n'+a.extra
+ if(a.band===1){
+   items[0][1]+='\n'+a.clue
+   items[3][2]+=' 去掉支架，先独立完成，再请同伴核对。'
+ }else if(a.band===2){
+   items[2][1]+='\nTell a partner why.'
+   items[2][2]+=' 让两组分别说出选择的依据。'
+ }else if(a.band===3){
+   items[3][1]+='\nChange one detail. Ask your partner a new question.'
+   items[3][2]+=' 增加场景变化，核对学生能否迁移。'
+ }else items[1][2]+=' 先不展示答案，根据初测再决定讲解时间。'
+ return items
+}
+function railLinks(){
+ const a=decision()
+ return '<div class="railBtns">'+tool('adapt','本班方案 · '+a.minutes+' 分','path56')+tool('library','教师共享库','path56')+tool('activity','柳铁课堂 →','path56')+'</div>'
+}
+const preview56=(pages,notes=false)=>'<div class="preview56">'+pages.map((p,i)=>'<article><b>'+(i+1)+'　'+esc(p[0])+'</b><p>'+esc(p[1])+'</p>'+(notes&&p[2]?'<small>教师备注　'+esc(p[2])+'</small>':'')+'</article>').join('')+'</div>'
+function showAdjust(){
+ const a=decision()
+ panel(railHead('LESSON PLAN　/　'+unitCode(),a.title+' · '+a.minutes+' 分钟',c().c+'　'+modes[style]+'　'+majors[cls].scenario)+
+ '<h3>'+esc(a.how)+'</h3><p>'+esc(measure())+'</p>'+asNote(a.why+' 以上是可调整的教学建议，不计分。')+
+ '<div class="bar56">'+tool('rebuild','预览本班方案')+tool('adaptAI','让 DeepSeek 调整现有课件','main')+'</div>'+asNote('已保存和导入的内容会保留到你确认替换。AI 改编会提交课件文字、备注与匿名学情。'))
+}
+function offer56(pages,msg,model){
+ work.offer={pages,answer:msg,goal:'deck',state:JSON.stringify(slides),at:activeSlide,model}
+ showPlan();proposal()
+}
+async function shelfView(){
+ const id=++visit,fixed=draftKey()
+ panel('<h2>教师共享库</h2><p>正在读取本知识点的共享课件…</p>')
+ const x=await ctx.ask('teamList',identity())
+ if(!dlg().open||id!==visit||fixed!==draftKey())return
+ shelf=x.list
+ const mine=shelf.find(x=>x.own&&x.mode===style)
+ panel(railHead('TEACHING COMMONS　/　'+unitCode(),t()[1]+' · 教师共享库','只分享你确认的学生页。借用后独立编辑，原作者的课件保持不变。')+
+ '<div class="bar56"><b>'+shelf.length+' 份共享课件</b>'+tool('share',mine?'更新我的共享版':'分享当前课件','main')+'</div>'+
+ (shelf.length?shelf.map((x,i)=>'<div class="entry56"><div><b>'+esc(x.title)+'</b><small>'+esc(x.by)+'　·　'+modes[x.mode]+'　·　'+x.pages+' 页　·　'+esc(x.at)+'</small></div><div class="bar56">'+(x.own?tool('hide_'+i,'撤回','textlink'):'')+tool('read_'+i,'预览 →')+'</div></div>').join(''):asNote('还没有老师分享这个知识点。你可以先预览自己的课件，再决定是否分享。'))+
+ asNote('每位教师在同一知识点下，每种教法保留一份当前共享版。撤回后不再提供借用，已借出的副本由对方保留。'))
+}
+function publishView(){
+ const prev=shelf.find(x=>x.own&&x.mode===style)
+ panel('<h2>核对将要共享的学生页</h2><p>仅供本平台英语教师查阅和改编。共享页署名 '+esc(dataset.staff.name)+'，不含教师备注、个人偏好、聊天或系统学情。</p><label class="label56">课件名称<input id="shareTitle" maxlength="52" value="'+esc(prev?.title||t()[1]+' · '+majors[cls].scenario)+'"></label>'+
+ preview56(slides)+'<label class="check56"><input type="checkbox" id="confirm56"> 我已核对正文不含个人信息，有权分享，并同意英语教师借用改编。</label>'+
+ '<div class="bar56">'+tool('library','返回')+tool('publish',prev?'确认更新共享版':'确认分享','main')+'</div>')
+}
+async function takeTemplate(i){
+ const id=++visit,x=shelf[i]
+ const copy=await ctx.ask('teamShow',{...identity(),id:x.id,version:x.version})
+ if(id!==visit||!dlg().open)return
+ template=copy
+ panel('<h2>'+esc(copy.title)+'</h2><p>'+esc(copy.by)+'　·　'+modes[copy.mode]+'　·　'+copy.pages+' 页</p>'+preview56(copy.slides)+
+ asNote('借到 '+c().c+' · '+modes[style]+'。可追加到最后一页，或把共享页交给 DeepSeek 改为本班课件。AI 建议确认后才替换当前内容。')+
+ '<div class="bar56">'+tool('library','返回')+tool('copy','追加副本')+tool('rewrite','按本班改编','main')+'</div>')
+}
+function liveTemplate(){return ctx.ask('teamShow',{...identity(),id:template.id,version:template.version})}
+function progressView(k){
+ const r=dataset.classes[c().c]?.track56
+ const code=topics[k][3]
+ if(code>=8)return r?.criteria?.[code-8]
+ if(code<0)return null
+ return dataset.bins.filter(b=>b.c===c().c&&b.l===topics[k][2]&&b.title===firstKeys[code]).sort((a,b)=>b.n-a.n)[0]?.pair56
+}
+function paired(v,mark){
+ if(!v)return asNote('暂无至少 5 组可比的重复作答。单次成绩不能说明进步。')
+ const delta=+(v.after-v.before).toFixed(1),unit=mark?'%':' 分'
+ return '<div class="pair56">'+[['首次',v.before],['末次',v.after]].map(([label,val])=>'<div><span>'+label+'</span><i><em style="width:'+val+'%"></em></i><b>'+val+unit+'</b></div>').join('')+
+ '<p><b>'+v.n+' 组　'+(delta>0?'+':'')+delta+(mark?' 个百分点':' 分')+'</b>　上升 '+v.up+'　持平 '+v.tied+'　下降 '+v.down+'</p><small>'+esc(v.start)+' 至 '+esc(v.end)+'</small></div>'
+}
+async function progressPanel(){
+ const idx=++visit,info=dataset.classes[c().c]?.track56,months=info?.months||[],max=Math.max(1,...months.map(z=>z.n))
+ const mark=t()[3]>=8
+ panel(railHead('CLASS PROGRESS　/　'+unitCode(),t()[1]+' · 学习变化',c().c+'　'+dataset.sync)+
+ '<h3>'+esc(mark?'同一批海报的「'+['将来时被动','时间','内容完整'][t()[3]-8]+'」满分组占比':'同一批作答的关联任务均分')+'</h3>'+paired(progressView(topic),mark)+
+ asNote('按同班同名分组，含身份待核记录。只比较同任务、不同时间的首末两次，排除跨身份和已标记的同文分差组。'+(mark?'仅取同题库、同评分方式。正文分项要求有改稿。':'均分变化不代表知识点掌握率。'))+
+ '<h3>柳铁课堂 · 实课复测</h3><div id="live56">读取本人的本班记录…</div>'+
+ '<h3>学期参与记录</h3>'+(months.length?'<div class="months56">'+months.map(z=>'<div><b>'+z.n+'</b><i style="height:'+Math.max(2,55*z.n/max)+'px"></i><span>'+esc(z.month)+'</span><small>'+z.lessons+' 课</small></div>').join('')+'</div>'+asNote('数字为各月提交次数，含重复练习，不含问卷与未归课记录。'):asNote('还没有可展示的学期数据，可返回图谱同步学情。'))+
+ '<h3>本班其他知识点</h3><div class="jump56">'+topics.map((p,k)=>{
+  const v=progressView(k),u=p[3]>=8?'%':''
+  return k===topic?'':tool('focus_'+k,esc(p[1])+'　'+(v?v.before+u+' → '+v.after+u:'待积累'),'pill56')
+ }).join('')+'</div><div class="bar56">'+tool('plan','从这里备课 →','main')+'</div>')
+ try{
+  const {list}=await ctx.ask('railRecord',identity())
+  if(idx!==visit||!$('#live56'))return
+  $('#live56').innerHTML=(list.length?list.map(x=>'<p>'+esc(x.date)+'　'+(x.n?x.n+' 组，答对 '+x.before+' → '+x.after+' 组，错转对 '+x.up+'，对转错 '+x.down:'配对不足 5 组')+'</p>').join(''):asNote('暂无已结束的实课。'))+asNote('最近至多 5 轮。按同一浏览器的初测与复测配对，不计入个人成绩。')
+ }catch{if(idx===visit&&$('#live56'))$('#live56').textContent='实课数据暂未读到，请重新打开。'}
+}
+
+ const phase56=['初测','搭档讲评','换题复测','任务完成']
+let picked56=[]
+function activityPanel(){
+ const q=station.questions,a=decision()
+ panel(railHead('LIUZHOU　/　'+unitCode(),station.title+' · '+station.name,majors[cls].name+'　'+t()[1])+
+ '<div class="steps56">'+phase56.slice(0,3).map((p,i)=>'<span>0'+(i+1)+'　'+p+'</span>').join('')+'</div>'+
+ '<h3>双人任务 · '+a.minutes+' 分钟</h3><p>'+esc(station.roles)+'</p>'+asNote('本班建议　'+a.how)+
+ q.map((x,i)=>'<details class="qa56"><summary>'+['初测','复测'][i]+'　'+esc(x.stem)+'</summary>'+x.choices.map((s,j)=>'<p>'+('ABCD'[j])+'　'+esc(s)+'</p>').join('')+'<b>答案 '+('ABCD'[x.key])+'　'+esc(x.reason)+'</b></details>').join('')+
+ '<div class="bar56">'+tool('demo','投屏演练','main')+tool('append','加入课件')+(t()[2]?tool('setup','扫码上课 →'):'')+'</div>'+
+ asNote('投屏演练只在本页进行。加入课件会追加两页题目，答案保留在教师备注里。'+(!t()[2]?'拟备课暂未分配正式课次。':'')))
+}
+function demoView(){
+ const stage=proofMode,q=station.questions[stage===2?1:0],ix=stage===2?1:0,ans=picked56[ix]
+ const show=stage===1||stage===3
+ const intro=railHead('LIUZHOU RAILWAY　/　'+station.name,phase56[stage],station.roles)
+ const choices='<h3>'+esc(q.stem)+'</h3><div class="ans56">'+q.choices.map((s,j)=>'<button data-rail="choose_'+j+'" class="'+(j===ans?'chosen':'')+'">'+('ABCD'[j])+'　'+esc(s)+'</button>').join('')+'</div>'
+ const review=(q,i)=>'<article class="explain56"><b>'+['初测','复测'][i]+'　'+(picked56[i]===q.key?'✓ 回答正确':'你选了 '+('ABCD'[picked56[i]])+'，再试着说一次')+'</b><p>'+esc(q.stem)+'</p><strong>'+('ABCD'[q.key])+'　'+esc(q.choices[q.key])+'</strong><p>'+esc(q.reason)+'</p></article>'
+ panel(intro+'<div class="steps56">'+phase56.map((p,i)=>'<span class="'+(i===stage?'here':'')+'">'+p+'</span>').join('')+'</div>'+
+ (show?(stage===1?review(station.questions[0],0)+'<p>两人交换角色，用自己的话说一遍。</p>':station.questions.map(review).join('')):choices)+
+ '<div class="bar56">'+tool('activityBack','返回活动')+(stage===3?tool('demo','再来一次','main'):show||ans!=null?tool('next','进入'+phase56[stage+1]+' →','main'):'')+'</div>'+asNote('演练不保存，不计入学情或学生成绩。'))
+}
+function roomSetup(){
+ panel('<h2>核对扫码课堂</h2><p>'+esc(c().c)+'　·　'+lesson()+'　·　'+esc(t()[1])+'</p>'+station.questions.map((x,i)=>'<p>'+['初测','复测'][i]+'　'+esc(x.stem)+'</p>').join('')+
+ asNote('开始后显示学生二维码。教师控制初测、讲评与复测的切换。本轮 8 小时内有效，按浏览器匿名配对，结束后进入实课记录，不写入正式成绩。')+
+ '<div class="bar56">'+tool('activityBack','返回预览')+tool('openRoom','确认开启实课并显示二维码','main')+'</div>')
+}
+function append56(rows){
+ if(slides.length+rows.length>50)throw Error('加入后将超过 50 页，请先减少页数。')
+ undoPoint();activeSlide=slides.length;slides.push(...rows);mark();dlg().close();showPlan()
+ status('已追加到当前草稿，可撤销。点「保存云稿」保留。')
+}
+function requireClear(){
+ if(work?.pending||work?.offer||work?.saving)throw Error('请等待当前操作结束，并先处理待确认的建议。')
+}
+function requestAdapt(src){
+ requireClear()
+ const a=decision()
+ const q=(src?'请把借用的《'+src.title+'》按本班专业和我的教法重新设计。保留原始知识目标。':'请针对本班改编当前课件，保留关键教学事实。')+'设计一段 '+a.minutes+' 分钟的活动，采用「'+a.how+'」。写出学生能直接使用的英文，最后用不同的例子复测。'
+ dlg().close();$('#question').value=q;$('#goal').value='deck'
+ send(src?.slides)
+}
+dlg().addEventListener('close',()=>{visit++})
+listener('click',async e=>{
+ const el=e.target.closest('[data-rail]');if(!el||el.disabled)return
+ const [k,v]=el.dataset.rail.split('_'),j=Number(v),fixed=draftKey()
+ const err=$('#railMsg');if(err)err.textContent=''
+ el.disabled=true
+ try{
+  if(k==='growth')await progressPanel()
+  if(k==='focus'){
+    dlg().close();topic=j;mobileGroup=t()[0];fold.delete(mobileGroup);setChoice();showMap()
+    if(innerWidth<=980)$('.detail').scrollIntoView({block:'nearest'})
+  }
+  if(k==='plan'){dlg().close();setChoice();go('plan')}
+  if(k==='adapt')showAdjust()
+  if(k==='rebuild'){
+   requireClear()
+   offer56(draft(),decision().how+'。采用后可撤销。','本班方案')
+  }
+  if(k==='adaptAI')requestAdapt(null)
+  if(k==='library')await shelfView()
+  if(k==='read')await takeTemplate(j)
+  if(k==='share')publishView()
+  if(k==='publish'){
+   const title=$('#shareTitle').value.trim(),confirm=$('#confirm56').checked
+   if(!confirm||!title)throw Error('请填写名称，核对后勾选分享确认。')
+   const prev=shelf.find(x=>x.own&&x.mode===style)
+   await ctx.ask('teamPublish',{...identity(),confirm,pages:slides.map(p=>p.slice(0,2)),title,version:prev?.version||''})
+   if(fixed===draftKey()&&dlg().open){await shelfView();if($('#railMsg'))$('#railMsg').textContent='共享成功。其他老师可以在同一知识点下借用。'}
+  }
+  if(k==='hide'){
+   const x=shelf[j]
+   if(!window.confirm('撤回《'+x.title+'》？个人云稿与已借出的副本会保留。'))return
+   await ctx.ask('teamHide',{...identity(),id:x.id,version:x.version,mode:x.mode})
+   if(fixed===draftKey()&&dlg().open)await shelfView()
+  }
+  if(k==='copy'||k==='rewrite'){
+   requireClear()
+   const seq=visit,ref=template
+   const fresh=await liveTemplate()
+   if(!dlg().open||seq!==visit||fixed!==draftKey()||ref!==template)return
+   if(k==='copy')append56(fresh.slides.map(([h,b])=>[h,b,'借自 '+fresh.by+' 的《'+fresh.title+'》。请按本班调整。']))
+   else requestAdapt(fresh)
+  }
+  if(k==='activity'){
+   const x=++visit
+   panel('<p>正在准备课堂题组…</p>')
+   const res=await ctx.ask('railPreview',identity())
+   if(!dlg().open||visit!==x||fixed!==draftKey())return
+   station=res;activityPanel()
+  }
+  if(k==='activityBack')activityPanel()
+  if(k==='setup')roomSetup()
+  if(k==='openRoom'){
+   const r=await ctx.ask('railLive',{...identity(),confirm:true,preview:station.preview})
+   if(!dlg().open||fixed!==draftKey())return
+   dlg().close();await ctx.room56(r)
+  }
+  if(k==='append'){
+    requireClear()
+    append56(station.questions.map((x,i)=>[station.name+' · '+(i?'Try again':'Your turn'),x.stem+'\n'+x.choices.map((s,j)=>'ABCD'[j]+'. '+s).join('\n'),'答案 '+('ABCD'[x.key])+'。'+x.reason+' '+station.roles]))
+  }
+  if(k==='demo'){picked56=[];proofMode=0;demoView()}
+  if(k==='choose'){picked56[proofMode===0?0:1]=j;demoView()}
+  if(k==='next'){proofMode++;demoView()}
+ }catch(e){
+  if(dlg().open&&$('#railMsg')){$('#railMsg').textContent=e.message;$('#railMsg').scrollIntoView({block:'nearest'})}
+  else status(e.message)
+ }finally{el.disabled=false}
 })
 
  return {open}
