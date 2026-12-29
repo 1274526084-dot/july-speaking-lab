@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>第 14 次课 · 职业选择口语练习</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="../favicon.svg">
+<script defer src="./lessons.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<main>
+<header><strong>公共英语 <span>·</span> 第 14 次课</strong><button class="link" id="user">确认身份</button></header>
+<section class="hero">
+<div><div id="type"></div><h1 id="title"></h1><p id="goal"></p></div>
+<svg viewBox="0 0 162 116" aria-hidden="true"><path d="M19 93c-12-21-6-61 14-73s65-18 92-5 22 65 7 79-98 17-113-1Z" fill="#ffdfbe"/><path d="M41 72h-8A16 16 0 0 1 17 56V35a16 16 0 0 1 16-16h53a16 16 0 0 1 16 16v21a16 16 0 0 1-16 16H62L41 87Z" fill="#fc7627" stroke="#d95918" stroke-width="2"/><path d="M36 45v3m11-12v20m12-28v35m12-25v15m12-10v6" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><path d="M121 90h9A14 14 0 0 0 144 76V59a14 14 0 0 0-14-14H88a14 14 0 0 0-14 14v17a14 14 0 0 0 14 14h14l19 13Z" fill="#fff" stroke="#193d63" stroke-width="3"/><g fill="#193d63"><circle cx="94" cy="68" r="4"/><circle cx="109" cy="68" r="4"/><circle cx="124" cy="68" r="4"/></g><path d="m118 32 5-14m5 20 14-9" stroke-linecap="round" stroke-width="4" stroke="#f47a20"/></svg>
+</section>
+<div id="modes" hidden><button id="read">跟读示范</button><button id="free">自主对话</button></div>
+<article id="practice">
+<div class="steps"><small id="position"></small><nav id="steps" aria-label="选择句子"></nav></div>
+<div id="qbox" hidden><div class="speaker"><b>A</b> 同学提问 <button class="play" id="question">▶ 听问题</button></div><h2 id="q" lang="en"></h2><p id="qc"></p></div>
+<div class="speaker"><b id="role"></b><span id="guide"></span><button class="play" id="demo">▶ 听示范</button></div>
+<h2 id="line" lang="en"></h2>
+<p id="cn"></p>
+<div id="tips" hidden><button id="hint" class="link">✦ 给我一个提示</button><aside id="advice" hidden></aside></div>
+<div id="recordArea">
+<button class="main" id="record"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span id="recText">开始录音</span></button>
+<button id="again" hidden>重试评分</button>
+<button id="playMine" hidden>回听录音</button>
+</div>
+<p class="sub" id="status" role="status"></p>
+<div id="result" hidden></div>
+<footer><button id="prev">上一句</button><button id="next" class="main"></button></footer>
+</article>
+<article id="complete" hidden><small>第 14 次课 · 提交成功</small><h2 id="points"></h2><p id="receipt"></p><div id="review"></div><footer><button id="restart">再练一次</button><a id="more" class="main"></a></footer></article>
+<button id="grades" hidden>查看本课成绩</button><aside id="gradeCard" role="status" hidden></aside>
+<details><summary>评分与个人记录</summary><p id="rules"></p><p>完成本项后点击提交。每项保留历次成绩，第 14 次课按已提交项目的最新分数取平均。新身份待老师核验后归入个人档案。录音送交语音服务评测，平台不保存录音。综合对话的英文回答会交给 DeepSeek 点评，请勿说出个人信息。</p></details>
+<details><summary>本课 5 项口语练习</summary><div id="links"></div></details>
+<a class="home" href="../">返回英语平台</a>
+</main>
+<dialog id="signin"><form id="form">
+<div class="dialoghead"><strong>确认课堂身份</strong><button class="link" type="button" id="close">取消</button></div>
+<p>请核对姓名和班级，练习将记在本人名下。</p>
+<label>学院<select id="college" required></select></label>
+<label>班级<select id="group" required></select></label>
+<label>姓名<input id="name" required autocomplete="off" placeholder="请输入本人姓名" maxlength="32"></label>
+<button class="main" id="join">确认并进入练习</button><p id="err" role="alert"></p>
+</form></dialog>
+</body></html>
