@@ -207,6 +207,28 @@ function showWriting(d){
  '<p>只用题目中的虚构信息。勿写真实姓名、电话或学号。老师会用 DeepSeek 点评匿名练习。</p><button type="submit" class="chosen">'+(b?'提交改稿':'提交独立首稿')+'</button></form>')
  if($('form')){$('form').oninput=draft;$('form').onsubmit=e=>{e.preventDefault();send({write:draft()})}}
 }
+function complete62(d){
+ clearInterval(timer)
+ stopVoice()
+ readStation.replaceChildren()
+ const foot=main.parentElement.querySelector(':scope > p:last-of-type')
+ if(foot&&foot.id!=='notice')foot.textContent='本轮已结束，可以关闭页面。'
+ const list=d.recap?.filter(Boolean)||[]
+ if(!list.length){
+  main.innerHTML='<h1>本轮已结束</h1><p>当前浏览器没有可显示的本轮回顾。请向老师确认课堂安排。</p>'
+  return
+ }
+ const right=list.filter(q=>q.answer===q.key).length
+ const early=d.recap[0],late=d.recap[1]
+ const guide=list.length<2?'本次只完成一题。看完解析，试着用自己的话说说理由。':
+ right===2?'两题都答对了。试着换一个铁路场景，把今天的表达说给同伴听。':
+ late.answer===late.key?'复测答对了。再看一次初测，说说你这次用到了哪条线索。':
+ early.answer===early.key?'初测答对了。比较两题中变化的条件，再独立回答复测题。':'先找出每题的关键词，遮住答案再做一遍，和同伴核对理由。'
+ main.innerHTML='<div class="done62"><small>QUICK CHECK　/　'+esc(d.skill)+'</small><h1>本轮已结束</h1><p>完成 '+list.length+' / 2 题　·　答对 '+right+' 题</p><b>'+guide+'</b></div>'+
+ d.recap.map((q,i)=>'<article class="answer62"><b>'+['01　初测','02　复测'][i]+'　'+(!q?'未作答':q.key===q.answer?'✓ 正确':'再看一下')+'</b>'+(q?'<h2>'+esc(q.stem)+'</h2>'+(q.answer===q.key?'':'<p>你的选择　'+('ABCD'[q.answer])+'. '+esc(q.choices[q.answer])+'</p>')+'<p class="right62">正确答案　'+('ABCD'[q.key])+'. '+esc(q.choices[q.key])+'</p><aside>'+esc(q.reason)+'</aside>':'')+'</article>').join('')+
+ '<small>匿名练习，仅展示本浏览器的作答，不计入正式成绩。</small>'
+}
+
 async function send(extra={}){
  if(active){if(Object.keys(extra).length)setTimeout(()=>send(extra),350);return}
  active=true
@@ -218,7 +240,7 @@ async function send(extra={}){
   if(!res.ok)throw Error(json.error||'暂时无法提交，请重试。')
   const d=json.payload;drawVoice(d)
   $('#notice').textContent='';$('#retry').hidden=true
-  if(d.closed){clearInterval(timer);main.innerHTML='<h1>本轮已结束</h1><p>谢谢参与。</p>';return}
+  if(d.closed){complete62(d);return}
   const marker=JSON.stringify(d)
   if(last===marker)return
   last=marker;stage=d.step

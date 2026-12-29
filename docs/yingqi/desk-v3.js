@@ -144,9 +144,10 @@ async function rooms(){
   const qr=r.step<3?await call('qr',{room}):null
   if(at!==sequence||tab!==3||r.id!==room)return
   $('#roomview').innerHTML='<section class="card"><div class="between"><div><span class="tag">'+esc(r.mode)+' · '+['正在初测','讲评阶段','换题复测','本轮已结束'][r.step]+'</span><h2>'+esc(r.c)+' · '+lesson(r.l)+'</h2></div><div class="row">'+(r.step<3?btn(['结束初测，展示讲评','开始复测','结束本轮'][r.step],'step',r.step,'pri'):'')+'</div></div>'+
-   (qr?'<div class="row"><img class="roomcode" src="'+qr.image+'" alt="本轮课堂二维码"><div style="flex:1;min-width:170px"><a class="btn" href="'+esc(qr.url)+'" target="_blank" rel="noopener">打开学生页 ↗</a> '+go('fullQr','放大投屏')+''+(r.rail56?board56(r,qr):'<dialog id="displayQr"><b>'+esc(r.c)+' · '+lesson(r.l)+'</b><img alt="学生扫码" src="'+qr.image+'">'+go('closeQr','退出投屏')+'</dialog>')+'<p>请本班学生扫码，在同一浏览器完成两次作答。本轮 8 小时内有效。</p></div></div>':'')+'<small>每5秒刷新。同一浏览器在本轮只计一次初测和一次复测。请勿把匿名浏览器数当作学生名册人数。</small></section>'+
-   '<div class="grid">'+r.questions.map((q,i)=>'<section class="card"><div class="kicker">'+(i?'02　复测':'01　初测')+'</div><h3>'+esc(q.stem)+'</h3><div id="stats'+i+'"></div></section>').join('')+'</div><div id="pair"></div>'
-  if(r.l===8&&r.step>=2&&!r.rail56)$('#pair').insertAdjacentHTML('afterend','<section class="card"><h2>'+(r.task==='safety'?'铁路实训中心安全体验日':'火车模型展')+' · 匿名改稿</h2>'+(r.writing?'<div id="queue"></div><div class="row">'+btn('点评本批待评稿','markQueue',r.id,'pri')+btn('查看作品与复核','nav',5)+'</div><p id="markStatus" class="muted">点评会将学生提交的匿名英文练习交给 DeepSeek。学生在同一页面查看反馈和修改。请等改稿完成再结束本轮。</p>':r.step===2?'<p>答完复测即可写作。沿用本轮二维码，每人最多三稿。只提交虚构的练习内容，不填个人信息。</p>'+btn('开启本轮匿名写作','enableWriting',r.id,'pri'):'本轮未安排改稿。')+'</section>')
+   (qr?'<div class="row"><img class="roomcode" src="'+qr.image+'" alt="本轮课堂二维码"><div style="flex:1;min-width:170px"><a class="btn" href="'+esc(qr.url)+'" target="_blank" rel="noopener">打开学生页 ↗</a> '+go('fullQr','放大投屏')+''+board58(r,qr)
++'<p>请本班学生扫码，在同一浏览器完成两次作答。本轮 8 小时内有效。</p></div></div>':'')+'<small>每5秒刷新。同一浏览器在本轮只计一次初测和一次复测。请勿把匿名浏览器数当作学生名册人数。</small></section>'+
+   '<div class="grid">'+r.questions.map((q,i)=>i===1&&r.step<2?'<section class="card"><div class="kicker">02　复测</div><h3>复测题已隐藏</h3><p>开始复测后显示。</p></section>':'<section class="card"><div class="kicker">'+(i?'02　复测':'01　初测')+'</div><h3>'+esc(q.stem)+'</h3><div id="stats'+i+'"></div></section>').join('')+'</div><div id="pair"></div>'
+  if(qr)setup58(r,qr);if(r.l===8&&r.step>=2&&!r.rail56)$('#pair').insertAdjacentHTML('afterend','<section class="card"><h2>'+(r.task==='safety'?'铁路实训中心安全体验日':'火车模型展')+' · 匿名改稿</h2>'+(r.writing?'<div id="queue"></div><div class="row">'+btn('点评本批待评稿','markQueue',r.id,'pri')+btn('查看作品与复核','nav',5)+'</div><p id="markStatus" class="muted">点评会将学生提交的匿名英文练习交给 DeepSeek。学生在同一页面查看反馈和修改。请等改稿完成再结束本轮。</p>':r.step===2?'<p>答完复测即可写作。沿用本轮二维码，每人最多三稿。只提交虚构的练习内容，不填个人信息。</p>'+btn('开启本轮匿名写作','enableWriting',r.id,'pri'):'本轮未安排改稿。')+'</section>')
   if(r.rail56&&r.step<3)$('#roomview').querySelector('h2').textContent+=' · '+r.rail56.title
   if(r.comment)$('#pair').insertAdjacentHTML('beforebegin','<section class="card"><h2>本轮讲评</h2><p>'+esc(r.comment)+'</p></section>')
   if(r.step===1)$('#pair').insertAdjacentHTML('beforebegin','<section class="card" id="explain"><h2>根据初测结果调整讲评</h2><p class="muted">至少3份初测回答后，可根据选项分布生成新的讲评与同考点复测题。确认采用前保留原题。</p>'+btn('生成讲评与复测题','explain',r.id,'pri')+'<div id="proposal"></div></section>')
@@ -157,12 +158,12 @@ async function rooms(){
   if($('#queue'))$('#queue').textContent='待评 '+r.waiting+' 份 · 已有点评 '+r.graded+' 组'
   r.questions.forEach((q,i)=>{
     const z=r.results[i],visible=i===0?r.step>=1:r.step===3
-    $('#stats'+i).innerHTML='<p class="muted">'+z.n+' 份回答　答对 '+z.correct+' 份　'+pct(z.correct,z.n)+'</p>'+q.choices.map((v,k)=>'<p>'+('ABCD'[k])+'. '+esc(v)+'</p>'+bar(visible&&k===q.key?'参考答案':'选择分布',z.counts[k],z.n,z.counts[k]+' 份',visible&&k!==q.key)).join('')+(visible?'<div class="notice">'+esc(q.reason)+'</div>':'')
+    if(!$('#stats'+i))return;$('#stats'+i).innerHTML='<p class="muted">'+z.n+' 份回答　答对 '+z.correct+' 份　'+pct(z.correct,z.n)+'</p>'+q.choices.map((v,k)=>'<p>'+('ABCD'[k])+'. '+esc(v)+'</p>'+bar(visible&&k===q.key?'参考答案':'选择分布',z.counts[k],z.n,z.counts[k]+' 份',visible&&k!==q.key)).join('')+(visible?'<div class="notice">'+esc(q.reason)+'</div>':'')
   })
   $('#pair').innerHTML=intervention(r)+practiceStats(r.extension)+showMetrics(r)+'<div class="card"><h2>同一批参与者的变化</h2>'+(r.paired?'<p>两次均作答 '+r.paired+' 组。初测正确 '+r.before+' 组，复测正确 '+r.after+' 组，答错后改对 '+r.up+' 组。</p>':'<p>两次都已作答后显示配对结果。</p>')+'</div>'
  }
  await publish();if(at!==sequence)return
- clearInterval(poll);if(tab===3)poll=setInterval(async()=>{try{let d=await call('rooms',{room}),x=d.rooms.find(x=>x.id===room);if(at!==sequence||tab!==3||!x)return;if(x.step!==db.rooms.find(y=>y.id===room)?.step||db.ip!==d.ip){Object.assign(db,d);await publish()}else update(x)}catch{toast('暂时未能刷新，保留上次结果。')}},5000)
+ clearInterval(poll);if(tab===3)poll=setInterval(async()=>{try{let d=await call('rooms',{room}),x=d.rooms.find(x=>x.id===room);if(at!==sequence||tab!==3||!x)return;if($('#displayQr')?.open){$('#displayQr').update58?.(x);return}if(x.step!==db.rooms.find(y=>y.id===room)?.step||db.ip!==d.ip){Object.assign(db,d);await publish()}else update(x)}catch{toast('暂时未能刷新，保留上次结果。')}},5000)
 }
 function outstanding(q){
  const done=new Set([...(db.done||[]).filter(([id])=>id===q.id).map(([,draft])=>draft),...db.reviews.filter(r=>r.id===q.id).map(r=>r.draft)])
@@ -182,6 +183,7 @@ function reviewProgress(items,focus){
  (next?btn('下一份待复核 →','view',next.id,'pri'):'<b>已全部复核</b>')+'</div><progress aria-label="分差复核进度" value="'+(count-missing)+'" max="'+count+'" style="display:block;width:100%;accent-color:#007563;height:13px;margin:10px 0"></progress><small>按右侧分差稿计次。同一稿多次留意见只计一次，其他稿件的意见不计入。</small></section>'
 }
 function queueForView(){
+ if(review==='class61')return db.pairs.filter(x=>x.c===one).sort((a,b)=>(byGap61(b)?.n??-1)-(byGap61(a)?.n??-1))
  const scoped=classes().includes(review)
  return db.pairs.filter(q=>!scoped||q.c===review)
 }
@@ -195,17 +197,47 @@ function syncDesk(){
  return reloading
 }
 
+function status61(){
+ const origin=db.classes[one]?.origin
+ const awaiting=db.pairs.filter(q=>q.c===one&&outstanding(q).length)
+ const stats=origin?'<div class="grid four">'+[['正式成绩库','formal','任务提交记录'],['身份待核','pending','暂作课堂分析'],['其他教学记录','other','单独统计'],['学情问卷','survey','不计入平时分']].map(([t,k,n])=>card(t,origin[k],n)).join('')+'</div>':'<p>本班暂无来源统计。</p>'
+ return '<details class="card" id="origin61" '+(l===8?'open':'')+'><summary style="cursor:pointer"><b>'+esc(one)+' · 学期记录来源</b>　<span>同文分差待核 '+awaiting.length+' 组</span></summary>'+stats+
+ '<div class="between"><small>按提交记录计数。匿名随堂练习单列，未计入以上各项。</small>'+(awaiting.length?btn('复核本班分差 →','local61','','pri'):'')+'</div></details>'
+}
+function byGap61(q){
+ const open=outstanding(q)
+ return open.map(([i,j])=>{
+   const diff=q.spreads?.[q.alerts.findIndex(t=>t[1]===j)]
+   return {i,j,diff,n:diff?Math.abs(diff[1]-diff[0]):-1}
+ }).sort((x,y)=>y.n-x.n)[0]
+}
+function label61(q){
+ const pair=byGap61(q)
+ if(!pair)return reviewStatus(q)
+ const hint=pair.diff?' · '+pair.diff[0]+' → '+pair.diff[1]+'（差 '+pair.n+' 分）':''
+ return '第 '+(pair.i+1)+'、'+(pair.j+1)+' 稿'+hint+' · '+reviewStatus(q)
+}
+function local61(){
+ return db.pairs.filter(q=>q.c===one&&outstanding(q).length).sort((a,b)=>byGap61(b).n-byGap61(a).n)
+}
+function diff61(e,i,j){
+ if(!e.alerts.some(([x,y])=>x===i&&y===j))return ''
+ const a=e.drafts[i],b=e.drafts[j]
+ const rubric=a.rubric.flatMap(([s],k)=>s!==b.rubric[k][0]?[names[k]+' '+s+' → '+b.rubric[k][0]]:[])
+ return '<div class="notice attention"><b>同文分差 · 第 '+(i+1)+' 稿和第 '+(j+1)+' 稿相差 '+Math.abs(a.points-b.points)+' 分</b><p>'+esc(rubric.join('　'))+'</p>请根据分项核对右侧版本，复核意见单独保存。原始分数保留，本组不作进步证明。</div>'
+}
+
 function writing(){
  let cl=classes().filter(c=>db.classes[c].ids.length)
  let all=cl.flatMap(c=>db.classes[c].ids)
  const flags=db.pairs,queue=flags.filter(q=>outstanding(q).length)
- let list=review==='pendingFlags'?queue:review==='flags'?flags:review==='five'?flags.filter(e=>db.notes[e.id]):review==='edited'?all.filter(r=>r.changed):review==='all'?all:all.filter(e=>e.c===review&&(filterWeak===-1||e.weak.includes(filterWeak)))
+ let list=review==='class61'?local61():review==='pendingFlags'?queue:review==='flags'?flags:review==='five'?flags.filter(e=>db.notes[e.id]):review==='edited'?all.filter(r=>r.changed):review==='all'?all:all.filter(e=>e.c===review&&(filterWeak===-1||e.weak.includes(filterWeak)))
  const seen=new Set(db.reviews.map(r=>r.id))
  app.innerHTML=title('写作轨迹与教师复核','信息栏 5 分，正文 5 分。教师复核只另存意见，原始分数与综合成绩不变。',btn('匿名试写与评分','trial','','pri'))+
  '<div class="grid four">'+card('写作分组',all.length,'共 '+db.summary.writing.sub+' 份提交')+card('多次提交',all.filter(x=>x.count>1).length,'每组保留全部版本')+card('同文分差',flags.length,'共 '+db.summary.anomalies+' 次评分不同')+card('分差复核完成',flags.length-queue.length,'共 '+flags.length+' 组 · 仅本人意见')+'</div>'+
- reviewProgress(queueForView(),classes().includes(review)?review:'所辖班级')+'<div class="notice attention">同一课堂身份、同一题目及评分版本、五栏和正文完全相同，系统给出的正文分数却不同。此类分差单独标记，不能作为进步证据。</div>'+
- '<div class="card"><div class="row tools">'+select('review',[['pendingFlags','待复核的同文分差（'+queue.length+'）'],['flags','全部同文分差'],['five','最初核查的 5 组'],['edited','正文发生变化'],['all','全部作品'],...pairs(cl)],review)+'<span>'+list.length+' 组</span>'+(filterWeak>=0?btn('清除分项筛选 ×','clearWeak'):'')+'</div>'+
- table(['班级','作品','版本数','首稿正文 / 5','末次正文 / 5','标记',''],list.map(e=>[e.c,e.index,e.count,e.first,e.last,[reviewStatus(e),e.mixed?'跨身份待核':'',!e.alerts.length&&seen.has(e.id)?'已有意见':''].filter(Boolean).join(' · ')||'—',btn('逐稿对照','view',e.id)]))+'</div>'
+ reviewProgress(queueForView(),review==='class61'?one:classes().includes(review)?review:'所辖班级')+'<div class="notice attention">同一课堂身份、同一题目及评分版本、五栏和正文完全相同，系统给出的正文分数却不同。此类分差单独标记，不能作为进步证据。</div>'+
+ '<div class="card"><div class="row tools">'+select('review',[['class61','本班待核 · '+one+'（'+local61().length+'）'],['pendingFlags','待复核的同文分差（'+queue.length+'）'],['flags','全部同文分差'],['five','最初核查的 5 组'],['edited','正文发生变化'],['all','全部作品'],...pairs(cl)],review)+'<span>'+list.length+' 组</span>'+(filterWeak>=0?btn('清除分项筛选 ×','clearWeak'):'')+'</div>'+
+ table(['班级','作品','版本数','首稿正文 / 5','末次正文 / 5','标记',''],list.map(e=>[e.c,e.index,e.count,e.first,e.last,[label61(e),e.mixed?'跨身份待核':'',!e.alerts.length&&seen.has(e.id)?'已有意见':''].filter(Boolean).join(' · ')||'—',btn('逐稿对照','view',e.id)]))+'</div>'
  if(Object.keys(db.trials).length)app.innerHTML+='<section class="card"><h2>匿名试写</h2><div class="row">'+Object.values(db.trials).map(t=>btn(esc(t.index)+' · '+t.drafts.length+' 稿','view',t.id)).join('')+'</div></section>'
 }
 function diff(a,b){
@@ -227,7 +259,7 @@ function drafts(e,i=e.alerts[0]?.[0]??0,j=e.alerts[0]?.[1]??e.drafts.length-1){
  selected=e;const a=e.drafts[i],b=e.drafts[j],text=diff(a.essay,b.essay)
  const options=e.drafts.map((d,k)=>[k,'第 '+(k+1)+' 稿 · '+d.at])
  app.innerHTML=title(esc(e.c)+'　'+esc(e.index),'红色标注原稿中删改的内容，绿色标注新稿中增加的内容。',(tab===10?go(10,'回到教学成效'):tab===5?btn('返回本轮','nav',5):btn('返回列表','back'))+(e.c==='试写区'&&e.id.startsWith('try-')?btn('继续修改','trial',e.id,'pri'):''))+
- (e.alerts.length?reviewProgress(queueForView(),classes().includes(review)?review:'所辖班级'):'')+(e.mixed?'<div class="notice attention">该组跨不同课堂身份，需核实名册后再判断是否为同一学生。</div>':'')+
+ diff61(e,i,j)+(e.alerts.length?reviewProgress(queueForView(),review==='class61'?one:classes().includes(review)?review:'所辖班级'):'')+(e.mixed?'<div class="notice attention">该组跨不同课堂身份，需核实名册后再判断是否为同一学生。</div>':'')+
  (db.notes[e.id]?'<div class="notice">初步复核　'+esc(db.notes[e.id])+'</div>':'')+
  (e.alerts.length?'<div class="row tools">定位分差 '+e.alerts.map(([x,y])=>btn((outstanding(e).some(p=>p[1]===y)?'待核 · ':'已核 · ')+'第'+(x+1)+'稿 ↔ 第'+(y+1)+'稿','pair',x+','+y)).join('')+'</div>':'')+
  '<div class="grid">'+[a,b].map((d,k)=>'<section class="card">'+select('ver'+k,options,k?j:i)+'<p>'+esc(d.tier||'')+'　信息 '+d.blank+'/5　正文 '+d.points+'/5　合计 '+d.total+'/10</p><div class="essay">'+text[k]+'</div><details><summary>核对五项填答</summary>'+d.feedback.map(f=>'<p>'+esc(f[0])+'　'+esc(f[1])+'　'+(f[2]?'✓':'待核')+'</p>').join('')+'</details><h3 class="pad">AI 原点评</h3><p>'+esc(d.overall)+'</p>'+d.rubric.map(([v,m,s],idx)=>'<div class="line"><b>'+names[idx]+'　'+v+' / '+m+'</b><p class="muted">'+esc(s)+'</p></div>').join('')+d.tips.map(t=>'<p>'+esc(t[0])+' → '+esc(t[1])+'<br><small>'+esc(t[2])+'</small></p>').join('')+'<p>'+esc(d.next)+'</p>'+(d.reason?'<div class="notice">修改理由　'+esc(d.reason)+'</div>':'')+'</section>').join('')+'</div>'+
@@ -265,6 +297,7 @@ scope.addEventListener('click',async ev=>{
  try{
  if(k==='nav'){if(!leave())return;dirty=false;await show(+v)}
  if(k==='compare'){const cs=featured();if(!cs.length)return toast('当前账号暂无第八课海报。');l=8;[one,two]=cs;await show(1)}
+ if(k==='local61'){l=8;review='class61';filterWeak=-1;await show(4)}
  if(k==='flags'){l=8;review='flags';filterWeak=-1;await show(4)}
  if(k==='prep'){const [c,n]=v.split('|');one=c;l=+n;await show(2)}
  if(k==='weak'){const [c,n]=v.split('|');one=c;review=c;filterWeak=+n;await show(4)}
@@ -317,7 +350,7 @@ scope.addEventListener('click',async ev=>{
  if(k==='lan'){
   if(v==='on'&&!confirm('仅向同一局域网开放匿名答题页。结束后请关闭入口。'))return
   await call('lan',{ip:v==='on'?$('#ip').value:''});await show(3)}
- if(k==='view'){const at=++sequence;const d=await call('draft',{id:v});if(at!==sequence)return;drafts(d,...(outstanding(d)[0]||[]));window.scrollTo(0,0)}
+ if(k==='view'){const at=++sequence;const d=await call('draft',{id:v});if(at!==sequence)return;const pair=byGap61(db.pairs.find(q=>q.id===d.id)||d);drafts(d,...(pair?[pair.i,pair.j]:[]));window.scrollTo(0,0)}
  if(k==='pair'){const [x,y]=v.split(',').map(Number);drafts(selected,x,y)}
  if(k==='reviewSave'||k==='reviewFinal'){
   const confirmed=k==='reviewFinal'
@@ -608,7 +641,7 @@ function statsLine(a){
 }
 async function feedback(){
  const key=classroomKey()
- app.innerHTML='<div class="between"><h1>本课反馈</h1>'+go(7,'刷新成绩')+'</div><div class="grid"><section class="card"><div class="between"><h2>正式任务</h2><a class="textBtn" href="'+path+'archive/teacher/?tab=scores">个人成绩 ↗</a></div><div id="liveFeed" role="status">读取本班正式任务…</div>'+(l===8?go(4,'复核本班海报','pri'):'')+'</section><section class="card"><h2>随堂练习</h2><p>按同一浏览器配对，单独展示，不计入平时分。</p>'+
+ app.innerHTML='<div class="between"><h1>本课反馈</h1>'+go(7,'刷新成绩')+'</div>'+status61()+'<div class="grid"><section class="card"><div class="between"><h2>正式任务</h2><a class="textBtn" href="'+path+'archive/teacher/?tab=scores">个人成绩 ↗</a></div><div id="liveFeed" role="status">读取本班正式任务…</div>'+(l===8?go(4,'复核本班海报','pri'):'')+'</section><section class="card"><h2>随堂练习</h2><p>按同一浏览器配对，单独展示，不计入平时分。</p>'+
  (currentRooms().length?currentRooms().slice(0,5).map(t=>'<div class="line between"><div><strong>'+esc(t.mode)+' · '+['初测','讲评','复测','已结束'][t.step]+'</strong><br><small>'+esc(t.created)+'</small></div>'+go('effect:'+t.id,'看成效 '+moreIcon,'textBtn')+'</div>').join(''):go(3,'进入课堂'))+'</section></div>'+quick()
  const area=$('#liveFeed')
  try{
@@ -901,7 +934,7 @@ async function render(n=tab){
  tab=Number(n)
  if([1,2,3,4,5,6,7].includes(tab)&&!allowedClasses().includes(one))one=allowedClasses()[0]
  if(tab===4&&l!==8)l=8
- if(tab===4&&(!review||!['edited','flags','pendingFlags','five','all'].includes(review)&&review!==one))review=one
+ if(tab===4&&(!review||!['edited','flags','pendingFlags','five','all','class61'].includes(review)&&review!==one))review=one
  setHeader()
  window.scrollTo(0,0)
  if(tab===8)return syncCourse()
@@ -1003,7 +1036,7 @@ async function boot(){
  if(!rootNode.querySelector('main header'))throw Error('请在统一登录页选择教师账号。')
  speechStop=bindVoice(scope,v=>call('voice',v))
  await render(lastView)
- if((tab===6||tab===0||tab===12)&&(!db.syncedMs||Date.now()-db.syncedMs>1800000||Object.values(db.classes).some(x=>!x.track56))){
+ if((tab===6||tab===0||tab===12)&&(!db.syncedMs||Date.now()-db.syncedMs>1800000||Object.values(db.classes).some(x=>!x.track56)||db.pairs?.some(x=>!x.spreads))){
  const note=$('#syncNote')||$('#syncInfo');if(note)note.textContent+=' · 正在核对云端…'
  syncDesk().then(()=>{if(tab===12)showRail(12);if(tab===6)dashboard();if(tab===0)home()}).catch(()=>{if(note)note.textContent=db.sync+' · 同步未完成，请重试。'})
  }
@@ -1238,25 +1271,71 @@ const railArea=document.createElement('div')
 railArea.id='railRoot'
 railArea.hidden=true
 app.before(railArea)
-const qrStyle56=document.createElement('style')
-qrStyle56.textContent=`
-#displayQr.liu56{padding:0;color:#f8fff8;max-height:95vh;max-width:95vw;width:min(94vw,146vh,1230px);overflow:auto;background:#0b383d;text-align:left}
-#displayQr.liu56::backdrop{background:#051e24}
-.liu56 .board56{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:radial-gradient(ellipse at 15% 90%,#19615c,transparent 58%),linear-gradient(115deg,#082e37,#0f494b);position:relative;isolation:isolate;align-items:center;gap:3%;padding:4%}
-.liu56 .board56 section{padding:0 5% 21% 2%}#displayQr.liu56 .valley56{position:absolute;bottom:0;left:0;width:100%;height:auto;z-index:-1}
-.liu56 .ticket56{background:#fff;border-radius:19px;padding:4%}.liu56 .ticket56 img{image-rendering:pixelated}
-#displayQr.liu56 .board56 h2{font:700 clamp(28px,4.3vw,68px)/1.12 Georgia,serif!important;color:#fff7e7;margin:.38em 0 .29em}
-.liu56 .board56 b{font-size:clamp(15px,1.7vw,26px);color:white}.liu56 .board56 small{font-size:clamp(12px,1.2vw,16px);color:#ffca87;letter-spacing:.09em;font-weight:bold}
-.liu56 .board56 p{color:#c3e8df;font-size:clamp(14px,1.4vw,22px);margin:1em 0 0}
-#displayQr.liu56 button{position:absolute;bottom:10px;left:6%;color:white;background:#0c393cda;border:1px solid #b2d5c6a0;padding:7px 14px;border-radius:9px}
-@media(max-width:650px),(max-aspect-ratio:1/1){.liu56 .board56{grid-template-columns:1fr;gap:15px;padding:6% 8% 68px}.liu56 .board56 section{padding:0}.liu56 .ticket56{margin:auto;max-width:min(76vw,48vh)}}
+const screen58=document.createElement('style')
+screen58.textContent=`
+#displayQr.stage58{max-width:96vw;width:1180px;padding:0;max-height:96dvh;text-align:left;background:#082e37;color:#fffaf1;border:none;border-radius:18px}
+#displayQr.stage58::backdrop{background:#051e24}
+.stage58 .shell58{padding:3% 4% 2%;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 18% 97%,#185b5a,transparent 65%),linear-gradient(130deg,#062832,#10474a)}
+#displayQr.stage58 .valley56{position:absolute;bottom:0;left:0;width:100%;height:auto;z-index:-1;opacity:.82}
+.stage58 .hint58,.stage58 footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stage58 .hint58{font-size:clamp(14px,1.5vw,21px);font-weight:600}.stage58 .hint58 strong{color:#ffcb87}
+.stage58 .content58{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:4%;padding:2% 0}.stage58 .qr58{width:100%;background:white;padding:4%;border-radius:18px;display:block;image-rendering:pixelated}
+#displayQr.stage58 .content58 h2{font:700 clamp(30px,4.6vw,70px)/1.12 Georgia,serif;color:#fff5e7;margin:14px 0 20px}
+#displayQr.stage58 p{color:#dcf4ed;font-size:clamp(16px,1.7vw,25px);margin:8px 0;line-height:1.5}
+#displayQr.stage58 .question58{margin:25px 0 35px;padding-bottom:2%}
+#displayQr.stage58 h3{font:600 clamp(20px,3vw,43px)/1.23 Georgia,serif;color:#fff4dc;margin:0 0 22px}
+.stage58 .choices58{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.stage58 .choices58 div{font:500 clamp(17px,1.9vw,28px)/1.37 Arial,sans-serif;padding:14px 18px;background:#164950;border:1px solid #57938c;border-radius:14px;color:#fff}
+.stage58 .choices58 div.ok58{background:#d4f2d7;color:#08483c;border-color:#fff}
+#displayQr.stage58 button{color:#fff;background:#103d44;border:1px solid #94bfb6;padding:10px 18px;margin:0;border-radius:10px;cursor:pointer;font-size:16px}
+#displayQr.stage58 .next58{background:#ffd599;color:#153333;border-color:#ffd599;font-weight:bold;margin-left:auto}
+#displayQr.stage58 footer{padding-top:16px}#displayQr.stage58 .count58{color:#fff4db;background:#103d44;padding:9px 16px;border-radius:10px;font-size:16px}#displayQr.stage58 .warn58{color:#ffe2a9;background:#11313c;display:block}
+@media(max-width:680px){.stage58 .content58,.stage58 .choices58{grid-template-columns:1fr;gap:10px}.stage58 .qr58{max-width:min(78vw,44vh);margin:auto}.stage58 .shell58{padding:20px}.stage58 footer{gap:6px}#displayQr.stage58 button{font-size:14px;padding:9px}}
 `
-scope.append(qrStyle56)
-const board56=(r,qr)=>'<dialog class="liu56" id="displayQr"><div class="board56"><section><small>LIUZHOU　/　RAIL ENGLISH</small><h2>'+esc(r.rail56.name)+'</h2><b>'+esc(r.c)+'　·　'+esc(r.rail56.title)+'</b><p>扫码参与　·　全程使用同一浏览器<br>初测　→　讲评　→　换题复测</p></section><div class="ticket56"><img src="'+qr.image+'" alt="柳铁随堂活动二维码"></div>'+`<svg class="valley56" viewBox="0 0 870 137" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#75cdbb" fill-opacity=".12" d="M0 22Q31 11 54 41T91 61Q116 53 122 38T153 31Q173 60 188 63T220 38Q232 16 241 15Q267 9 275 53Q291 81 313 84Q351 79 377 57Q408 40 425 66Q450 97 495 91L561 76Q581 69 599 75L635 82Q663 24 698 42T761 66Q777 65 792 43Q817 -2 870 29V137H0Z"/>
+scope.append(screen58)
+const train58=`<svg class="valley56" viewBox="0 0 870 137" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#75cdbb" fill-opacity=".12" d="M0 22Q31 11 54 41T91 61Q116 53 122 38T153 31Q173 60 188 63T220 38Q232 16 241 15Q267 9 275 53Q291 81 313 84Q351 79 377 57Q408 40 425 66Q450 97 495 91L561 76Q581 69 599 75L635 82Q663 24 698 42T761 66Q777 65 792 43Q817 -2 870 29V137H0Z"/>
 <path fill="#0d3139" opacity=".5" d="M0 71Q10 62 42 65T93 89Q120 98 147 86T215 74Q247 53 269 64T330 90Q382 110 427 92Q479 80 525 99T614 96Q650 84 694 93Q731 94 755 63Q780 38 807 71T870 45V137H0Z"/>
 <path d="M0 116H870M12 124H215M360 126H740M536 130H760M117 133H393M715 120H853" stroke="#83d2c4" stroke-opacity=".27"/>
 <g stroke="#6eada6" fill="none" stroke-width="1.3"><path d="M0 90H870M0 93H870M0 108Q56 77 112 108Q168 77 224 108Q280 77 336 108Q392 77 448 108Q504 77 560 108Q616 77 672 108Q728 77 784 108Q840 77 896 108"/>${Array.from({length:8},(_,i)=>'<path d="M'+(110+i*112)+' 104v12m5 0v-12"/>').join('')}</g>
-<g transform="translate(-12 68)"><path d="M0 1H348Q376 2 399 14Q404 18 394 18H0" fill="#cff4e5"/><path d="M0 5H348Q357 5 368 8L371 10H0Z" fill="#163f47"/><path d="M0 15H374Q392 15 388 12" stroke="#fb9847" stroke-width="2" fill="none"/><path d="M80 1v17M183 1v17M286 1v17" stroke="#17535a" stroke-width="3"/><path d="M1 7h332" stroke="#c7ede6" stroke-width="4" stroke-dasharray="2 15"/><path d="M324 0l-8 -6H337" fill="none" stroke="#d2e9df"/></g></svg>`+'</div>'+go('closeQr','退出投屏')+'</dialog>'
+<g transform="translate(-12 68)"><path d="M0 1H348Q376 2 399 14Q404 18 394 18H0" fill="#cff4e5"/><path d="M0 5H348Q357 5 368 8L371 10H0Z" fill="#163f47"/><path d="M0 15H374Q392 15 388 12" stroke="#fb9847" stroke-width="2" fill="none"/><path d="M80 1v17M183 1v17M286 1v17" stroke="#17535a" stroke-width="3"/><path d="M1 7h332" stroke="#c7ede6" stroke-width="4" stroke-dasharray="2 15"/><path d="M324 0l-8 -6H337" fill="none" stroke="#d2e9df"/></g></svg>`
+function field58(r,qr,onQuestion){
+ const k=r.step,i=k>1?1:0,q=r.questions[i],done=k===3,answer=k===1||done
+ const choices=q.choices.map((v,j)=>'<div class="'+(answer&&q.key===j?'ok58':'')+'">'+('ABCD'[j])+'.　'+esc(v)+'</div>').join('')
+ const detail=answer||onQuestion
+ return '<div class="shell58">'+train58+'<div class="hint58"><strong>LIUZHOU　/　RAIL ENGLISH</strong><span>'+esc(r.c)+' · '+esc(r.rail56?.title||lesson(r.l))+'　/　'+['01 初测','02 讲评','03 复测','复测讲评'][k]+'</span></div>'+
+ (detail?'<div class="question58"><h3>'+esc(q.stem)+'</h3><div class="choices58">'+choices+'</div>'+(answer?'<p>答案 '+('ABCD'[q.key])+'　'+esc(q.reason)+'</p>':'<p>在手机上选择答案，提交后等待讲评。</p>')+'</div>':
+ '<div class="content58"><div><h2>'+esc(r.rail56?.name||'Quick check')+'</h2><p>扫码参与，使用同一浏览器完成两题</p><p>初测　→　讲评　→　换题复测</p></div><img class="qr58" src="'+qr.image+'" alt="学生扫码"></div>')+
+ '<span class="warn58" role="status"></span><footer>'+go('closeQr','退出投屏')+(!answer?'<button data-screen58="toggle">'+(detail?'显示二维码':'显示题目')+'</button>':'')+
+ '<b class="count58">'+r.results[i].n+' 份回答</b>'+(done?'':'<button class="next58" data-screen58="advance">'+['结束初测 · 讲评 →','开始复测 →','结束并讲评 →'][k]+'</button>')+'</footer></div>'
+}
+function board58(r,qr){
+ return '<dialog class="stage58 '+(r.rail56?'liu56':'')+'" id="displayQr" aria-label="学生投屏">'+field58(r,qr,r.step>0)+'</dialog>'
+}
+function setup58(r,qr){
+ const box=$('#displayQr');if(!box||!box.classList.contains('stage58'))return
+ let detail=r.step>0,busy=false,step=r.step
+ const id=r.id
+ box.addEventListener('close',()=>{if(tab===3&&room===id&&step!==r.step)render(3)})
+ box.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-screen58]');if(!b||busy)return
+  if(b.dataset.screen58==='toggle'){detail=!detail;box.innerHTML=field58(r,qr,detail);return}
+  if(!confirm(['结束初测并展示正确答案？','开始复测？','结束本轮并展示复测解析？'][r.step]))return
+  busy=true;b.disabled=true
+  try{
+   const next=await call('step',{room:id,from:r.step})
+   if(tab!==3||room!==id)return
+   if(!box.open||!box.isConnected){await render(3);return}
+   r=next;detail=true;box.innerHTML=field58(r,qr,true);box.scrollTop=0
+  }catch(e){box.querySelector('.warn58').textContent=e.message+' 请重试或退出投屏刷新。'}
+  finally{busy=false;b.disabled=false}
+ })
+ box.update58=next=>{
+  if(!box.open||busy||id!==next.id)return
+  const following=next.step!==r.step||JSON.stringify(next.questions)!==JSON.stringify(r.questions)
+  r=next
+  if(following){detail=true;box.innerHTML=field58(r,qr,true)}
+  else box.querySelector('.count58').textContent=r.results[r.step>1?1:0].n+' 份回答'
+ }
+}
 
 const railHost={
  room56:async r=>{one=r.c;l=r.l;room=r.id;remember();await render(3);if(tab===3&&room===r.id){const display=$('#displayQr.liu56');if(display&&!display.open)display.showModal()}},
@@ -1512,7 +1591,7 @@ const identity=()=>({c:c().c,topic,mode:style})
 function mark(){
  if(!work)return
  work.slides=slides;work.logs=logs;work.changed=true;work.version++
- if($('#saveState'))$('#saveState').textContent='有未保存的改动'
+ planSave57(work)
 }
 function bind(w){
  work=w;slides=w.slides;logs=w.logs;activeSlide=Math.max(0,Math.min(w.pos||0,slides.length-1))
@@ -1524,7 +1603,7 @@ async function ensure(){
    activeKey=target
  }
  if(!drafts[target]){
-   drafts[target]={slides:draft(),logs:[],pos:0,version:0,rev:0,loading:true,changed:false,prompt:'',goal:'ask'}
+   drafts[target]={ident:identity(),slot:target,slides:draft(),logs:[],pos:0,version:0,rev:0,loading:true,changed:false,prompt:'',goal:'ask'}
    const item=drafts[target]
    bind(item)
    showPlan()
@@ -1532,7 +1611,7 @@ async function ensure(){
     const result=await ctx.ask('coachRead',identity())
     if(result.slides){item.slides=result.slides;item.logs=result.logs;item.rev=result.rev;item.synced=true}
    }catch{item.readError=true}
-   item.loading=false
+   item.loading=false;check57(item)
    if(activeKey!==target||page!=='plan')return
  }
  bind(drafts[target])
@@ -1551,19 +1630,116 @@ async function saveStyle(b){
   $('#importer').close();render();status('已保存到个人教师账号')
  }catch(e){b.disabled=false;b.textContent=e.message}
 }
-async function saveNow(){
- if(!work||work.loading||work.saving)return
- const item=work,at=item.version
- item.saving=true
- if($('#saveDeck'))$('#saveDeck').disabled=true
+// A tab keeps just the draft awaiting acknowledgement. Cloud saves are revision checked.
+function sessionKey57(x){return localKey+'.draft.'+x.slot}
+function keep57(x){
  try{
-  const {rev}=await ctx.ask('coachSave',{...identity(),slides,logs,rev:item.rev})
-  item.rev=rev;item.synced=true
-  if(item.version===at)item.changed=false
-  if(item===work&&page==='plan')status('已保存到本人账号 · '+modes[style])
- }catch(e){status(e.message)}
- finally{item.saving=false;if(work===item&&page==='plan')showPlan()}
+   if(!x.changed||x.recovery)return
+   sessionStorage.setItem(sessionKey57(x),JSON.stringify({rev:x.rev,slides:x.slides,logs:x.logs,time:Date.now()}))
+   x.local=true
+ }catch{x.local=false}
 }
+function check57(x){
+ try{
+ const r=JSON.parse(sessionStorage.getItem(sessionKey57(x))||'null')
+ if(!r)return
+ if(Date.now()-r.time>86400000||!Array.isArray(r.slides)||!r.slides.length||JSON.stringify([r.slides,r.logs])===JSON.stringify([x.slides,x.logs])){
+  sessionStorage.removeItem(sessionKey57(x));return
+ }
+ x.recovery=r
+ }catch{}
+}
+function text57(x){
+ return x.conflict?'另一设备已有新版':x.saving?(x.version===x.sent?'正在保存…':'新修改待保存'):x.changed?(x.failed?'尚未同步':x.local?'有未保存的改动 · 此标签页已暂存':'有未保存的改动'):x.synced?'已从云端保存的版本载入 · v'+x.rev:'起始示例 · 可修改'
+}
+function label57(x){
+ if(x!==work||page!=='plan'||x.loading)return
+ if($('#saveState'))$('#saveState').textContent=text57(x)
+ if($('#saveDeck'))$('#saveDeck').disabled=!!x.saving
+ if($('#mobileSave57'))$('#mobileSave57').textContent=x.saving?'保存中':x.failed?'重试保存':x.changed?'保存 *':'保存'
+ const z=$('#warn57')
+ if(!z)return
+ z.hidden=!x.recovery&&!x.failed&&!x.readError
+ z.innerHTML=(x.recovery?'<div>有一份未同步的临时稿。<button data-a="history">查看与恢复</button> <button data-a="dropTemp">舍弃临时稿</button></div>':'')+
+ (x.readError||x.failed?'<div>'+esc(x.readError?'未读到云端草稿，已暂停自动保存。':x.failed)+' '+(x.conflict||x.readError?'<button data-a="history">查看云端版本</button> <button data-a="reload">重新读取</button>':'<button data-a="save">重试保存</button>')+'</div>':'')
+}
+function planSave57(x){
+ clearTimeout(x.timer)
+ keep57(x);label57(x)
+ if(x.readError||x.conflict||x.recovery||x.saving||!x.changed)return
+ x.timer=setTimeout(()=>persist57(x,true),3100)
+}
+async function persist57(x,auto){
+ if(!x||x.saving||x.loading)return
+ clearTimeout(x.timer)
+ if(x.conflict||x.readError||x.recovery){label57(x);if(!auto)history57();return}
+ if(auto&&(!x.changed||x.pending))return
+ if(!x.slides.every(y=>y[0].trim()&&y[1].trim())){
+  x.failed='请补齐课件标题与正文，再保存。';label57(x);return
+ }
+ const sent=x.version
+ x.saving=true;x.sent=sent;x.failed='';label57(x)
+ try{
+   const r=await ctx.ask('coachSave',{...x.ident,slides:x.slides.map(s=>s.slice()),logs:x.logs.slice(),rev:x.rev,auto})
+   x.rev=r.rev;x.synced=true;x.updated=r.updated
+   if(x.version===sent){
+     x.changed=false
+     try{sessionStorage.removeItem(sessionKey57(x))}catch{}
+     if(!auto&&work===x&&page==='plan')status('已保存到本人账号 · v'+x.rev)
+   }
+ }catch(e){
+   x.failed=e.message||'云端保存未完成。'
+   x.conflict=/另一设备|已有新版/.test(x.failed)
+   x.changed=true;keep57(x)
+ }finally{
+   x.saving=false
+   if(x.changed&&x.version!==sent&&!x.conflict)planSave57(x)
+   else label57(x)
+ }
+}
+function saveNow(){return persist57(work,false)}
+window.addEventListener('online',()=>Object.values(drafts).forEach(x=>{if(x.changed&&!x.conflict)planSave57(x)}))
+let historySet57
+async function history57(){
+ const x=work
+ if(!x||x.saving||x.pending)return status('请等待保存或备课完成。')
+ const h={x,items:[]};historySet57=h
+ modal('<h2>正在读取版本…</h2>')
+ if(x.recovery)h.items.push({...x.recovery,label:'本标签页临时稿',updated:x.recovery.time,temp:true})
+ let hint='资料仅本人可见。选中后先预览，恢复时保留撤销入口。'
+ try{
+  const cur=await ctx.ask('coachRead',x.ident)
+  if(cur.slides)h.items.push({...cur,label:'云端当前版',current:true})
+  h.rev=cur.rev
+  const older=await ctx.ask('coachHistory',x.ident)
+  for(const a of older.history)h.items.push({...a,label:'历史版本'})
+ }catch{hint='暂时无法读取全部云端版本，可以先导出本地课件。'}
+ if(x!==work||h!==historySet57||!$('#importer').open)return
+ modal('<h2>恢复课件</h2><p>'+esc(x.ident.c)+' · '+esc(t()[1])+' · '+esc(modes[style])+'</p><p class="hint">'+hint+'</p><div class="history57">'+(h.items.map((a,i)=>'<div><button data-a="inspect-'+i+'">'+a.label+'　v'+a.rev+' · '+a.slides.length+' 页　›</button><small>'+esc(new Date(a.updated).toLocaleString('zh-CN'))+'　'+esc(a.slides[0][0])+'</small></div>').join('')||'暂无可恢复的版本。')+'</div><p class="hint">保留最多四份旧版，短时间内的连续自动保存会合并。</p>')
+}
+function inspect57(i){
+ const h=historySet57,x=h?.items[i]
+ if(!x||h.x!==work)return
+ modal('<h2>'+x.label+' · v'+x.rev+'</h2>'+preview56(x.slides)+'<p class="hint">确认后将替换本页课件及备课记录。恢复历史稿或临时稿将保存为新版本。</p><div class="bar56"><button data-a="history" class="ghost">返回</button><button data-a="restore-'+i+'" class="main">确认恢复</button></div>')
+}
+function restore57(i){
+ const h=historySet57,r=h?.items[i],x=work
+ if(!r||h.x!==x||x.pending||x.saving)return
+ if((x.changed||x.recovery)&&!confirm('恢复所选版本会替换当前未保存的内容，确定继续吗？'))return
+ clearTimeout(x.timer)
+ const back={arr:slides.map(y=>y.slice()),at:activeSlide,logs:logs.slice()}
+ if(h.rev!=null){x.rev=h.rev;x.conflict=false;x.readError=false;x.failed=''}
+ x.recovery=null;x.offer=null;x.undo=back
+ try{sessionStorage.removeItem(sessionKey57(x))}catch{}
+ x.logs=logs=(r.logs||[]).slice();x.slides=slides=r.slides.map(y=>y.slice());activeSlide=0
+ x.version++;x.changed=!r.current;x.synced=!!r.current
+ $('#importer').close();showPlan()
+ if(x.changed)planSave57(x)
+}
+function phone57(){
+ return '<div class="phone57" role="navigation" aria-label="备课快捷操作"><button data-a="prompt57">问 AI</button><button data-a="edit57">课件</button><button data-rail="activity">随堂题</button><button data-a="save" id="mobileSave57">保存</button></div>'
+}
+
 function stageHTML(){
  const s=slides[activeSlide]
  return '<div class="slides">'+slides.map((x,i)=>'<button title="'+esc(x[0])+'" data-a="slide-'+i+'" class="'+(activeSlide===i?'on':'')+'">'+(i+1)+' '+esc(x[0])+'</button>').join('')+'</div>'+slideView(activeSlide,true)+
@@ -1583,10 +1759,11 @@ function showPlan(){
  const s=$('#stage')
  s.innerHTML='<div class="top"><div><button class="back" data-a="map">← 班级图谱</button><h1>'+esc(t()[1])+'</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX</button></div></div>'+
  (work.loading?'<article class="paper">正在读取本班备课草稿…</article>':'<div class="studio"><aside class="paper lesson">'+controls()+railLinks()+chatHTML()+'</aside><section class="paper deck">'+
- (work.readError?'<div class="highlight">云端草稿暂未读到。仍可编辑和导出。<button data-a="reload" class="textlink">重新读取</button></div>':'')+
- '<div class="row"><h3>课堂课件　<small id="saveState">'+(work.changed?'有未保存的改动':work.synced?'已从云端保存的版本载入':'起始示例 · 可修改')+'</small></h3><div class="flex"><button class="ghost" data-a="play">▷ 放映</button><button class="ghost" data-a="ppt">导出 PPTX</button><button class="main" id="saveDeck" data-a="save" '+(work.saving?'disabled':'')+'>保存云稿</button></div></div>'+stageHTML()+
- '<div class="cont"><span>'+esc(cfg[cls])+' · '+esc(lesson())+'</span>'+(ctx.days().includes(t()[2])?'<button class="textlink" data-a="regular">本课教案与课堂互动 →</button>':'<small>此课可独立备课和放映</small>')+'</div></section></div>')
+ '<div class="warn57" id="warn57" hidden></div>'+
+'<div class="row"><h3>课堂课件　<small id="saveState" role="status">'+(work.changed?'有未保存的改动':work.synced?'已从云端保存的版本载入':'起始示例 · 可修改')+'</small></h3><div class="flex"><button class="ghost" data-a="history">版本</button><button class="ghost" data-a="play">▷ 放映</button><button class="ghost" data-a="ppt">导出 PPTX</button><button class="main" id="saveDeck" data-a="save" '+(work.saving?'disabled':'')+'>保存云稿</button></div></div>'+stageHTML()+
+ '<div class="cont"><span>'+esc(cfg[cls])+' · '+esc(lesson())+'</span>'+(ctx.days().includes(t()[2])?'<button class="textlink" data-a="regular">本课教案与课堂互动 →</button>':'<small>此课可独立备课和放映</small>')+'</div></section></div>'+phone57())
  if(work.loading)return
+ label57(work)
  const log=$('.log');log.scrollTop=log.scrollHeight
  const nav=$('.slides'),choice=nav.querySelector('.on');nav.scrollLeft=choice.offsetLeft-nav.offsetLeft-18
  $('#askForm').onsubmit=e=>{e.preventDefault();send()}
@@ -1613,7 +1790,7 @@ async function send(borrowed){
   if(result.pages)item.offer={...result,goal,at,state}
  }catch(e){item.prompt=q;item.goal=goal;item.error=e.message}
  finally{
-  item.pending=''
+  item.pending='';if(item.changed)planSave57(item)
   if(item===work&&page==='plan'){
    showPlan()
    if(item.error){status(item.error);delete item.error}
@@ -1623,7 +1800,7 @@ async function send(borrowed){
 }
 function undoPoint(){work.undo={arr:slides.map(x=>[...x]),at:activeSlide}}
 function mutate(action){
- if(action==='undo'&&work.undo){slides=work.undo.arr;activeSlide=work.undo.at;delete work.undo}
+ if(action==='undo'&&work.undo){slides=work.undo.arr;if(work.undo.logs)logs=work.undo.logs;activeSlide=work.undo.at;delete work.undo}
  else{
   if(action==='add'&&slides.length>=50)return status('每份最多 50 页。')
   undoPoint()
@@ -1782,7 +1959,16 @@ listener('click',async e=>{
  if(a==='clear'&&!work.pending&&window.confirm('清空当前草稿的聊天记录？课件内容会保留。')){work.logs=logs=[];delete work.offer;mark();showPlan()}
  if(['accept','add','undo','del','earlier','later'].includes(a))mutate(a)
  if(a==='save')saveNow()
- if(a==='reload'&&(!work.changed||window.confirm('放弃当前未保存的内容，重新读取云端吗？'))){delete drafts[activeKey];ensure()}
+ if(a==='prompt57'){$('#question').focus({preventScroll:true});$('#askForm').scrollIntoView({block:'center'})}
+ if(a==='edit57')$('.deck').scrollIntoView({block:'start'})
+ if(a==='history')history57()
+ if(a==='inspect')inspect57(k)
+ if(a==='restore')restore57(k)
+ if(a==='dropTemp'&&confirm('舍弃这份未同步的临时稿？')){
+   try{sessionStorage.removeItem(sessionKey57(work))}catch{}
+   work.recovery=null;if(work.changed)planSave57(work);else label57(work)
+ }
+ if(a==='reload'&&(!work.changed||window.confirm('放弃当前未保存的内容，重新读取云端吗？'))){clearTimeout(work.timer);try{sessionStorage.removeItem(sessionKey57(work))}catch{};delete drafts[activeKey];ensure()}
  if(a==='play')play(0)
  if(a==='prev'||a==='next')play(activeSlide+(a==='next'?1:-1))
  if(a==='stop')$('#screen').close()
@@ -1804,7 +1990,7 @@ window.addEventListener('beforeunload',e=>{
 
  const decoration=document.createElement('style')
  decoration.textContent=".railBtns,.bar56,.check56,.entry56,.steps56,.jump56{display:flex;align-items:center;gap:9px;flex-wrap:wrap}\n.railBtns{display:grid;grid-template-columns:1.3fr 1fr 1fr;margin-bottom:4px;gap:5px}\n.path56,.pill56{border:1px solid #d6e6dd;background:#f1f7f1;color:#135e53;font-weight:650;line-height:1.5;font-size:13px;padding:9px 6px;border-radius:10px}\n.path56:hover,.pill56:hover{background:#e0f1e9;border-color:#48957a}.path56:last-child{background:#103e41;color:#fff;border-color:#103e41}\n.detail .path56{border:0;background:none;color:#0c6258;padding:0;font-size:13px;text-decoration:underline;text-underline-offset:3px;margin:0 0 7px}\n.rail56{width:min(625px,78vw);line-height:1.65;font-size:15px}.rail56 h2{font-size:23px;line-height:1.4;margin:15px 0 10px}.rail56 h3{font-size:17px;margin:18px 0 6px}.rail56 p{margin:6px 0}.rail56 .hint{color:#50655f;font-size:13px}\n.rail56 .route56{position:relative;overflow:hidden;background:linear-gradient(112deg,#0d363e,#145957);color:white;padding:22px 23px 46px;border-radius:16px;margin:12px 0 18px;isolation:isolate}\n.route56 .land{position:absolute;bottom:-15%;left:0;width:100%;z-index:-1;opacity:.75}\n.route56 .eyebrow{color:#ffc380;font-size:12px}.route56 h2{margin:5px 0;color:#fffaf0;letter-spacing:.01em}.route56 p{font-size:14px;color:#e3f5ec;margin:0}\n.rail56 .bar56{margin:15px 0 8px}.rail56 .bar56 b{margin-right:auto}.rail56 button{font-size:14px}.rail56 .main{margin:0!important;padding:10px 15px}.rail56 .ghost{padding:9px 12px}.rail56 .entry56{justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--edge)}.entry56 .bar56{margin:0}.entry56 small,.pair56 small{color:#536762;display:block;margin-top:5px}\n.rail56 .preview56{max-height:41vh;overflow:auto;margin:16px 0;overscroll-behavior:contain}.preview56 article,.explain56,.qa56{padding:14px;background:#f3f7f4;border-radius:12px;margin-bottom:9px;white-space:pre-wrap;overflow-wrap:anywhere}.preview56 article p{font:16px/1.6 Arial,sans-serif}\n.label56 input{display:block;width:100%;border-radius:9px;border:1px solid #b1cac5;padding:10px;font:inherit}.check56{flex-wrap:nowrap;font-size:14px}.check56 input{width:20px;height:20px;accent-color:#135e53}\n.pair56{padding:14px 16px;border-radius:14px;background:#f1f6f2}.pair56>div{display:grid;grid-template-columns:45px 1fr 72px;gap:8px;align-items:center;margin-bottom:9px}.pair56 b{color:#0b584f}.pair56 i{border-radius:10px;background:#d8e6df;height:10px}.pair56 em{height:100%;background:#80a69f;border-radius:10px;display:block}.pair56>div+div em{background:#057768}\n.months56{display:grid;grid-template-columns:repeat(auto-fit,minmax(73px,1fr));gap:6px;align-items:end}.months56>div{display:flex;gap:3px;align-items:center;flex-direction:column;color:#315b53;font-size:13px}.months56 i{width:42%;background:linear-gradient(#318975,#12665e);border-radius:5px 5px 0 0}\n.rail56 .jump56{display:grid;grid-template-columns:1fr 1fr;gap:5px}.rail56 .pill56{text-align:left;padding:9px 12px;font-size:13px}.steps56{gap:0;background:#f0f3eb;border-radius:12px;overflow:hidden}.steps56 span{flex:1;padding:9px 0;text-align:center;color:#23534c;font-size:14px;font-weight:bold}.steps56 .here{color:#103e41;background:#ffd39a}\n.ans56{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.ans56 button{font:17px/1.5 Arial,sans-serif;color:#16433e;text-align:left;padding:15px;border:1px solid #c9ded6;border-radius:12px;background:#f2f8f6}.ans56 .chosen{background:#d9eee8;box-shadow:inset 0 0 0 2px #006456}.qa56 summary{font-weight:650;cursor:pointer}.qa56 b,.explain56 strong{color:#006456}.explain56{margin:12px 0}\n#railMsg{font-size:14px;color:#85420e;overflow-wrap:anywhere}.rail56 button:disabled{cursor:wait;opacity:.55}\n@media(max-width:620px){.rail56{width:100%;font-size:14px}.rail56 .route56{padding:16px 14px 31px}.rail56 .route56 h2{font-size:19px}.rail56 .jump56,.ans56{grid-template-columns:1fr}.ans56 button{font-size:15px;padding:11px}.path56{font-size:12px;padding:9px 4px}.steps56 span{font-size:12px}.bar56 .main,.bar56 .ghost{font-size:13px}.route56 .land{bottom:-3%}.rail56 .bar56{gap:6px}#importer:has(.rail56){width:94vw;padding:17px}}\n"
- dom.append(decoration)
+ decoration.textContent+=".phone57{display:none}\n#saveState{font-weight:500;font-size:13px}.warn57{color:#7c4919;background:#fff1d8;border-radius:12px;margin:8px 0;padding:10px}.warn57 button{color:#005a52;text-decoration:underline;padding:2px 6px}\n.history57{max-height:48vh;overflow:auto}.history57>div{padding:10px;border-bottom:1px solid var(--edge)}\n.history57 small,.linked59 small,.pages59 small{display:block;color:var(--dim)}\n.pages59{max-height:44vh;overflow:auto}.pages59 label{display:flex;gap:9px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--edge);cursor:pointer;overflow-wrap:anywhere}\n.pages59 input{width:18px;height:18px;accent-color:var(--green);flex-shrink:0}\n.linked59{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 16px;background:#e5f2ed;color:#144f45;border-radius:13px;margin:15px 0}.linked59>div{flex:1;min-width:142px}\n@media(max-width:900px){\n .phone57{position:fixed;top:auto;height:56px;display:grid;grid-template-columns:repeat(4,1fr);left:50%;transform:translateX(-50%);width:min(94vw,440px);bottom:max(10px,env(safe-area-inset-bottom));background:#0d343a;padding:5px;border:1px solid #44706a;box-shadow:0 8px 22px #03211f30;border-radius:18px;z-index:26}\n .phone57 button{color:#fff;min-height:44px;font-size:14px;padding:0;border-radius:13px}.phone57 #mobileSave57{background:#fadcaa;color:#15383b}\n #stage:has(.phone57){padding-bottom:110px}.deck,.lesson,#question,.slide,#notes,[contenteditable]{scroll-margin-block:90px}\n .status{bottom:90px!important}.deck>.row{flex-wrap:wrap}.deck .flex{flex-wrap:wrap}\n}\n";dom.append(decoration)
  // Faculty room, lesson pathway, class history and station activities.
 let shelf=[],template=null,station=null,proofMode=0,roundPick=-1,visit=0
 const tool=(cmd,label,look='ghost')=>'<button type="button" class="'+look+'" data-rail="'+cmd+'">'+label+'</button>'
@@ -1922,12 +2108,40 @@ async function progressPanel(){
 
  const phase56=['初测','搭档讲评','换题复测','任务完成']
 let picked56=[]
+function source59(){
+ requireClear()
+ const rows=slides.map((s,i)=>'<label><input type="checkbox" data-source59="'+i+'" '+(i===activeSlide?'checked':'')+'> <span>第 '+(i+1)+' 页　'+esc(s[0])+'<small>'+esc(s[1].slice(0,90))+'</small></span></label>').join('')
+ panel('<h2>按课件出两道随堂题</h2><p>'+esc(t()[1])+' · '+esc(majors[cls].name)+' · '+esc(modes[style])+'</p>'+asNote('可选 1–5 页。仅将所选标题、正文、专业、知识点和教法发给备课模型。请先移除个人信息。')+'<div class="pages59">'+rows+'</div><div class="bar56">'+tool('activityBack','返回')+tool('generate59','生成初测和复测','main')+'</div>')
+}
+async function make59(b){
+ const ids=Array.from(dom.querySelectorAll('[data-source59]:checked')).map(x=>Number(x.dataset.source59))
+ if(ids.length<1||ids.length>5)throw Error('请选择 1 至 5 页。')
+ const x=work,src=ids.map(i=>slides[i].slice(0,2))
+ const stamp=JSON.stringify(src),k=++visit
+ b.textContent='正在设计题组…'
+ try{
+  const res=await ctx.ask('railMake',{...identity(),pages:src})
+  if(x!==work||!dlg().open||k!==visit||!b.isConnected)return
+  if(stamp!==JSON.stringify(ids.map(i=>slides[i]?.slice(0,2))))throw Error('课件发生变化，请按新内容重试。')
+  const item={...res,ids,stamp,title:'课件随堂练习',name:'Classroom practice',custom:true,roles:'搭档轮流说明选择依据，再换情境独立作答。'}
+  x.quizOffer=item
+  panel('<h2>核对课件题组</h2>'+asNote('第 '+ids.map(i=>i+1).join('、')+' 页 · 采用后才替换当前随堂题。')+item.questions.map((q,i)=>'<article class="qa56"><b>'+['初测','复测'][i]+'</b><p>'+esc(q.stem)+'</p>'+q.choices.map((v,j)=>'<div>'+('ABCD'[j])+'. '+esc(v)+'</div>').join('')+'<p><b>答案 '+('ABCD'[q.key])+'</b>　'+esc(q.reason)+'</p></article>').join('')+'<div class="bar56">'+tool('activityBack','保留原题')+tool('source59','重新选页')+tool('adopt59','采用题组','main')+'</div>')
+ }finally{b.textContent='生成初测和复测'}
+}
+function fresh59(){
+ const x=work.quiz
+ return x&&JSON.stringify(x.ids.map(i=>slides[i]?.slice(0,2)))===x.stamp
+}
+function shelf59(){
+ return '<div class="linked59"><div><b>'+(station.custom?'课件题组 · 第 '+station.ids.map(i=>i+1).join('、')+' 页':'专业预设题组')+'</b><small>'+(station.custom?'当前备课期间保留，可加入课件保存。':work.quiz?'原课件页已更改，请重新生成。':'可根据当前课件内容换题。')+'</small></div>'+tool('source59','按课件出题','main')+(station.custom?tool('reset59','用预设题'):'')+'</div>'
+}
+
 function activityPanel(){
  const q=station.questions,a=decision()
  panel(railHead('LIUZHOU　/　'+unitCode(),station.title+' · '+station.name,majors[cls].name+'　'+t()[1])+
  '<div class="steps56">'+phase56.slice(0,3).map((p,i)=>'<span>0'+(i+1)+'　'+p+'</span>').join('')+'</div>'+
  '<h3>双人任务 · '+a.minutes+' 分钟</h3><p>'+esc(station.roles)+'</p>'+asNote('本班建议　'+a.how)+
- q.map((x,i)=>'<details class="qa56"><summary>'+['初测','复测'][i]+'　'+esc(x.stem)+'</summary>'+x.choices.map((s,j)=>'<p>'+('ABCD'[j])+'　'+esc(s)+'</p>').join('')+'<b>答案 '+('ABCD'[x.key])+'　'+esc(x.reason)+'</b></details>').join('')+
+ shelf59()+q.map((x,i)=>'<details class="qa56"><summary>'+['初测','复测'][i]+'　'+esc(x.stem)+'</summary>'+x.choices.map((s,j)=>'<p>'+('ABCD'[j])+'　'+esc(s)+'</p>').join('')+'<b>答案 '+('ABCD'[x.key])+'　'+esc(x.reason)+'</b></details>').join('')+
  '<div class="bar56">'+tool('demo','投屏演练','main')+tool('append','加入课件')+(t()[2]?tool('setup','扫码上课 →'):'')+'</div>'+
  asNote('投屏演练只在本页进行。加入课件会追加两页题目，答案保留在教师备注里。'+(!t()[2]?'拟备课暂未分配正式课次。':'')))
 }
@@ -2009,12 +2223,16 @@ listener('click',async e=>{
    panel('<p>正在准备课堂题组…</p>')
    const res=await ctx.ask('railPreview',identity())
    if(!dlg().open||visit!==x||fixed!==draftKey())return
-   station=res;activityPanel()
+   work.preset=res;station=fresh59()?work.quiz:res;activityPanel()
   }
+  if(k==='source59')source59()
+  if(k==='generate59')await make59(el)
+  if(k==='adopt59'){station=work.quiz=work.quizOffer;delete work.quizOffer;activityPanel()}
+  if(k==='reset59'){delete work.quiz;station=work.preset;activityPanel()}
   if(k==='activityBack')activityPanel()
   if(k==='setup')roomSetup()
   if(k==='openRoom'){
-   const r=await ctx.ask('railLive',{...identity(),confirm:true,preview:station.preview})
+   const r=await ctx.ask('railLive',{...identity(),confirm:true,preview:station.preview,...(station.custom?{custom:station.questions}:{})})
    if(!dlg().open||fixed!==draftKey())return
    dlg().close();await ctx.room56(r)
   }
