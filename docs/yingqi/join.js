@@ -229,30 +229,93 @@ function complete62(d){
  '<small>匿名练习，仅展示本浏览器的作答，不计入正式成绩。</small>'
 }
 
-async function send(extra={}){
- if(active){if(Object.keys(extra).length)setTimeout(()=>send(extra),350);return}
- active=true
+// Only objective choices may be retried automatically. Confirm state again after any ambiguous response.
+let waiting73=null,closed73=false,delay73,failures73=0,readAgain73=false
+const slot73='pending-choice-v1-'+room+'-'+device
+function remember73(x){
+ waiting73=x
+ try{if(x)sessionStorage.setItem(slot73,JSON.stringify(x));else sessionStorage.removeItem(slot73)}catch{}
+}
+try{
+ const x=JSON.parse(sessionStorage.getItem(slot73))
+ if(x&&[0,2].includes(x.stage)&&[0,1,2,3].includes(x.choice)&&Date.now()-x.at<8*3600000)waiting73=x
+}catch{}
+function hint73(s,retry=true){
+ $('#notice').textContent=s;$('#retry').hidden=!retry
+}
+function next73(ms){
+ clearTimeout(delay73)
+ if(!closed73)delay73=setTimeout(()=>{if(!document.hidden&&!$('form'))send()},ms)
+}
+async function talk73(extra,s){
+ const a=new AbortController(),t=setTimeout(()=>a.abort(),15500)
  try{
-  const abort=new AbortController(),tm=setTimeout(()=>abort.abort(),20000)
-  const res=await fetch(backend,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'englishStudio',op:'join',room,device,stage,...extra}),signal:abort.signal})
-  clearTimeout(tm)
+  const res=await fetch(backend,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'englishStudio',op:'join',room,device,stage:s,...extra}),signal:a.signal})
   const json=await res.json()
-  if(!res.ok)throw Error(json.error||'暂时无法提交，请重试。')
-  const d=json.payload;drawVoice(d)
-  $('#notice').textContent='';$('#retry').hidden=true
-  if(d.closed){complete62(d);return}
+  if(!res.ok||!json.payload)throw Object.assign(Error(json.error||'暂时无法提交，请重试。'),{code:res.status})
+  return json.payload
+ }finally{clearTimeout(t)}
+}
+async function send(extra={}){
+ const choice=extra.choice!=null,writes=Object.keys(extra).length>0
+ if(closed73)return
+ if(choice){
+  if(waiting73||![0,2].includes(stage))return
+  remember73({stage,choice:extra.choice,at:Date.now()})
+  main.querySelectorAll('[data-i]').forEach(x=>x.disabled=true)
+  hint73('正在确认选项 '+('ABCD'[extra.choice])+'…',false)
+ }
+ if(active){
+  if(choice||!writes)readAgain73=true
+  else hint73('上一项正在处理，请稍后再提交。')
+  return
+ }
+ const queued=waiting73
+ active=true;clearTimeout(delay73)
+ try{
+  let d=await talk73(extra,stage)
+  if(queued&&!choice&&!writes&&!d.closed&&!d.writing&&d.answer==null&&d.step===queued.stage){
+   d=await talk73({choice:queued.choice},queued.stage)
+  }
+  let note=''
+  if(queued&&waiting73===queued){
+   if(d.closed||d.step!==queued.stage){
+    const checked=d.closed?d.recap?.[queued.stage===2?1:0]?.answer:queued.stage===0&&d.step===1?d.answer:null
+    note=checked!=null?'本轮已记录选项 '+('ABCD'[checked])+'。':'课堂已进入下一阶段，未再次提交上一题。'
+   }else if(!d.writing&&d.answer==null)throw Error('未收到确认')
+   else if(d.answer!=null&&d.answer!==queued.choice)note='已收到第一次提交的选项 '+('ABCD'[d.answer])+'。'
+   remember73(null)
+  }
+  failures73=0
+  drawVoice(d)
+  if(!waiting73)hint73(note,false)
+  if(d.closed){closed73=true;clearTimeout(delay73);complete62(d);return}
   const marker=JSON.stringify(d)
   if(last===marker)return
   last=marker;stage=d.step
   if(d.writing){draft();if(d.pending)sessionStorage.removeItem(workKey);showWriting(d);return}
-  const sent=d.answer!=null
+    const sent=d.answer!=null
   main.innerHTML='<h1>'+['01　先试一题','一起看答案','02　换题再试'][stage]+'</h1><h2>'+esc(d.stem)+'</h2>'+d.choices.map((x,i)=>'<button data-i="'+i+'" '+(sent||stage===1?'disabled':'')+' class="'+(d.answer===i?'chosen ':'')+(d.key===i?'right':'')+'"><b>'+('ABCD'[i])+'</b>'+esc(x)+'</button>').join('')+(d.reason?'<aside>参考答案 '+('ABCD'[d.key])+'　'+esc(d.reason)+'</aside>':sent?'<aside>已经收到，等待讲评。</aside>':'<p>点选一个答案提交。</p>')
   practice(d.practice)
- }catch(e){$('#notice').textContent=(e.name==='Error'?e.message:'暂时连不上，未提交的内容仍保留在本页。')+' 请重新连接并确认提交状态。';$('#retry').hidden=false}
- finally{active=false}
+ }catch(e){
+  const permanent=e.code>=400&&e.code<500&&e.code!==429
+  if(permanent&&queued===waiting73){remember73(null);last=''}
+  failures73++
+  hint73(permanent?e.message:waiting73?'选项 '+('ABCD'[waiting73.choice])+' 待确认，网络恢复后将自动核对。':writes?'提交状态未确认，请先点击重试核对记录。':'暂时连不上课堂，正在尝试恢复。')
+  if(!permanent&&failures73<5&&!$('form'))next73(Math.min(13000,950*2**failures73)+Math.random()*650)
+  if(permanent&&queued)next73(1100)
+ }finally{
+  active=false
+  if(readAgain73&&!closed73){readAgain73=false;if(!failures73&&!$('form'))next73(45)}
+ }
 }
 main.onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled&&b.dataset.i!=null)send({choice:+b.dataset.i});if(b?.dataset.h)send({hint:+b.dataset.h})}
 $('#retry').onclick=()=>send()
 if(!/^[a-f0-9]{32}$/.test(room||''))main.textContent='请扫描本轮课堂二维码。'
-else{timer=setInterval(()=>{if(!document.hidden&&!$('form'))send()},6500);send()}
-
+else{
+ const resume=()=>{if(!document.hidden&&!closed73&&!$('form'))next73(Math.random()*400)}
+ window.addEventListener('online',resume);document.addEventListener('visibilitychange',resume)
+ window.addEventListener('offline',()=>{if(!closed73)hint73(waiting73?'已保留选项，联网后自动核对。':'网络已断开，请保留当前页面。')})
+ timer=setInterval(()=>{if(!document.hidden&&!active&&!$('form')&&navigator.onLine!==false)send()},6000+Math.random()*1800)
+ send()
+}
