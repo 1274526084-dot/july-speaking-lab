@@ -149,7 +149,8 @@ async function rooms(){
    '<div class="grid">'+r.questions.map((q,i)=>i===1&&r.step<2?'<section class="card"><div class="kicker">02　复测</div><h3>复测题已隐藏</h3><p>开始复测后显示。</p></section>':'<section class="card"><div class="kicker">'+(i?'02　复测':'01　初测')+'</div><h3>'+esc(q.stem)+'</h3><div id="stats'+i+'"></div></section>').join('')+'</div><div id="pair"></div>'
   if(qr)setup58(r,qr);if(r.l===8&&r.step>=2&&!r.rail56)$('#pair').insertAdjacentHTML('afterend','<section class="card"><h2>'+(r.task==='safety'?'铁路实训中心安全体验日':'火车模型展')+' · 匿名改稿</h2>'+(r.writing?'<div id="queue"></div><div class="row">'+btn('点评本批待评稿','markQueue',r.id,'pri')+btn('查看作品与复核','nav',5)+'</div><p id="markStatus" class="muted">点评会将学生提交的匿名英文练习交给 DeepSeek。学生在同一页面查看反馈和修改。请等改稿完成再结束本轮。</p>':r.step===2?'<p>答完复测即可写作。沿用本轮二维码，每人最多三稿。只提交虚构的练习内容，不填个人信息。</p>'+btn('开启本轮匿名写作','enableWriting',r.id,'pri'):'本轮未安排改稿。')+'</section>')
   if(r.rail56&&r.step<3)$('#roomview').querySelector('h2').textContent+=' · '+r.rail56.title
-  if(r.comment)$('#pair').insertAdjacentHTML('beforebegin','<section class="card"><h2>本轮讲评</h2><p>'+esc(r.comment)+'</p></section>')
+  if(r.step===3&&r.rail56)$('#roomview').insertAdjacentHTML('afterbegin','<section class="card between"><div><b>本轮复盘</b><p>'+esc(r.summary68?.tip||'本轮没有足够的配对记录。')+'</p></div>'+btn('查看课后复盘','reflect68',r.id,'pri')+'</section>')
+ if(r.comment)$('#pair').insertAdjacentHTML('beforebegin','<section class="card"><h2>本轮讲评</h2><p>'+esc(r.comment)+'</p></section>')
   if(r.step===1)$('#pair').insertAdjacentHTML('beforebegin','<section class="card" id="explain"><h2>根据初测结果调整讲评</h2><p class="muted">至少3份初测回答后，可根据选项分布生成新的讲评与同考点复测题。确认采用前保留原题。</p>'+btn('生成讲评与复测题','explain',r.id,'pri')+'<div id="proposal"></div></section>')
   update(r)
  }
@@ -297,6 +298,7 @@ scope.addEventListener('click',async ev=>{
  try{
  if(k==='nav'){if(!leave())return;dirty=false;await show(+v)}
  if(k==='compare'){const cs=featured();if(!cs.length)return toast('当前账号暂无第八课海报。');l=8;[one,two]=cs;await show(1)}
+ if(k==='reflect68'){await render(12);await railWidget.summary68(v);return}
  if(k==='local61'){l=8;review='class61';filterWeak=-1;await show(4)}
  if(k==='flags'){l=8;review='flags';filterWeak=-1;await show(4)}
  if(k==='prep'){const [c,n]=v.split('|');one=c;l=+n;await show(2)}
@@ -1036,7 +1038,7 @@ async function boot(){
  if(!rootNode.querySelector('main header'))throw Error('请在统一登录页选择教师账号。')
  speechStop=bindVoice(scope,v=>call('voice',v))
  await render(lastView)
- if((tab===6||tab===0||tab===12)&&(!db.syncedMs||Date.now()-db.syncedMs>1800000||Object.values(db.classes).some(x=>!x.track56)||db.pairs?.some(x=>!x.spreads))){
+ if((tab===6||tab===0||tab===12)&&(!db.syncedMs||Date.now()-db.syncedMs>1800000||Object.values(db.classes).some(x=>!x.track56)||db.pairs?.some(x=>!x.spreads)||db.bins.some(x=>x.l>=11&&x.l<=13&&x.scored68==null))){
  const note=$('#syncNote')||$('#syncInfo');if(note)note.textContent+=' · 正在核对云端…'
  syncDesk().then(()=>{if(tab===12)showRail(12);if(tab===6)dashboard();if(tab===0)home()}).catch(()=>{if(note)note.textContent=db.sync+' · 同步未完成，请重试。'})
  }
@@ -1351,7 +1353,7 @@ function showRail(n){
  railWidget.open(n===12?'map':'plan')
 }
 function railStudio(dom,ctx){
- dom.innerHTML="<style>@media(min-width:981px) and (max-height:880px){\n body .bar{height:63px}body main{padding:14px 0 8px}body .top{margin-bottom:12px}body .top h1{font-size:24px}\n body .mapHead{padding:14px 22px 0}body .foot{padding-bottom:12px}body .atlas{min-height:0}\n body .mapdraw{height:clamp(430px,calc(100vh - 220px),650px);max-height:calc(100vh - 220px);flex:1 1 auto}\n body .detail{gap:11px;padding:17px 22px}body .detail h2{font-size:22px;margin:3px 0}\n body .lessonLabel{margin-top:3px}body .metrics{padding-top:10px}body .metrics .big{font-size:29px;margin:4px 0 7px}\n body .highlight{padding:10px 13px}body .highlight p{margin-top:3px}body .example{font-size:16px;margin-top:6px}\n body .bottom small{margin-top:6px}body .miniFoot{margin:5px 0 0}body .mini{margin-bottom:4px}\n body .deck{padding:15px 20px}body .slide{max-width:calc((100vh - 355px)*1.777);margin:auto}\n body .slides{padding:7px 0}body .notes{margin-top:9px}body .notes textarea{height:62px}\n body .bottomTools{margin-top:2px}body .lesson{padding:15px;gap:10px}body .log{max-height:112px}\n body .lesson h2{font-size:21px;margin:0}body .lesson .choices{margin:6px 0}\n}\n@media(min-width:981px) and (max-height:880px){body #screen .slide{max-width:none}}\n*{box-sizing:border-box}:host{--ink:#122f34;--green:#006557;--dim:#53696a;--muted:#65817c;--edge:#dce5df;--ivory:#f5f6f1;--gold:#ffaa51;background:var(--ivory);color:var(--ink);font:15px/1.65 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif}body,h1,h2,h3,p{margin:0}button,select,textarea,input{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;padding:0;font-weight:600;transition:color .18s,background .18s,box-shadow .18s}button:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #ed942e;outline-offset:3px}button:hover{color:var(--green)}button:disabled{opacity:.45;cursor:default}\nheader{background:#fffefb;border-bottom:1px solid var(--edge)}.bar,main{width:min(1480px,94%);margin:auto}.bar,.row,.top,nav,.brand,.mark,.flex{display:flex;align-items:center;gap:12px}.bar{height:83px;gap:clamp(30px,6vw,94px)}.brand{font-size:21px;line-height:1.25;font-weight:800;letter-spacing:.05em}.brand small{display:block;font-size:11px;font-weight:500;letter-spacing:.11em;margin-top:4px;color:var(--dim)}nav{height:100%;gap:36px}nav button{height:100%;font-size:16px;color:var(--dim);border-bottom:3px solid transparent;padding:3px 3px 0}nav .active{color:var(--green);border-color:var(--green)}.mark{margin-left:auto;font-size:13px;color:var(--dim)}.mark b{background:#dfede7;border-radius:50%;display:grid;place-items:center;width:37px;height:37px;font-size:16px;color:var(--green)}\nmain{padding:26px 0 28px}.top{justify-content:space-between;margin-bottom:19px;flex-wrap:wrap}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;color:var(--green)}h1{font-size:clamp(23px,2.1vw,32px);font-weight:750;letter-spacing:.015em;line-height:1.4}h2{font-size:25px;line-height:1.4;margin:6px 0}h3{font-size:16px}small,.muted{font-size:13px;color:var(--dim)}select,.ghost,.tag{background:#fffefb;border:1px solid #d4dfd9;border-radius:10px;font-weight:600;padding:10px 15px}.ghost:hover,.tag:hover{background:#edf6f1;border-color:#95b6aa}.row{justify-content:space-between}.flex{flex-wrap:wrap}.ctl{display:flex;gap:9px;align-items:center;flex-wrap:wrap}select{max-width:100%;font-size:15px;padding-right:27px}button.main{background:var(--green);color:white;border-radius:11px;font-weight:bold;padding:13px 19px;display:flex;justify-content:center;gap:28px;align-items:center}button.main:hover{background:#024c44;box-shadow:0 5px 14px #00554823}.wide{width:100%}\n.split{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(355px,1fr);gap:20px;align-items:stretch}.paper,.atlas{border:1px solid #dce5df;border-radius:22px;min-width:0;box-shadow:0 7px 32px #193b3405}.paper{background:#fff;padding:clamp(20px,2vw,31px)}.atlas{display:flex;flex-direction:column;color:#ecfff7;background:radial-gradient(ellipse at 30% 66%,#1a5655 0,transparent 61%),linear-gradient(130deg,#092833,#0b3b42 65%,#0c323a);overflow:hidden;position:relative;isolation:isolate;border:0;min-height:576px}.atlas:before{content:\"\";position:absolute;inset:0;background-image:radial-gradient(#d3fff925 .85px,transparent .95px);background-size:20px 20px;mask-image:linear-gradient(to bottom,transparent,black 23%,black 78%,transparent);z-index:-1}.mapHead{padding:22px 27px 0}.mapHead b{font-size:18px;font-weight:600}.mapHead small,.atlas small{color:#b8d4d2}.mapHead span{color:#d0e5de;font-size:13px}.legend{gap:15px;display:flex}.legend span:before{content:\"\";display:inline-block;height:7px;width:7px;background:#6ed2ba;border-radius:50%;margin-right:6px}.legend span:last-child:before{background:#ffc57d}.mapdraw{width:100%;display:block;flex:1;min-height:0;overflow:visible}.mapdraw [role=button]{cursor:pointer}.mapdraw [role=button] rect{transition:fill .2s,stroke .2s}.mapdraw [role=button]:hover rect,.mapdraw [role=button]:focus-visible rect{stroke:#f5d296;stroke-width:2}.mapdraw text{user-select:none;pointer-events:none}.mapdraw .leaf{animation:open .4s ease-out both;transform-box:fill-box;transform-origin:0 50%}@keyframes open{from{opacity:.2;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}.foot{position:relative;display:flex;justify-content:space-between;gap:14px;padding:0 25px 17px;font-size:12px;color:#c7e1db}.foot>span:last-child{letter-spacing:.16em}.smallMap{display:none}.detail{display:flex;flex-direction:column;gap:17px}.badge{background:#eaf4ef;color:var(--green);border-radius:7px;font-size:13px;padding:4px 10px}.code{font-size:12px;color:var(--muted);letter-spacing:.04em}.lessonLabel{font-size:14px;line-height:1.5;color:var(--dim);margin-top:7px}.metrics{border-top:1px solid var(--edge);padding-top:15px}.metrics .big{font-size:34px;font-weight:730;letter-spacing:-1px;line-height:1.2;color:var(--green);margin:4px 0 10px}.metrics .big span{font-size:14px;color:var(--dim);font-weight:400;letter-spacing:0;margin-left:8px}.mini{margin-bottom:7px;display:grid;align-items:center;gap:9px;grid-template-columns:97px auto 53px;font-size:13px;color:var(--dim)}.mini>b:last-child{text-align:right;font-variant-numeric:tabular-nums}.mini.chosen{color:#005b52;font-weight:700}.mini i{background:#ecf1ee;border-radius:12px;height:8px}.mini i span{background:#adc8be;border-radius:12px;display:block;height:100%}.mini.chosen i span{background:#028274}.highlight{background:#f8f5eb;border-radius:13px;padding:14px 16px}.highlight b{color:#8e511a;font-size:14px}.highlight p{margin-top:5px;font-size:14px}.example{font:600 18px/1.45 Georgia,serif;margin-top:8px}.detail .bottom{margin-top:auto}.bottom small{display:block;margin-top:9px;text-align:center}.miniFoot{color:var(--dim);font-size:12px;margin:13px 0}.textlink{font-size:13px;color:var(--green);text-decoration:underline;text-underline-offset:3px}details summary{cursor:pointer}details p{max-width:880px;padding:10px 0} \n.studio{display:grid;grid-template-columns:minmax(300px,31fr) minmax(0,69fr);gap:20px}.studio .paper{padding:22px}.choices{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}.choices button{flex:1;padding:9px 5px;white-space:nowrap;border-radius:9px;background:#f2f5f3;color:#4a615d;font-size:14px}.choices button.chosen{background:#d9eee5;color:#075c53;box-shadow:inset 0 0 0 1px #9fc7b7}.lesson{display:flex;gap:14px;flex-direction:column}.ask{border-top:1px solid var(--edge);padding-top:14px}.log{overflow-y:auto;max-height:180px;display:flex;flex-direction:column;gap:8px;margin:12px 0}.log div{padding:9px 12px;font-size:14px;border-radius:13px;background:#f3f6f4}.log div.you{align-self:end;background:#d9eee5}.prompt{border-radius:12px;border:1px solid #c2d6ce;padding:10px;background:#fff}.prompt textarea{background:transparent;resize:vertical;outline:none;border:0;width:100%;height:55px;font-size:14px}.prompt .main{padding:6px 12px;font-size:13px}.tag{font-size:12px;padding:6px 10px;margin-bottom:7px}.hint{font-size:13px;color:var(--dim)}.deck{min-width:0}.deck .ghost{padding:8px 12px;font-size:14px}.slides{display:flex;gap:8px;overflow:auto;padding:12px 0}.slides button{flex:1;white-space:nowrap;padding:9px;border-radius:10px;font-size:14px;color:var(--dim);border-bottom:2px solid #dde7e2}.slides button.on{background:#ecf5ef;color:var(--green);border-color:var(--green)}.slide{position:relative;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(125deg,#0a333d,#135952);color:#fff9ed;border-radius:14px;padding:5% 6%;display:flex;flex-direction:column;justify-content:center;container-type:inline-size}.slide .land{position:absolute;bottom:-1%;width:100%;left:0;opacity:.58;pointer-events:none}.slide .kicker{position:absolute;top:8%;left:6%;font:bold 1.75cqw/1.3 Arial;letter-spacing:.16em;color:#ffcc87}.slide .sTitle{font:600 5.2cqw/1.18 Georgia,serif;z-index:1;margin:0 0 2.5%;white-space:pre-line;overflow-wrap:anywhere}.slide .sText{font:400 3.25cqw/1.43 Arial,\"Microsoft YaHei\";white-space:pre-line;z-index:1;overflow-wrap:anywhere}.slide .numeral{font:600 2cqw Georgia;position:absolute;right:6%;top:8%;color:#fbce88}.slide [contenteditable]:focus{outline:1px dashed #f3eddd}.notes{margin-top:13px}.notes textarea,.edit,.full{width:100%;border:1px solid #d6e3dc;border-radius:10px;padding:10px;resize:vertical;font-size:14px}.notes textarea{margin-top:5px;min-height:60px}.bottomTools{display:flex;justify-content:space-between;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}.status{position:fixed;bottom:7%;left:50%;transform:translateX(-50%);max-width:94%;z-index:10;background:#103e3b;color:white;border-radius:14px;padding:12px 19px}.status[hidden]{display:none}dialog{border:0;border-radius:18px;max-width:min(92vw,730px);padding:24px;color:var(--ink)}dialog::backdrop{background:#08282ccc}#screen{width:min(96vw,148vh);max-width:100%;padding:0;background:#012729;color:white;max-height:100dvh}#screen .slide{border-radius:0}#screen .row{padding:11px 22px;color:white}.slideControls{font-size:14px}#screen button{color:white;padding:5px 13px}#screen button:hover{color:#ffc173}#importer{width:670px}#importer .files{max-height:50vh;overflow:auto}#importer textarea{height:230px}#importer .opt{display:block;text-align:left;border-bottom:1px solid var(--edge);padding:14px 8px;width:100%;overflow-wrap:anywhere}.opt small{display:block;font-weight:400}.opt b{color:var(--green)}.back{color:var(--green);font-size:14px}.filechip{border:1px solid #d4dfd9;background:#f5f9f5;padding:10px;border-radius:10px;font-size:13px;overflow-wrap:anywhere}\n@media(min-width:1580px){.mapdraw{max-height:670px}.detail{gap:24px}}@media(max-width:1160px){.split{grid-template-columns:minmax(0,1fr) 340px;gap:12px}.mapHead{padding:18px 19px 3px}.mapHead b{font-size:16px}.mapdraw{margin:auto}.studio{gap:12px}.studio .paper{padding:16px}.studio .row{flex-wrap:wrap}.mapHead .legend{gap:6px}.foot{padding-inline:14px}}@media(max-width:980px){.split,.studio{grid-template-columns:1fr}.atlas{min-height:0}.mapdraw{max-height:620px}.detail{gap:15px}.paper{padding:21px}.lesson{order:2}.mark span{display:none}.studio .paper{padding:19px}.bar{gap:30px}.detail .bottom{margin-top:2px}}@media(max-width:680px){.bar{height:69px;gap:10px;justify-content:space-between}.brand{font-size:17px;gap:7px}.brand svg{width:34px}.brand small{font-size:10px;letter-spacing:0}.mark{display:none}nav{gap:10px}nav button{font-size:14px}main{padding:17px 0}.top{gap:12px}.ctl{width:100%}.ctl select{flex:1;padding:8px}.ctl .ghost{font-size:13px;padding:9px}.mapHead b{font-size:16px}.mapHead span{font-size:11px}.mapdraw{display:none}.smallMap{display:block;padding:9px 20px 12px}.smallMap .branch{display:block;border-left:2px solid #6eb7ad;padding:6px 12px 4px;width:100%;color:#fff;text-align:left}.smallMap .branch span{float:right}.smallMap .kids{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-left:2px solid #6eb7ad;padding:7px 0 9px 14px}.smallMap .kids button{text-align:left;color:#e0efec;font-weight:500;line-height:1.5;background:#ffffff13;border-radius:8px;padding:7px 8px;font-size:13px}.smallMap .kids button.on{background:#ffd59b;color:#182e39;font-weight:700}.foot{font-size:11px}.foot>span:last-child{display:none}.detail h2{font-size:23px}.lessonLabel{font-size:14px}.deck .ghost{font-size:12px;padding:7px 8px}.slides{gap:3px}.slides button{font-size:12px;padding:6px}.studio .paper{padding:14px}.studio .row{gap:7px}.studio h2{font-size:20px}.slide{border-radius:9px}.notes textarea{min-height:90px}#screen button{padding:3px 5px;font-size:13px}#screen .row{padding:10px 9px}.slideControls{font-size:12px}.slide .sTitle{font-size:5cqw}.miniFoot{margin-bottom:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n\n:host{display:block;line-height:1.65}#stage{width:100%;padding:9px 0 0}\n*{box-sizing:border-box}button{font-family:inherit}\n.slides button{white-space:nowrap}.slide .sTitle,.slide .sText{overflow:auto;scrollbar-width:thin}\n.slide [contenteditable]:empty::before{content:'点这里输入文字';opacity:.7}\n.status{pointer-events:none}\n@media(min-width:981px){.studio .slides button{flex:1 0 132px;max-width:240px}}\n.top{margin-bottom:16px}.top h1{font-size:27px}.mapdraw .leaf{animation:none}.mapdraw{flex:1 1 auto}.mapHead b{font-size:17px}\n.atlas{min-height:540px}.paper.detail{gap:12px;padding:20px 22px}.detail .example{font-size:17px}\n.mini{grid-template-columns:minmax(95px,1fr) 1.4fr 57px}\n.footTools,.miniTools,.cont{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:13px}\n.footTools{margin:14px 0 7px;justify-content:center}.footTools button{color:var(--green)}\n.behind{font-size:13px;color:var(--dim)}.behind p{padding:0}.taskLine{padding:6px 0;border-bottom:1px dotted var(--edge);font-size:13px}.taskLine b{white-space:nowrap}\n.studio{grid-template-columns:minmax(325px,32fr) minmax(0,68fr)}.studio .lesson{padding:19px;gap:15px}\n.studio .row,.deck>.row .flex{flex-wrap:wrap}.choices{gap:6px}.choices button{flex:1 1 29%;font-size:13px;padding:7px 8px}\n.studio .lesson h2{font-size:22px}.lesson .log{max-height:220px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.ask small{display:block;font-size:12px;padding-top:4px}\n.ask .fast{margin:10px 0 3px}.ask .tag{background:#f4f6ef}.ask .prompt{padding:9px}.prompt select{font-size:13px;background:#f3f6f4;border:0;padding:7px}\n.deck .main{padding:8px 11px;font-size:14px}.slides{position:relative}.slides button{max-width:210px;overflow:hidden;text-overflow:ellipsis;min-width:100px}.cont{justify-content:space-between;border-top:1px solid var(--edge);padding-top:12px;margin-top:13px;color:var(--dim)}.slide{width:100%}\n.slide [contenteditable]{overflow:auto;max-height:56%;scrollbar-width:thin}.slide .sTitle{max-height:25%}.slide .sText{max-height:55%}.slide .sText.long{font-size:2.2cqw}\n.setting{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}.setting select{display:block;margin-top:6px}.setting label{font-weight:bold}#habitText{min-height:110px;display:block}#importer .main{margin-top:15px}.files .suggest{background:#f3f7f3;border-radius:12px;padding:12px 16px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.suggest p{padding:5px 0}.files .opt{cursor:pointer}.files .opt input{accent-color:#03685f;width:16px;height:16px}.status{z-index:80}\n@media(min-width:981px) and (max-height:850px){.atlas{min-height:0}.mapdraw{height:max(433px,calc(100vh - 255px));max-height:610px}.mapHead{padding:11px 22px 0}.top{margin-bottom:12px}.top h1{font-size:23px}.paper.detail{gap:9px;padding:14px 18px}.detail h2{font-size:22px}.metrics{padding-top:6px}.metrics .big{font-size:27px;margin:0 0 6px}.highlight{padding:9px 12px}.highlight p{font-size:13px}.detail .example{font-size:16px}.mini{margin-bottom:5px}.detail .bottom small{margin-top:4px}.deck .slide{max-width:calc((100vh - 370px)*1.777);margin:auto}.footTools{margin:9px 0}.studio .lesson{gap:8px}.lesson .log{max-height:145px}}\n@media(max-width:980px){.studio{display:flex;flex-direction:column}.lesson{order:0}.mapdraw{max-height:none}.studio .lesson{gap:10px}.log{max-height:155px}.slides button{min-width:92px}.footTools{gap:10px}.paper.detail{padding:16px}.lecture{order:1}.setting{gap:6px}}\n@media(max-width:680px){.atlas{min-height:0}.ctl{flex-wrap:wrap}.ctl select{width:100%;flex-basis:100%}.studio .lesson{padding:14px}.detail .example{font-size:15px}.deck .flex{gap:6px}.deck .main{font-size:12px}.choices button{padding:6px 4px}.mini{grid-template-columns:minmax(106px,1fr) 1fr 54px}.status{width:85%}.top h1{font-size:23px}}\n</style><main id=\"stage\"></main><div class=\"status\" role=\"status\" hidden></div>\n<dialog id=\"screen\" aria-label=\"课堂放映\"></dialog>\n<dialog id=\"importer\" aria-label=\"导入课件\"></dialog>\n<input type=\"file\" accept=\".pptx\" id=\"file\" hidden>\n"
+ dom.innerHTML="<style>@media(min-width:981px) and (max-height:880px){\n body .bar{height:63px}body main{padding:14px 0 8px}body .top{margin-bottom:12px}body .top h1{font-size:24px}\n body .mapHead{padding:14px 22px 0}body .foot{padding-bottom:12px}body .atlas{min-height:0}\n body .mapdraw{height:clamp(430px,calc(100vh - 220px),650px);max-height:calc(100vh - 220px);flex:1 1 auto}\n body .detail{gap:11px;padding:17px 22px}body .detail h2{font-size:22px;margin:3px 0}\n body .lessonLabel{margin-top:3px}body .metrics{padding-top:10px}body .metrics .big{font-size:29px;margin:4px 0 7px}\n body .highlight{padding:10px 13px}body .highlight p{margin-top:3px}body .example{font-size:16px;margin-top:6px}\n body .bottom small{margin-top:6px}body .miniFoot{margin:5px 0 0}body .mini{margin-bottom:4px}\n body .deck{padding:15px 20px}body .slide{max-width:calc((100vh - 355px)*1.777);margin:auto}\n body .slides{padding:7px 0}body .notes{margin-top:9px}body .notes textarea{height:62px}\n body .bottomTools{margin-top:2px}body .lesson{padding:15px;gap:10px}body .log{max-height:112px}\n body .lesson h2{font-size:21px;margin:0}body .lesson .choices{margin:6px 0}\n}\n@media(min-width:981px) and (max-height:880px){body #screen .slide{max-width:none}}\n*{box-sizing:border-box}:host{--ink:#122f34;--green:#006557;--dim:#53696a;--muted:#65817c;--edge:#dce5df;--ivory:#f5f6f1;--gold:#ffaa51;background:var(--ivory);color:var(--ink);font:15px/1.65 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif}body,h1,h2,h3,p{margin:0}button,select,textarea,input{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;padding:0;font-weight:600;transition:color .18s,background .18s,box-shadow .18s}button:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #ed942e;outline-offset:3px}button:hover{color:var(--green)}button:disabled{opacity:.45;cursor:default}\nheader{background:#fffefb;border-bottom:1px solid var(--edge)}.bar,main{width:min(1480px,94%);margin:auto}.bar,.row,.top,nav,.brand,.mark,.flex{display:flex;align-items:center;gap:12px}.bar{height:83px;gap:clamp(30px,6vw,94px)}.brand{font-size:21px;line-height:1.25;font-weight:800;letter-spacing:.05em}.brand small{display:block;font-size:11px;font-weight:500;letter-spacing:.11em;margin-top:4px;color:var(--dim)}nav{height:100%;gap:36px}nav button{height:100%;font-size:16px;color:var(--dim);border-bottom:3px solid transparent;padding:3px 3px 0}nav .active{color:var(--green);border-color:var(--green)}.mark{margin-left:auto;font-size:13px;color:var(--dim)}.mark b{background:#dfede7;border-radius:50%;display:grid;place-items:center;width:37px;height:37px;font-size:16px;color:var(--green)}\nmain{padding:26px 0 28px}.top{justify-content:space-between;margin-bottom:19px;flex-wrap:wrap}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;color:var(--green)}h1{font-size:clamp(23px,2.1vw,32px);font-weight:750;letter-spacing:.015em;line-height:1.4}h2{font-size:25px;line-height:1.4;margin:6px 0}h3{font-size:16px}small,.muted{font-size:13px;color:var(--dim)}select,.ghost,.tag{background:#fffefb;border:1px solid #d4dfd9;border-radius:10px;font-weight:600;padding:10px 15px}.ghost:hover,.tag:hover{background:#edf6f1;border-color:#95b6aa}.row{justify-content:space-between}.flex{flex-wrap:wrap}.ctl{display:flex;gap:9px;align-items:center;flex-wrap:wrap}select{max-width:100%;font-size:15px;padding-right:27px}button.main{background:var(--green);color:white;border-radius:11px;font-weight:bold;padding:13px 19px;display:flex;justify-content:center;gap:28px;align-items:center}button.main:hover{background:#024c44;box-shadow:0 5px 14px #00554823}.wide{width:100%}\n.split{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(355px,1fr);gap:20px;align-items:stretch}.paper,.atlas{border:1px solid #dce5df;border-radius:22px;min-width:0;box-shadow:0 7px 32px #193b3405}.paper{background:#fff;padding:clamp(20px,2vw,31px)}.atlas{display:flex;flex-direction:column;color:#ecfff7;background:radial-gradient(ellipse at 30% 66%,#1a5655 0,transparent 61%),linear-gradient(130deg,#092833,#0b3b42 65%,#0c323a);overflow:hidden;position:relative;isolation:isolate;border:0;min-height:576px}.atlas:before{content:\"\";position:absolute;inset:0;background-image:radial-gradient(#d3fff925 .85px,transparent .95px);background-size:20px 20px;mask-image:linear-gradient(to bottom,transparent,black 23%,black 78%,transparent);z-index:-1}.mapHead{padding:22px 27px 0}.mapHead b{font-size:18px;font-weight:600}.mapHead small,.atlas small{color:#b8d4d2}.mapHead span{color:#d0e5de;font-size:13px}.legend{gap:15px;display:flex}.legend span:before{content:\"\";display:inline-block;height:7px;width:7px;background:#6ed2ba;border-radius:50%;margin-right:6px}.legend span:last-child:before{background:#ffc57d}.mapdraw{width:100%;display:block;flex:1;min-height:0;overflow:visible}.mapdraw [role=button]{cursor:pointer}.mapdraw [role=button] rect{transition:fill .2s,stroke .2s}.mapdraw [role=button]:hover rect,.mapdraw [role=button]:focus-visible rect{stroke:#f5d296;stroke-width:2}.mapdraw text{user-select:none;pointer-events:none}.mapdraw .leaf{animation:open .4s ease-out both;transform-box:fill-box;transform-origin:0 50%}@keyframes open{from{opacity:.2;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}.foot{position:relative;display:flex;justify-content:space-between;gap:14px;padding:0 25px 17px;font-size:12px;color:#c7e1db}.foot>span:last-child{letter-spacing:.16em}.smallMap{display:none}.detail{display:flex;flex-direction:column;gap:17px}.badge{background:#eaf4ef;color:var(--green);border-radius:7px;font-size:13px;padding:4px 10px}.code{font-size:12px;color:var(--muted);letter-spacing:.04em}.lessonLabel{font-size:14px;line-height:1.5;color:var(--dim);margin-top:7px}.metrics{border-top:1px solid var(--edge);padding-top:15px}.metrics .big{font-size:34px;font-weight:730;letter-spacing:-1px;line-height:1.2;color:var(--green);margin:4px 0 10px}.metrics .big span{font-size:14px;color:var(--dim);font-weight:400;letter-spacing:0;margin-left:8px}.mini{margin-bottom:7px;display:grid;align-items:center;gap:9px;grid-template-columns:97px auto 53px;font-size:13px;color:var(--dim)}.mini>b:last-child{text-align:right;font-variant-numeric:tabular-nums}.mini.chosen{color:#005b52;font-weight:700}.mini i{background:#ecf1ee;border-radius:12px;height:8px}.mini i span{background:#adc8be;border-radius:12px;display:block;height:100%}.mini.chosen i span{background:#028274}.highlight{background:#f8f5eb;border-radius:13px;padding:14px 16px}.highlight b{color:#8e511a;font-size:14px}.highlight p{margin-top:5px;font-size:14px}.example{font:600 18px/1.45 Georgia,serif;margin-top:8px}.detail .bottom{margin-top:auto}.bottom small{display:block;margin-top:9px;text-align:center}.miniFoot{color:var(--dim);font-size:12px;margin:13px 0}.textlink{font-size:13px;color:var(--green);text-decoration:underline;text-underline-offset:3px}details summary{cursor:pointer}details p{max-width:880px;padding:10px 0} \n.studio{display:grid;grid-template-columns:minmax(300px,31fr) minmax(0,69fr);gap:20px}.studio .paper{padding:22px}.choices{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}.choices button{flex:1;padding:9px 5px;white-space:nowrap;border-radius:9px;background:#f2f5f3;color:#4a615d;font-size:14px}.choices button.chosen{background:#d9eee5;color:#075c53;box-shadow:inset 0 0 0 1px #9fc7b7}.lesson{display:flex;gap:14px;flex-direction:column}.ask{border-top:1px solid var(--edge);padding-top:14px}.log{overflow-y:auto;max-height:180px;display:flex;flex-direction:column;gap:8px;margin:12px 0}.log div{padding:9px 12px;font-size:14px;border-radius:13px;background:#f3f6f4}.log div.you{align-self:end;background:#d9eee5}.prompt{border-radius:12px;border:1px solid #c2d6ce;padding:10px;background:#fff}.prompt textarea{background:transparent;resize:vertical;outline:none;border:0;width:100%;height:55px;font-size:14px}.prompt .main{padding:6px 12px;font-size:13px}.tag{font-size:12px;padding:6px 10px;margin-bottom:7px}.hint{font-size:13px;color:var(--dim)}.deck{min-width:0}.deck .ghost{padding:8px 12px;font-size:14px}.slides{display:flex;gap:8px;overflow:auto;padding:12px 0}.slides button{flex:1;white-space:nowrap;padding:9px;border-radius:10px;font-size:14px;color:var(--dim);border-bottom:2px solid #dde7e2}.slides button.on{background:#ecf5ef;color:var(--green);border-color:var(--green)}.slide{position:relative;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(125deg,#0a333d,#135952);color:#fff9ed;border-radius:14px;padding:5% 6%;display:flex;flex-direction:column;justify-content:center;container-type:inline-size}.slide .land{position:absolute;bottom:-1%;width:100%;left:0;opacity:.58;pointer-events:none}.slide .kicker{position:absolute;top:8%;left:6%;font:bold 1.75cqw/1.3 Arial;letter-spacing:.16em;color:#ffcc87}.slide .sTitle{font:600 5.2cqw/1.18 Georgia,serif;z-index:1;margin:0 0 2.5%;white-space:pre-line;overflow-wrap:anywhere}.slide .sText{font:400 3.25cqw/1.43 Arial,\"Microsoft YaHei\";white-space:pre-line;z-index:1;overflow-wrap:anywhere}.slide .numeral{font:600 2cqw Georgia;position:absolute;right:6%;top:8%;color:#fbce88}.slide [contenteditable]:focus{outline:1px dashed #f3eddd}.notes{margin-top:13px}.notes textarea,.edit,.full{width:100%;border:1px solid #d6e3dc;border-radius:10px;padding:10px;resize:vertical;font-size:14px}.notes textarea{margin-top:5px;min-height:60px}.bottomTools{display:flex;justify-content:space-between;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}.status{position:fixed;bottom:7%;left:50%;transform:translateX(-50%);max-width:94%;z-index:10;background:#103e3b;color:white;border-radius:14px;padding:12px 19px}.status[hidden]{display:none}dialog{border:0;border-radius:18px;max-width:min(92vw,730px);padding:24px;color:var(--ink)}dialog::backdrop{background:#08282ccc}#screen{width:min(96vw,148vh);max-width:100%;padding:0;background:#012729;color:white;max-height:100dvh}#screen .slide{border-radius:0}#screen .row{padding:11px 22px;color:white}.slideControls{font-size:14px}#screen button{color:white;padding:5px 13px}#screen button:hover{color:#ffc173}#importer{width:670px}#importer .files{max-height:50vh;overflow:auto}#importer textarea{height:230px}#importer .opt{display:block;text-align:left;border-bottom:1px solid var(--edge);padding:14px 8px;width:100%;overflow-wrap:anywhere}.opt small{display:block;font-weight:400}.opt b{color:var(--green)}.back{color:var(--green);font-size:14px}.filechip{border:1px solid #d4dfd9;background:#f5f9f5;padding:10px;border-radius:10px;font-size:13px;overflow-wrap:anywhere}\n@media(min-width:1580px){.mapdraw{max-height:670px}.detail{gap:24px}}@media(max-width:1160px){.split{grid-template-columns:minmax(0,1fr) 340px;gap:12px}.mapHead{padding:18px 19px 3px}.mapHead b{font-size:16px}.mapdraw{margin:auto}.studio{gap:12px}.studio .paper{padding:16px}.studio .row{flex-wrap:wrap}.mapHead .legend{gap:6px}.foot{padding-inline:14px}}@media(max-width:980px){.split,.studio{grid-template-columns:1fr}.atlas{min-height:0}.mapdraw{max-height:620px}.detail{gap:15px}.paper{padding:21px}.lesson{order:2}.mark span{display:none}.studio .paper{padding:19px}.bar{gap:30px}.detail .bottom{margin-top:2px}}@media(max-width:680px){.bar{height:69px;gap:10px;justify-content:space-between}.brand{font-size:17px;gap:7px}.brand svg{width:34px}.brand small{font-size:10px;letter-spacing:0}.mark{display:none}nav{gap:10px}nav button{font-size:14px}main{padding:17px 0}.top{gap:12px}.ctl{width:100%}.ctl select{flex:1;padding:8px}.ctl .ghost{font-size:13px;padding:9px}.mapHead b{font-size:16px}.mapHead span{font-size:11px}.mapdraw{display:none}.smallMap{display:block;padding:9px 20px 12px}.smallMap .branch{display:block;border-left:2px solid #6eb7ad;padding:6px 12px 4px;width:100%;color:#fff;text-align:left}.smallMap .branch span{float:right}.smallMap .kids{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-left:2px solid #6eb7ad;padding:7px 0 9px 14px}.smallMap .kids button{text-align:left;color:#e0efec;font-weight:500;line-height:1.5;background:#ffffff13;border-radius:8px;padding:7px 8px;font-size:13px}.smallMap .kids button.on{background:#ffd59b;color:#182e39;font-weight:700}.foot{font-size:11px}.foot>span:last-child{display:none}.detail h2{font-size:23px}.lessonLabel{font-size:14px}.deck .ghost{font-size:12px;padding:7px 8px}.slides{gap:3px}.slides button{font-size:12px;padding:6px}.studio .paper{padding:14px}.studio .row{gap:7px}.studio h2{font-size:20px}.slide{border-radius:9px}.notes textarea{min-height:90px}#screen button{padding:3px 5px;font-size:13px}#screen .row{padding:10px 9px}.slideControls{font-size:12px}.slide .sTitle{font-size:5cqw}.miniFoot{margin-bottom:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n\n:host{display:block;line-height:1.65}#stage{width:100%;padding:9px 0 0}\n*{box-sizing:border-box}button{font-family:inherit}\n.slides button{white-space:nowrap}.slide .sTitle,.slide .sText{overflow:auto;scrollbar-width:thin}\n.slide [contenteditable]:empty::before{content:'点这里输入文字';opacity:.7}\n.status{pointer-events:none}\n@media(min-width:981px){.studio .slides button{flex:1 0 132px;max-width:240px}}\n.top{margin-bottom:16px}.top h1{font-size:27px}.mapdraw .leaf{animation:none}.mapdraw{flex:1 1 auto}.mapHead b{font-size:17px}\n.atlas{min-height:540px}.paper.detail{gap:12px;padding:20px 22px}.detail .example{font-size:17px}\n.mini{grid-template-columns:minmax(95px,1fr) 1.4fr 57px}\n.footTools,.miniTools,.cont{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:13px}\n.footTools{margin:14px 0 7px;justify-content:center}.footTools button{color:var(--green)}\n.behind{font-size:13px;color:var(--dim)}.behind p{padding:0}.taskLine{padding:6px 0;border-bottom:1px dotted var(--edge);font-size:13px}.taskLine b{white-space:nowrap}\n.studio{grid-template-columns:minmax(325px,32fr) minmax(0,68fr)}.studio .lesson{padding:19px;gap:15px}\n.studio .row,.deck>.row .flex{flex-wrap:wrap}.choices{gap:6px}.choices button{flex:1 1 29%;font-size:13px;padding:7px 8px}\n.studio .lesson h2{font-size:22px}.lesson .log{max-height:220px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.ask small{display:block;font-size:12px;padding-top:4px}\n.ask .fast{margin:10px 0 3px}.ask .tag{background:#f4f6ef}.ask .prompt{padding:9px}.prompt select{font-size:13px;background:#f3f6f4;border:0;padding:7px}\n.deck .main{padding:8px 11px;font-size:14px}.slides{position:relative}.slides button{max-width:210px;overflow:hidden;text-overflow:ellipsis;min-width:100px}.cont{justify-content:space-between;border-top:1px solid var(--edge);padding-top:12px;margin-top:13px;color:var(--dim)}.slide{width:100%}\n.slide [contenteditable]{overflow:auto;max-height:56%;scrollbar-width:thin}.slide .sTitle{max-height:25%}.slide .sText{max-height:55%}.slide .sText.long{font-size:2.2cqw}\n.setting{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}.setting select{display:block;margin-top:6px}.setting label{font-weight:bold}#habitText{min-height:110px;display:block}#importer .main{margin-top:15px}.files .suggest{background:#f3f7f3;border-radius:12px;padding:12px 16px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.suggest p{padding:5px 0}.files .opt{cursor:pointer}.files .opt input{accent-color:#03685f;width:16px;height:16px}.status{z-index:80}\n@media(min-width:981px) and (max-height:850px){.atlas{min-height:0}.mapdraw{height:max(433px,calc(100vh - 255px));max-height:610px}.mapHead{padding:11px 22px 0}.top{margin-bottom:12px}.top h1{font-size:23px}.paper.detail{gap:9px;padding:14px 18px}.detail h2{font-size:22px}.metrics{padding-top:6px}.metrics .big{font-size:27px;margin:0 0 6px}.highlight{padding:9px 12px}.highlight p{font-size:13px}.detail .example{font-size:16px}.mini{margin-bottom:5px}.detail .bottom small{margin-top:4px}.deck .slide{max-width:calc((100vh - 370px)*1.777);margin:auto}.footTools{margin:9px 0}.studio .lesson{gap:8px}.lesson .log{max-height:145px}}\n@media(max-width:980px){.studio{display:flex;flex-direction:column}.lesson{order:0}.mapdraw{max-height:none}.studio .lesson{gap:10px}.log{max-height:155px}.slides button{min-width:92px}.footTools{gap:10px}.paper.detail{padding:16px}.lecture{order:1}.setting{gap:6px}}\n@media(max-width:680px){.atlas{min-height:0}.ctl{flex-wrap:wrap}.ctl select{width:100%;flex-basis:100%}.studio .lesson{padding:14px}.detail .example{font-size:15px}.deck .flex{gap:6px}.deck .main{font-size:12px}.choices button{padding:6px 4px}.mini{grid-template-columns:minmax(106px,1fr) 1fr 54px}.status{width:85%}.top h1{font-size:23px}}\n</style><main id=\"stage\"></main><div class=\"status\" role=\"status\" hidden></div>\n<dialog id=\"screen\" aria-label=\"课堂放映\"></dialog>\n<dialog id=\"importer\" aria-label=\"导入课件\"></dialog>\n<input type=\"file\" accept=\".pptx,.png,.jpg,.jpeg,.webp\" id=\"file\" hidden>\n"
  const listener=(n,fn)=>dom.addEventListener(n,fn)
  let dataset,db=[],pref,style=0,cls=0,topic=6,page='map',fold=new Set(),mobileGroup=2,activeSlide=0
  const localKey='english.map52.'+ctx.read().staff.code
@@ -1430,9 +1432,9 @@ const topics=[
 [2,'海报信息组织',8,10,'校园开放日 · 海报正文','请一人扮演访客，读完后说出时间、地点、报名方式，再补齐遗漏信息。'],
 [2,'课外活动与成长',9,6,'Extracurricular Activities · 阅读','用“课堂知识、社团实践、承担责任”三个问题梳理课文。'],
 [3,'车站服务应答',10,7,'春运志愿服务 · 站内接话','一人扮演第一次到站的旅客，另一人提供具体、礼貌的帮助。'],
-[3,'词汇与结构',11,-1,'PRETCO · Vocabulary and Structure','从一个铁路情境句提取搭配，再换词完成一道同类题。'],
-[3,'阅读理解',12,-1,'PRETCO · Reading','把活动通知变成限时信息检索，要求学生指出答案所依据的英文原句。'],
-[3,'翻译与写作',0,-1,'PRETCO · Translation and Writing','用两句英文把实训通知中的日期、地点和联系人传递给参观者。']
+[3,'词汇与结构',11,-11,'PRETCO · Vocabulary and Structure','从一个铁路情境句提取搭配，再换词完成一道同类题。'],
+[3,'阅读理解',12,-12,'PRETCO · Reading','把活动通知变成限时信息检索，要求学生指出答案所依据的英文原句。'],
+[3,'翻译与写作',13,-13,'PRETCO · Translation and Writing','用两句英文把实训通知中的日期、地点和联系人传递给参观者。']
 ]
 const trades=[
  ['储能技术','储能技术','battery packs','Energy Lab','储能实训室','check','checked','energy technology','储能电池展台讲解'],
@@ -1441,7 +1443,7 @@ const trades=[
  ['无人机','无人机应用','drones','Drone Lab','无人机实训室','display','displayed','drone technology','无人机成果展示'],
  ['测量','工程测量','survey maps','Surveying Lab','测量实训室','review','reviewed','surveying','校园路线测绘成果介绍'],
  ['铁工','铁道工程','bridge models','Engineering Lab','铁路工程实训室','display','displayed','railway engineering','铁路桥梁模型展'],
- ['机车','铁道机车','train models','Railway Workshop','机车实训室','display','displayed','railway engineering','机车模型开放日'],
+ ['机车','铁道机车','train models','Railway Workshop','机车实训室','display','displayed','locomotive engineering','机车模型开放日'],
  ['机辆制造','机车车辆制造','wheelsets','Assembly Workshop','机辆制造实训室','inspect','inspected','vehicle manufacturing','车轮样件展示与接待'],
  ['城轨车辆','城轨车辆','metro cars','Metro Workshop','城轨车辆实训室','show','shown','metro engineering','城轨车辆参观日'],
  ['车辆','铁道车辆','railway coaches','Vehicle Workshop','车辆实训室','inspect','inspected','rail vehicle engineering','客车参观与检修介绍'],
@@ -1462,6 +1464,12 @@ const modes=['精讲精练','任务驱动','情境对话','游戏闯关','启发
 const modeNote=['对照例句，找出关键差别，再独立换题。','以岗位任务为起点，小组交付英文作品。','师生模拟岗位对话，再交换角色。','通过三关挑战，用英语帮同伴完成任务。','先发现矛盾，让学生说出判断依据。']
 const attributes=['适当中英结合','英语为主','多给中文支架']
 const firstKeys=['跟读 · Unit 1 Self-introduction and Campus Adaptation (words & expressions :4 mini-talks)','时态练习','阅读理解','时间主题匹配','时间主题阅读','Alex 情境口语','课外活动与成长','站内接话']
+function lateBin68(bins,c,l){
+ const pattern={11:/词汇|语法|结构|vocab|structure|grammar/i,12:/阅读|reading|passage/i,13:/翻译|写作|translation|writing|translate/i}[l]
+ if(!pattern)return null
+ return bins.filter(x=>x.c===c&&x.l===l&&x.kind==='课堂'&&pattern.test(x.title+' '+x.a)&&Number.isFinite(x.mean)&&x.mean>=0&&x.mean<=100&&(x.scored68||0)>=5)
+  .sort((a,b)=>b.scored68-a.scored68||String(b.latest).localeCompare(String(a.latest)))[0]||null
+}
 function evidence(className,report){
  const tc=report.tasksByClass[className], bins=report.bins.filter(x=>x.c===className)
  const tasks=firstKeys.map((title,i)=>{
@@ -1469,10 +1477,15 @@ function evidence(className,report){
   return row?.n>=5&&Number.isFinite(row.mean)?{n:row.n,v:row.mean}:null
  })
  const first=tc?.ids?.length||0
- return {c:className,first,lost:[1,5,0].map(i=>tc?.fields?.[i]?.lost??null),tasks}
+ const later={}
+ for(const l of [11,12,13]){
+   const row=lateBin68(bins,className,l)
+   if(row)later[l]={v:row.mean,n:row.scored68,title:row.title}
+ }
+ return {c:className,first,lost:[1,5,0].map(i=>tc?.fields?.[i]?.lost??null),tasks,later}
 }
 function pointStat(row,k){
- if(k<0)return null
+ if(k<0)return row.later?.[-k]||null
  if(k<8)return row.tasks[k]
  const n=row.first,lost=row.lost[k-8]
  if(n<5||!Number.isFinite(lost))return null
@@ -1482,6 +1495,7 @@ function evidenceText(row,index){
  const s=pointStat(row,topics[index][3])
  return !s?'暂无充分数据，不推断学生能力。':s.lost!=null?s.n+' 组首稿中有 '+s.lost+' 组本项未得满分，失分组占 '+s.v+'%。':s.n+' 组作答，关联任务末次均分 '+s.v+' / 100，并非知识点掌握率。'
 }
+
 
 const land=`<svg class="land" viewBox="0 0 870 137" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#75cdbb" fill-opacity=".12" d="M0 22Q31 11 54 41T91 61Q116 53 122 38T153 31Q173 60 188 63T220 38Q232 16 241 15Q267 9 275 53Q291 81 313 84Q351 79 377 57Q408 40 425 66Q450 97 495 91L561 76Q581 69 599 75L635 82Q663 24 698 42T761 66Q777 65 792 43Q817 -2 870 29V137H0Z"/>
 <path fill="#0d3139" opacity=".5" d="M0 71Q10 62 42 65T93 89Q120 98 147 86T215 74Q247 53 269 64T330 90Q382 110 427 92Q479 80 525 99T614 96Q650 84 694 93Q731 94 755 63Q780 38 807 71T870 45V137H0Z"/>
@@ -1500,9 +1514,9 @@ function diagram(){
   path+=line(88,270,x,y,sel?col:'#76a9a8',sel?3:1.5)
   branch+=group('unit-'+u,name,'aria-expanded="'+!fold.has(u)+'"','<rect x="'+(x-14)+'" y="'+(y-35)+'" width="172" height="80" rx="14" fill="transparent"/>'+dot(x,y,10,'#10454c')+dot(x,y,5,col)+txt(x+17,y-16,unit,12,col,700)+txt(x+17,y+8,name,19,'#f3fff8',650)+txt(x+17,y+30,what,12,'#bcd4d3')+txt(x+136,y+6,fold.has(u)?'＋':'−',19,col))
   if(!fold.has(u))kids.forEach((k,index)=>{
-    const h=ys[k],nodeX=[483,497,518,485][u]+[0,27,10,26,0][index],active=k===topic,record=stat(cls,topics[k][3])
+    const h=ys[k],nodeX=[483,497,518,485][u]+[0,27,10,26,0][index],active=k===topic,record=has68(k)
     path+=line(x+157,y+5,nodeX,h,active?'#ffcf8c':'#619f9e',active?2.6:1.2)
-    const body='<rect x="'+nodeX+'" y="'+(h-16)+'" width="281" height="32" rx="11" fill="'+(active?'#ffcf8c':'#16434a')+'" stroke="'+(active?'#ffe5b7':'#3d6667')+'"/>'+dot(nodeX+15,h,4,active?'#935019':record?'#72dcc1':'#90a8ab')+txt(nodeX+30,h+1,topics[k][1],16,active?'#193a38':'#edf9f3',active?750:500)+txt(nodeX+212,h+1,topics[k][2]?'第 '+topics[k][2]+' 课':'拟备课',12.5,active?'#674013':'#b6d1cc',600)
+    const body='<rect x="'+nodeX+'" y="'+(h-16)+'" width="281" height="32" rx="11" fill="'+(active?'#ffcf8c':'#16434a')+'" stroke="'+(active?'#ffe5b7':'#3d6667')+'"/>'+dot(nodeX+15,h,4,active?'#935019':flag68(k)?'#ffae5b':record?'#72dcc1':'#90a8ab')+txt(nodeX+30,h+1,topics[k][1],16,active?'#193a38':'#edf9f3',active?750:500)+txt(nodeX+212,h+1,topics[k][2]?'第 '+topics[k][2]+' 课':'拟备课',12.5,active?'#674013':'#b6d1cc',600)
     tree+=group('leaf-'+k,topics[k][1],'class="leaf" style="animation-delay:'+index*30+'ms" aria-pressed="'+active+'"',body)
   })
  })
@@ -1516,13 +1530,13 @@ function detail(){
    return '<div class="mini '+(cls===index?'chosen':'')+'"><span>'+esc(x.c.slice(3))+'</span><i><span style="width:'+(z?.v||0)+'%"></span></i><b>'+txt+'</b></div>'
  }).join('')
  return '<div><div class="row"><span class="badge">'+units[item[0]][0]+'　'+lesson()+'</span><span class="code">'+cfg[cls]+'</span></div><h2>'+item[1]+'</h2><div class="lessonLabel">'+item[4]+'</div></div><div class="metrics"><small>'+(!m?'样本不足，暂不判断掌握情况':kind?'首稿该项未满分的组数占比':'关联任务末次作答均分')+'</small><div class="big">'+display+'<span>'+(m?kind?m.lost+' / '+m.n+' 组':m.n+' 组作答':'暂无充分记录')+'</span></div>'+(m||db.some((x,i)=>stat(i))?bars:'')+'<small>'+(kind?'按同班同名归组，分项可重叠。':'任务均分仅供参考，不等于知识点掌握率。')+'</small></div>'+
- tool('growth','看学习变化与学期记录 →','path56')+'<div class="highlight"><b>本班可以怎样教 · '+majors[cls].name+'</b><p>'+decision().title+' · '+item[5]+'</p><div class="example">'+example()+'</div></div>'+
+ tool('growth','知识关联 · 学习变化与复盘 →','path56')+'<div class="highlight"><b>课前诊断 · '+majors[cls].name+'</b><p>'+lessonSignal().label+' · '+hints68[topic]+'</p><div class="example">'+example()+'</div></div>'+
  topicDetail()+'<div class="bottom"><button class="main wide" data-a="prepare">用这个知识点备课 <span>→</span></button><small>可选教法、用已有 PPT 或生成新课件</small></div>'
 }
 function showMap(){
- $('#stage').innerHTML='<div class="top"><div><div class="eyebrow">公共英语 Ⅰ　/　2026–2027 学年第一学期</div><h1>班级能力图谱</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX</button><button class="ghost" data-a="sync">同步学情</button></div></div>'+
+ $('#stage').innerHTML='<div class="top"><div><div class="eyebrow">公共英语 Ⅰ　/　2026–2027 学年第一学期</div><h1>班级能力图谱</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX / 图片</button><button class="ghost" data-a="sync">同步学情</button></div></div>'+
  '<div class="split"><section class="atlas"><div class="row mapHead"><b>学期知识树</b><div class="legend"><span>有记录</span><span>当前选中</span></div></div>'+diagram()+'<div class="smallMap">'+units.map((x,u)=>'<button class="branch" data-a="unit-'+u+'">'+x[0]+'　'+x[1]+'<span>'+(u===mobileGroup?'−':'＋')+'</span></button>'+(mobileGroup===u?'<div class="kids">'+topics.map((v,k)=>v[0]!==u?'':'<button data-a="leaf-'+k+'" class="'+(k===topic?'on':'')+'">'+v[1]+'</button>').join('')+'</div>':'')).join('')+'</div><div class="foot"><span>点单元展开分支，点知识点看学情</span><span>LIUZHOU　/　RAIL ENGLISH</span></div></section><aside class="paper detail">'+detail()+'</aside></div>'+
- courseTools()+'<div class="miniFoot">'+esc(dataset.sync)+'　·　灰点表示数据不足。点知识点后可展开任务来源。</div>'
+ courseTools()+'<div class="miniFoot">'+esc(dataset.sync)+'　·　橙点建议复看，灰点待积累。点知识点后可展开任务来源。</div>'
 }
 
 function material(){
@@ -1619,7 +1633,7 @@ async function ensure(){
 }
 function stylePanel(){
  const list=(arr,x)=>arr.map((s,i)=>'<option value="'+i+'" '+(x===i?'selected':'')+'>'+s+'</option>').join('')
- modal('<div class="eyebrow">仅当前教师账号可见</div><h2>我的教学习惯</h2><p>每次备课沿用这些偏好，单节课也能临时切换教法。</p><div class="setting"><label>常用教法<select id="habitMode">'+list(modes,pref.mode)+'</select></label><label>课堂语言<select id="habitLang">'+list(attributes,pref.lang)+'</select></label><label>时长<select id="habitTime">'+[10,15,20,30,45,90].map(x=>'<option value="'+x+'" '+(x===pref.minutes?'selected':'')+'>'+x+' 分钟</option>').join('')+'</select></label></div><label>我的备课要求<textarea maxlength="180" id="habitText" class="edit" placeholder="比如，先给一段站内对话，学生先猜后练，每次结尾用 B 级题检验。">'+esc(pref.habit)+'</textarea></label><p class="hint">不要填写师生个人信息。保存后会在本账号的 AI 备课中使用。</p><button class="main" data-a="styleSave">设为我的默认教法</button>')
+ modal('<div class="eyebrow">仅当前教师账号可见</div><h2>我的教学习惯</h2><p>每次备课沿用这些偏好，单节课也能临时切换教法。</p><div class="setting"><label>常用教法<select id="habitMode">'+list(modes,pref.mode)+'</select></label><label>课堂语言<select id="habitLang">'+list(attributes,pref.lang)+'</select></label><label>时长<select id="habitTime">'+[10,15,20,30,45,90].map(x=>'<option value="'+x+'" '+(x===pref.minutes?'selected':'')+'>'+x+' 分钟</option>').join('')+'</select></label></div><label>我的备课要求<textarea maxlength="180" id="habitText" class="edit" placeholder="比如，先给一段站内对话，学生先猜后练，每次结尾用 B 级题检验。">'+esc(pref.habit)+'</textarea></label><p class="hint">不要填写师生个人信息。保存后会在本账号的 AI 备课中使用。</p><button class="main" data-a="styleSave">设为我的默认教法</button>'+habitsView())
 }
 async function saveStyle(b){
  const value={mode:+$('#habitMode').value,lang:+$('#habitLang').value,minutes:+$('#habitTime').value,habit:$('#habitText').value}
@@ -1681,7 +1695,7 @@ async function persist57(x,auto){
  x.saving=true;x.sent=sent;x.failed='';label57(x)
  try{
    const r=await ctx.ask('coachSave',{...x.ident,slides:x.slides.map(s=>s.slice()),logs:x.logs.slice(),rev:x.rev,auto})
-   x.rev=r.rev;x.synced=true;x.updated=r.updated
+   if(!auto)log68(0,x.ident);x.rev=r.rev;x.synced=true;x.updated=r.updated
    if(x.version===sent){
      x.changed=false
      try{sessionStorage.removeItem(sessionKey57(x))}catch{}
@@ -1743,10 +1757,10 @@ function phone57(){
 function stageHTML(){
  const s=slides[activeSlide]
  return '<div class="slides">'+slides.map((x,i)=>'<button title="'+esc(x[0])+'" data-a="slide-'+i+'" class="'+(activeSlide===i?'on':'')+'">'+(i+1)+' '+esc(x[0])+'</button>').join('')+'</div>'+slideView(activeSlide,true)+
- '<div class="notes"><label for="notes"><b>教师备注</b>　<small>放映时隐藏，随 PPTX 导出</small></label><textarea id="notes" maxlength="1600" rows="2">'+esc(s[2])+'</textarea></div><div class="bottomTools"><div class="miniTools"><button data-a="add">＋ 加页</button><button data-a="earlier" '+(!activeSlide?'disabled':'')+'>前移</button><button data-a="later" '+(activeSlide===slides.length-1?'disabled':'')+'>后移</button><button data-a="del" '+(slides.length===1?'disabled':'')+'>移除</button>'+(work.undo?'<button data-a="undo">撤销</button>':'')+'</div><small>点课件文字直接修改</small></div>'
+ '<div class="notes"><label for="notes"><b>教师备注</b>　<small>放映时隐藏，随 PPTX 导出</small></label><textarea id="notes" maxlength="1600" rows="2">'+esc(s[2])+'</textarea></div><div class="bottomTools"><div class="miniTools"><button data-a="add">＋ 加页</button><button data-a="earlier" '+(!activeSlide?'disabled':'')+'>前移</button><button data-a="later" '+(activeSlide===slides.length-1?'disabled':'')+'>后移</button><button data-a="del" '+(slides.length===1?'disabled':'')+'>移除</button>'+(work.undo?'<button data-a="undo">撤销</button>':'')+'</div><button class="textlink" data-a="page64">AI 改本页</button></div>'
 }
 function controls(){
- return '<div><div class="row"><div class="eyebrow">'+units[t()[0]][0]+'　/　'+lesson()+'</div><button class="textlink" data-a="style">我的偏好</button></div><h2>这节课怎么教？</h2><div class="hint">'+esc(majors[cls].scenario)+' · '+pref.minutes+' 分钟<br>'+esc(measure())+'</div><div class="choices" aria-label="教法">'+modes.map((name,i)=>'<button data-a="mode-'+i+'" class="'+(style===i?'chosen':'')+'">'+name+'</button>').join('')+'</div><p class="hint">'+modeNote[style]+' 各教法独立存稿。</p></div>'
+ return '<div><div class="row"><div class="eyebrow">'+units[t()[0]][0]+'　/　'+lesson()+'</div><button class="textlink" data-a="style">我的偏好</button></div><h2>这节课怎么教？</h2><div class="hint">'+esc(majors[cls].scenario)+' · '+pref.minutes+' 分钟</div>'+brief68()+'<div class="choices" aria-label="教法">'+modes.map((name,i)=>'<button data-a="mode-'+i+'" class="'+(style===i?'chosen':'')+'">'+name+'</button>').join('')+'</div><p class="hint">'+modeNote[style]+' 各教法独立存稿。</p></div>'
 }
 function chatHTML(){
  const preset=['这班先教什么？','给基础班加提示','换成专业对话','生成整套课件']
@@ -1757,7 +1771,7 @@ function chatHTML(){
 }
 function showPlan(){
  const s=$('#stage')
- s.innerHTML='<div class="top"><div><button class="back" data-a="map">← 班级图谱</button><h1>'+esc(t()[1])+'</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX</button></div></div>'+
+ s.innerHTML='<div class="top"><div><button class="back" data-a="map">← 班级图谱</button><h1>'+esc(t()[1])+'</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX / 图片</button></div></div>'+
  (work.loading?'<article class="paper">正在读取本班备课草稿…</article>':'<div class="studio"><aside class="paper lesson">'+controls()+railLinks()+chatHTML()+'</aside><section class="paper deck">'+
  '<div class="warn57" id="warn57" hidden></div>'+
 '<div class="row"><h3>课堂课件　<small id="saveState" role="status">'+(work.changed?'有未保存的改动':work.synced?'已从云端保存的版本载入':'起始示例 · 可修改')+'</small></h3><div class="flex"><button class="ghost" data-a="history">版本</button><button class="ghost" data-a="play">▷ 放映</button><button class="ghost" data-a="ppt">导出 PPTX</button><button class="main" id="saveDeck" data-a="save" '+(work.saving?'disabled':'')+'>保存云稿</button></div></div>'+stageHTML()+
@@ -1817,7 +1831,7 @@ function mutate(action){
    }else if(item.state!==JSON.stringify(slides)&&!window.confirm('生成后你又改过课件。仍要用这次建议替换整套内容吗？'))return
    if(item.goal==='page'){slides[item.at]=item.pages[0];activeSlide=item.at}
    else{slides=item.pages;activeSlide=0}
-   item&&delete work.offer;$('#importer').close()
+   log68(1);item&&delete work.offer;$('#importer').close()
   }
  }
  mark();showPlan()
@@ -1837,15 +1851,122 @@ function modal(s){
  if(!d.open)d.showModal()
 }
 let imported=[]
+let job64=0,reader64=null
+const ocrBase64=new URL('/july-speaking-lab/yingqi/ocr68/',location.href).href
+function reset64(){
+ job64++
+ if(reader64){reader64.terminate().catch(()=>{});reader64=null}
+ for(const item of imported)for(const url of item.urls||[])URL.revokeObjectURL(url)
+ imported=[]
+}
+function wait64(p,ms){
+ let t
+ return Promise.race([p,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error('timeout')),ms)})]).finally(()=>clearTimeout(t))
+}
+async function engine64(id,box){
+ if(reader64)return reader64
+ if(!window.Tesseract){
+  await wait64(new Promise((resolve,reject)=>{
+   const lib=document.createElement('script')
+   lib.src=ocrBase64+'tesseract.min.js';lib.onload=resolve;lib.onerror=reject;document.head.append(lib)
+  }),22000)
+ }
+ if(id!==job64)throw Error()
+ const make=window.Tesseract.createWorker(['eng','chi_sim'],1,{
+    corePath:ocrBase64+'tesseract-core-lstm.wasm.js',workerPath:ocrBase64+'worker.min.js',langPath:ocrBase64.slice(0,-1),
+    workerBlobURL:false,logger:m=>{if(box.isConnected&&m.status==='recognizing text')box.textContent='识别中 '+Math.round(m.progress*100)+'%'}
+ })
+ let stopped=false
+ make.then(x=>{if(stopped||id!==job64)x.terminate()}).catch(()=>{})
+ try{
+  const inst=await wait64(make,80000)
+  if(id!==job64)throw Error()
+  reader64=inst
+  await inst.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})
+  return inst
+ }catch(e){stopped=true;throw e}
+}
+async function localImage64(page,index){
+ page.urls??=[]
+ if(page.urls[index])return page.urls[index]
+ const f=page.pics[index],id=job64
+ let blob=f.file
+ if(!blob){
+   if(f.part._data?.uncompressedSize>12582912)throw Error()
+   blob=new Blob([await f.part.async('uint8array')],{type:f.type})
+ }
+ if(id!==job64||blob.size>12582912)throw Error()
+ const url=URL.createObjectURL(blob)
+ page.urls[index]=url
+ return url
+}
+function tips64(p){
+ const words=p.text.trim().split(/\s+/g).filter(Boolean).length
+ if(!p.text.trim())return '图片页可先识别中英文。纯场景图可补写地点、人物和动作，再把提问放入学生页。'
+ if(p.table)return '用表格做信息定位。先遮住一列，让学生根据列标题补全，再交换核对。'
+ if(words>80||p.text.length>440)return '信息较密，建议分成两页，先给问题，再逐段定位证据。'
+ if(/[?？]|_{2,}/.test(p.text))return '先让学生独立作答，再请同伴指出关键词。答案和理由放在教师备注。'
+ if(/will be|was |were |built|shown/i.test(p.text))return '让学生圈出动作承受者和时间词，再换成专业场景改写。'
+ return '补一个与'+majors[cls].name+'有关的双人提问，再让同伴换角色复述。'
+}
+function present64(){
+ const body=imported.map((p,i)=>'<article class="import64"><label class="opt"><input type="checkbox" value="'+i+'"><b>第 '+p.no+' 页</b><small>'+(p.table?'表格　':'')+(p.pics.length?'图片 '+p.pics.length+' 张　':'')+esc(p.text.slice(0,76)||'图片待识别')+'</small></label><details><summary>校对与逐页建议</summary>'+
+ (p.pics.length?'<div class="bar56"><select aria-label="选择本页图片" data-pick64="'+i+'">'+p.pics.map((x,j)=>'<option value="'+j+'">图 '+(j+1)+'　'+esc(x.alt?.slice(0,28)||'')+'</option>').join('')+'</select><button data-read64="'+i+'" class="ghost">识别图中文字</button></div><img hidden alt="所选课件图片" class="image64"><div class="notice64" role="status"></div>':'')+
+ '<textarea data-copy64="'+i+'" maxlength="1000" class="edit" aria-label="校对本页文字" placeholder="在此补充或校对中英文，最多 1000 字。">'+esc(p.text)+'</textarea><div class="tip64">'+esc(tips64(p))+'</div></details></article>').join('')
+ modal('<h2>选择要加入的课件页</h2><p class="hint">在本机读取文字、表格和图片。展开单页可识别截图并校对。首次识别需加载约 9 MB 组件。图片和原文件不上传。</p><div class="files importList64">'+(body||'<p>未找到文字或支持的图片。请改用 PNG、JPG 截图。</p>')+'</div><p class="hint" id="importMsg">仅导入所选页文字，每页最多 1000 字。加入后可选择任一页，让 AI 提出修改建议。请先移除个人信息。</p><button class="main" id="takePages" data-a="source" disabled>加入选中页</button>')
+ dom.querySelectorAll('.import64 details').forEach((el,i)=>{
+  const row=imported[i]
+  const choice=el.querySelector('select'),pic=el.querySelector('img'),msg=el.querySelector('.notice64')
+  const field=el.querySelector('textarea')
+  field.oninput=()=>{row.text=field.value;el.querySelector('.tip64').textContent=tips64(row)}
+  if(!choice)return
+  const present=async()=>{
+   const j=+choice.value
+   try{const url=await localImage64(row,j);if(el.isConnected&&j===+choice.value){pic.src=url;pic.hidden=false;msg.textContent=''}}catch{msg.textContent='此图过大或格式不支持，请另存截图或手动输入。'}
+  }
+  el.ontoggle=()=>{if(el.open)present()}
+  choice.onchange=present
+  const btn=el.querySelector('[data-read64]')
+  btn.onclick=async()=>{
+    const id=job64,j=+choice.value
+    if(dom.querySelector('[data-read64]:disabled')){msg.textContent='请等上一张图识别完成。';return}
+    btn.disabled=choice.disabled=true;msg.textContent='正在加载本地中英文识别…'
+    try{
+      const img=new Image();img.src=await localImage64(row,j);await img.decode()
+      if(!img.width||img.width*img.height>36000000||id!==job64)throw Error()
+      const scale=Math.min(2,2350/Math.max(img.width,img.height))
+      const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale)
+      const brush=canvas.getContext('2d');brush.fillStyle='#fff';brush.fillRect(0,0,canvas.width,canvas.height);brush.drawImage(img,0,0,canvas.width,canvas.height)
+      const agent=await engine64(id,msg)
+      const out=await wait64(agent.recognize(canvas),46000)
+      if(id!==job64||!el.isConnected)return
+      const words=out.data.text.trim().replace(/([\u4e00-\u9fa5])\s+(?=[\u4e00-\u9fa5])/g,'$1')
+      if(!words){msg.textContent='没有识别出清晰文字，请填写图片内容。';return}
+      const both=field.value.includes(words)?field.value:[field.value.trim(),words].filter(Boolean).join('\n')
+      field.value=both.slice(0,1000);field.oninput()
+      msg.textContent=(both.length>1000?'已截取前 1000 字。':'已识别。')+'请核对字母、数字和表格列，再勾选本页。'
+      field.scrollIntoView({block:'nearest'})
+    }catch{
+     if(id===job64){reader64?.terminate().catch(()=>{});reader64=null;msg.textContent='图片暂未识别。可重试、换清晰截图或在下方手动补写。'}
+    }finally{btn.disabled=choice.disabled=false}
+  }
+ })
+}
 async function readSlides(f){
  if(!f)return
- if(!/\.pptx$/i.test(f.name)||f.size>45*1024*1024){status('请选取 45 MB 以内的 PPTX 文件。');return}
+ reset64()
+ const id=job64
+ if(/\.(?:png|jpe?g|webp)$/i.test(f.name)&&f.size<=12582912){
+  imported=[{no:1,text:'',pics:[{file:f}]}];present64();$('.import64 details').open=true;return
+ }
+ if(!/\.pptx$/i.test(f.name)||f.size>45*1024*1024){status('请选择 45 MB 以内的 PPTX 或 12 MB 以内的 PNG、JPG、WebP。');return}
  try{
-  modal('<p>正在本机读取课件文字…</p>')
+  modal('<p>正在本机读取课件文字、表格和图片…</p>')
   const zip=await window.yqPPT52.JSZip.loadAsync(await f.arrayBuffer())
+  let total=0
   const xml=async name=>{
     const part=zip.file(name)
-    if(!part||part._data?.uncompressedSize>5000000)throw Error()
+    if(!part||part._data?.uncompressedSize>5000000||(total+=part._data?.uncompressedSize||0)>48000000)throw Error()
     const doc=new DOMParser().parseFromString(await part.async('string'),'application/xml')
     if(doc.querySelector('parsererror'))throw Error()
     return doc
@@ -1854,18 +1975,43 @@ async function readSlides(f){
   const rels=await xml('ppt/_rels/presentation.xml.rels')
   const paths=new Map(nodes(rels,'Relationship').filter(e=>e.getAttribute('Type')?.endsWith('/slide')).map(e=>[e.getAttribute('Id'),e.getAttribute('Target')]))
   const order=nodes(await xml('ppt/presentation.xml'),'sldId').map(e=>paths.get(e.getAttribute('r:id')))
-  imported=[]
+  const rows=[]
   for(const [k,r] of order.slice(0,100).entries()){
-   if(!r||!/^([/]?ppt\/)?slides\/slide\d+\.xml$/.test(r))continue
-   const doc=await xml('ppt/slides/'+r.split('/').at(-1))
-   if(['0','false'].includes(doc.documentElement.getAttribute('show')))continue
-   const parts=nodes(doc,'p').map(p=>nodes(p,'t').map(x=>x.textContent).join('').trim()).filter(Boolean)
-   if(parts.length)imported.push({name:f.name,no:k+1,text:parts.join(' · ').slice(0,1000)})
+    if(id!==job64)return
+    if(!r||!/^([/]?ppt\/)?slides\/slide\d+\.xml$/.test(r))continue
+    const leaf=r.split('/').at(-1),doc=await xml('ppt/slides/'+leaf)
+    if(['0','false'].includes(doc.documentElement.getAttribute('show')))continue
+    const fragments=[]
+    for(const block of doc.querySelectorAll('*')){
+      if(block.localName==='p'&&!block.closest('tbl,tc')&&!nodes(block,'tbl').length){
+       const line=nodes(block,'t').map(x=>x.textContent).join('').trim()
+       if(line)fragments.push(line)
+      }else if(block.localName==='tbl'){
+       fragments.push(nodes(block,'tr').map(tr=>nodes(tr,'tc').map(cell=>nodes(cell,'t').map(x=>x.textContent).join('')).join(' | ')).join('\n'))
+      }
+    }
+    const pics=[],loc='ppt/slides/_rels/'+leaf+'.rels'
+    if(zip.file(loc)){
+     const media=nodes(await xml(loc),'Relationship').filter(el=>el.getAttribute('TargetMode')!=='External'&&el.getAttribute('Type')?.endsWith('/image'))
+     const seen=new Set()
+     for(const node of nodes(doc,'blip')){
+       const link=media.find(el=>el.getAttribute('Id')===node.getAttribute('r:embed')),target=link?.getAttribute('Target')||''
+       if(!/^(?:\.\.\/|\/?ppt\/)media\/[^/]+\.(png|jpe?g|webp)$/i.test(target))continue
+       const file='ppt/media/'+target.split('/').at(-1),part=zip.file(file)
+       if(!part||seen.has(file))continue
+       seen.add(file)
+       const box=node.closest('pic'),alt=box&&nodes(box,'cNvPr')[0]?.getAttribute('descr')
+       pics.push({part,alt,type:'image/'+file.split('.').at(-1).toLowerCase().replace(/^jpg$/,'jpeg')})
+     }
+    }
+    if(fragments.length||pics.length)rows.push({no:k+1,text:fragments.join(' · ').slice(0,1000),pics,table:!!nodes(doc,'tbl').length})
   }
-  if(!$('#importer').open)return
-  modal('<h2>选择要加入的课件页</h2><p class="hint">仅提取前 100 页中可读的文字。保留原文件，不读取备注，不上传。图片页和隐藏页不列出。</p><div class="files">'+(imported.length?imported.map((x,k)=>'<label class="opt"><input type="checkbox" value="'+k+'"><b>第 '+x.no+' 页</b><small>'+esc(x.text.slice(0,105))+'</small></label>').join(''):'<p>没有找到可读文字。可在备课室直接粘贴题干。</p>')+'</div><small id="importMsg">仅导入文字，每页最多 1000 字。不保留原排版、动画和图片。</small><button class="main" id="takePages" data-a="source" disabled>加入选中页</button>')
- }catch{modal('<h2>无法读取课件</h2><p>请使用未加密的 .pptx 文件，或将题干粘贴到备课室的课件页。</p>')}
+  if(!$('#importer').open||id!==job64)return
+  imported=rows;present64()
+ }catch{if(id===job64)modal('<h2>无法读取课件</h2><p>请用未加密的 PPTX，或上传单页截图。</p>')}
 }
+
+
 function play(i){
  activeSlide=Math.max(0,Math.min(slides.length-1,i))
  const d=$('#screen')
@@ -1887,6 +2033,7 @@ function applyNewSource(k){
  if(work.loading){$('#importMsg').textContent='正在读取当前草稿，稍后请再点一次「加入选中页」。';return}
  const picks=k<0?Array.from(dom.querySelectorAll('.files input:checked')).map(n=>imported[+n.value]):[imported[k]]
  if(!picks.length)return
+ if(picks.some(p=>!p.text.trim())){$('#importMsg').textContent='请先展开图片页，识别文字或手动补写。';return}
  if(slides.length+picks.length>50){$('#importMsg').textContent='请减少勾选数量，每份最多 50 页。';return}
  undoPoint()
  const additions=picks.map(p=>{
@@ -1894,7 +2041,7 @@ function applyNewSource(k){
   return [title,split.join('\n').slice(0,1000),'原课件第 '+p.no+' 页。请核对文字和分行。']
  })
  slides.unshift(...additions);activeSlide=0;mark()
- $('#importer').close();imported=[];showPlan()
+ $('#importer').close();reset64();showPlan()
 }
 $('#screen').onclose=()=>{$('#screen').replaceChildren();if(page==='plan')showPlan()}
 $('#file').onchange=async e=>{
@@ -1943,13 +2090,14 @@ listener('click',async e=>{
  }
  if(a==='leaf'){topic=k;mobileGroup=t()[0];fold.delete(mobileGroup);setChoice();showMap();if(innerWidth<=980)$('.detail').scrollIntoView({behavior:'smooth',block:'nearest'})}
  if(a==='map'||a==='plan'||a==='prepare'){setChoice();go(a==='map'?'map':'plan')}
- if(a==='mode'&&k!==style){style=k;render()}
+ if(a==='mode'&&k!==style){style=k;log68(3);render()}
  if(a==='slide'){activeSlide=k;showPlan()}
  if(a==='ask'){
    $('#question').value=['根据首稿或现有课堂任务，这个班先教什么？请给出依据和一项三分钟活动。','把这一页改给基础薄弱的学生，加简短提示和例句，答案放在备注。','把本页改成符合本班专业的双人情境对话，保留知识点和原有关键事实。','按我的教法和专业生成一套可直接放映的课件，融入我选的课件文字。'][k]
    $('#goal').value=['ask','page','page','deck'][k];send()
  }
  if(a==='import')$('#file').click()
+ if(a==='page64'){if(work.offer){proposal();return}if(work.pending||work.loading)return status('正在处理，请稍候。');const el=$('#question');if(el.value.trim()&&!confirm('用改页提示替换输入框中的文字？'))return;el.value='只根据当前页内容与本班学情，先指出一处问题，再改写成可投屏的英文教学页。保留表格信息，答案和分层教法放在备注。';$('#goal').value='page';send()}
  if(a==='close')$('#importer').close()
  if(a==='source')applyNewSource(-1)
  if(a==='style')stylePanel()
@@ -1983,14 +2131,14 @@ listener('click',async e=>{
  if(a==='old')ctx.launch(6)
  if(a==='regular'){setChoice();ctx.launch(2)}
 })
-$('#importer').onclose=()=>{imported=[]}
+$('#importer').onclose=()=>reset64()
 window.addEventListener('beforeunload',e=>{
  if(Object.values(drafts).some(x=>x.changed||x.pending)){e.preventDefault();e.returnValue=true}
 })
 
  const decoration=document.createElement('style')
  decoration.textContent=".railBtns,.bar56,.check56,.entry56,.steps56,.jump56{display:flex;align-items:center;gap:9px;flex-wrap:wrap}\n.railBtns{display:grid;grid-template-columns:1.3fr 1fr 1fr;margin-bottom:4px;gap:5px}\n.path56,.pill56{border:1px solid #d6e6dd;background:#f1f7f1;color:#135e53;font-weight:650;line-height:1.5;font-size:13px;padding:9px 6px;border-radius:10px}\n.path56:hover,.pill56:hover{background:#e0f1e9;border-color:#48957a}.path56:last-child{background:#103e41;color:#fff;border-color:#103e41}\n.detail .path56{border:0;background:none;color:#0c6258;padding:0;font-size:13px;text-decoration:underline;text-underline-offset:3px;margin:0 0 7px}\n.rail56{width:min(625px,78vw);line-height:1.65;font-size:15px}.rail56 h2{font-size:23px;line-height:1.4;margin:15px 0 10px}.rail56 h3{font-size:17px;margin:18px 0 6px}.rail56 p{margin:6px 0}.rail56 .hint{color:#50655f;font-size:13px}\n.rail56 .route56{position:relative;overflow:hidden;background:linear-gradient(112deg,#0d363e,#145957);color:white;padding:22px 23px 46px;border-radius:16px;margin:12px 0 18px;isolation:isolate}\n.route56 .land{position:absolute;bottom:-15%;left:0;width:100%;z-index:-1;opacity:.75}\n.route56 .eyebrow{color:#ffc380;font-size:12px}.route56 h2{margin:5px 0;color:#fffaf0;letter-spacing:.01em}.route56 p{font-size:14px;color:#e3f5ec;margin:0}\n.rail56 .bar56{margin:15px 0 8px}.rail56 .bar56 b{margin-right:auto}.rail56 button{font-size:14px}.rail56 .main{margin:0!important;padding:10px 15px}.rail56 .ghost{padding:9px 12px}.rail56 .entry56{justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--edge)}.entry56 .bar56{margin:0}.entry56 small,.pair56 small{color:#536762;display:block;margin-top:5px}\n.rail56 .preview56{max-height:41vh;overflow:auto;margin:16px 0;overscroll-behavior:contain}.preview56 article,.explain56,.qa56{padding:14px;background:#f3f7f4;border-radius:12px;margin-bottom:9px;white-space:pre-wrap;overflow-wrap:anywhere}.preview56 article p{font:16px/1.6 Arial,sans-serif}\n.label56 input{display:block;width:100%;border-radius:9px;border:1px solid #b1cac5;padding:10px;font:inherit}.check56{flex-wrap:nowrap;font-size:14px}.check56 input{width:20px;height:20px;accent-color:#135e53}\n.pair56{padding:14px 16px;border-radius:14px;background:#f1f6f2}.pair56>div{display:grid;grid-template-columns:45px 1fr 72px;gap:8px;align-items:center;margin-bottom:9px}.pair56 b{color:#0b584f}.pair56 i{border-radius:10px;background:#d8e6df;height:10px}.pair56 em{height:100%;background:#80a69f;border-radius:10px;display:block}.pair56>div+div em{background:#057768}\n.months56{display:grid;grid-template-columns:repeat(auto-fit,minmax(73px,1fr));gap:6px;align-items:end}.months56>div{display:flex;gap:3px;align-items:center;flex-direction:column;color:#315b53;font-size:13px}.months56 i{width:42%;background:linear-gradient(#318975,#12665e);border-radius:5px 5px 0 0}\n.rail56 .jump56{display:grid;grid-template-columns:1fr 1fr;gap:5px}.rail56 .pill56{text-align:left;padding:9px 12px;font-size:13px}.steps56{gap:0;background:#f0f3eb;border-radius:12px;overflow:hidden}.steps56 span{flex:1;padding:9px 0;text-align:center;color:#23534c;font-size:14px;font-weight:bold}.steps56 .here{color:#103e41;background:#ffd39a}\n.ans56{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.ans56 button{font:17px/1.5 Arial,sans-serif;color:#16433e;text-align:left;padding:15px;border:1px solid #c9ded6;border-radius:12px;background:#f2f8f6}.ans56 .chosen{background:#d9eee8;box-shadow:inset 0 0 0 2px #006456}.qa56 summary{font-weight:650;cursor:pointer}.qa56 b,.explain56 strong{color:#006456}.explain56{margin:12px 0}\n#railMsg{font-size:14px;color:#85420e;overflow-wrap:anywhere}.rail56 button:disabled{cursor:wait;opacity:.55}\n@media(max-width:620px){.rail56{width:100%;font-size:14px}.rail56 .route56{padding:16px 14px 31px}.rail56 .route56 h2{font-size:19px}.rail56 .jump56,.ans56{grid-template-columns:1fr}.ans56 button{font-size:15px;padding:11px}.path56{font-size:12px;padding:9px 4px}.steps56 span{font-size:12px}.bar56 .main,.bar56 .ghost{font-size:13px}.route56 .land{bottom:-3%}.rail56 .bar56{gap:6px}#importer:has(.rail56){width:94vw;padding:17px}}\n"
- decoration.textContent+=".phone57{display:none}\n#saveState{font-weight:500;font-size:13px}.warn57{color:#7c4919;background:#fff1d8;border-radius:12px;margin:8px 0;padding:10px}.warn57 button{color:#005a52;text-decoration:underline;padding:2px 6px}\n.history57{max-height:48vh;overflow:auto}.history57>div{padding:10px;border-bottom:1px solid var(--edge)}\n.history57 small,.linked59 small,.pages59 small{display:block;color:var(--dim)}\n.pages59{max-height:44vh;overflow:auto}.pages59 label{display:flex;gap:9px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--edge);cursor:pointer;overflow-wrap:anywhere}\n.pages59 input{width:18px;height:18px;accent-color:var(--green);flex-shrink:0}\n.linked59{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 16px;background:#e5f2ed;color:#144f45;border-radius:13px;margin:15px 0}.linked59>div{flex:1;min-width:142px}\n@media(max-width:900px){\n .phone57{position:fixed;top:auto;height:56px;display:grid;grid-template-columns:repeat(4,1fr);left:50%;transform:translateX(-50%);width:min(94vw,440px);bottom:max(10px,env(safe-area-inset-bottom));background:#0d343a;padding:5px;border:1px solid #44706a;box-shadow:0 8px 22px #03211f30;border-radius:18px;z-index:26}\n .phone57 button{color:#fff;min-height:44px;font-size:14px;padding:0;border-radius:13px}.phone57 #mobileSave57{background:#fadcaa;color:#15383b}\n #stage:has(.phone57){padding-bottom:110px}.deck,.lesson,#question,.slide,#notes,[contenteditable]{scroll-margin-block:90px}\n .status{bottom:90px!important}.deck>.row{flex-wrap:wrap}.deck .flex{flex-wrap:wrap}\n}\n";dom.append(decoration)
+ decoration.textContent+=".phone57{display:none}\n#saveState{font-weight:500;font-size:13px}.warn57{color:#7c4919;background:#fff1d8;border-radius:12px;margin:8px 0;padding:10px}.warn57 button{color:#005a52;text-decoration:underline;padding:2px 6px}\n.history57{max-height:48vh;overflow:auto}.history57>div{padding:10px;border-bottom:1px solid var(--edge)}\n.history57 small,.linked59 small,.pages59 small{display:block;color:var(--dim)}\n.pages59{max-height:44vh;overflow:auto}.pages59 label{display:flex;gap:9px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--edge);cursor:pointer;overflow-wrap:anywhere}\n.pages59 input{width:18px;height:18px;accent-color:var(--green);flex-shrink:0}\n.linked59{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 16px;background:#e5f2ed;color:#144f45;border-radius:13px;margin:15px 0}.linked59>div{flex:1;min-width:142px}\n@media(max-width:900px){\n .phone57{position:fixed;top:auto;height:56px;display:grid;grid-template-columns:repeat(4,1fr);left:50%;transform:translateX(-50%);width:min(94vw,440px);bottom:max(10px,env(safe-area-inset-bottom));background:#0d343a;padding:5px;border:1px solid #44706a;box-shadow:0 8px 22px #03211f30;border-radius:18px;z-index:26}\n .phone57 button{color:#fff;min-height:44px;font-size:14px;padding:0;border-radius:13px}.phone57 #mobileSave57{background:#fadcaa;color:#15383b}\n #stage:has(.phone57){padding-bottom:110px}.deck,.lesson,#question,.slide,#notes,[contenteditable]{scroll-margin-block:90px}\n .status{bottom:90px!important}.deck>.row{flex-wrap:wrap}.deck .flex{flex-wrap:wrap}\n}\n";decoration.textContent+=".brief68,.pre68,.memory68,.follow68,.tip64{border:1px solid #cfdfd9;background:#f2f8f5;color:#20483e;padding:14px 17px;border-radius:15px;margin:12px 0;line-height:1.65}\n.brief68{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;text-align:left;width:100%;transition:background .2s;padding:9px 12px;font-size:13px}\n.brief68:hover,.chain68 button:not(:disabled):hover{background:#e2f3ec;border-color:#559885}\n.pre68 h3,.pre68 p,.memory68 p,.follow68 p{margin:5px 0 10px}\n.follow68{background:white;margin-bottom:8px}\n.memory68 .bar56,.pre68 .bar56,.import64 .bar56{margin:10px 0 3px}\n.line68{display:grid;grid-template-columns:minmax(85px,auto) minmax(40px,1fr) minmax(50px,auto);align-items:center;gap:12px;font-size:14px;margin:12px 0}\n.line68 i,.line68 em{height:10px;display:block;border-radius:10px;background:#deebe5}.line68 em{background:#1a7769}.line68+.line68 em{background:#418a9f}\n.record68{justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid #d9e6df}\n.chain68{display:flex;align-items:stretch;gap:19px;margin:16px 0}\n.chain68 button{flex:1;position:relative;text-align:left;display:grid;gap:5px;background:white;color:#1a463b;padding:14px;border:1px solid #cbded5;border-radius:14px;line-height:1.45;min-width:0;overflow-wrap:anywhere;white-space:normal}\n.chain68 button:disabled{opacity:1;color:#fff;background:#205747;cursor:default}.chain68 button:disabled small{color:#d6eee7}\n.chain68 button+button:before{content:'›';position:absolute;left:-14px;top:calc(50% - 16px);font-size:22px;color:#64877f}\n.importList64.files{display:block;max-height:55vh;overflow:auto;padding:3px}\n.import64{border:1px solid #c9dcd3;border-radius:15px;margin-bottom:12px;padding:12px;overflow-wrap:anywhere}\n.import64 .opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px;border:none}\n.import64 .opt input{width:19px;height:19px;accent-color:#155647}\n.import64 summary{color:#17594e;cursor:pointer;padding:7px 4px;line-height:1.6}\n.import64 select{max-width:100%}.image64{width:100%;max-height:260px;object-fit:contain;background:#f3f5f5}\n.import64 .edit,#next68{width:100%;min-height:107px;padding:10px;border-radius:10px;line-height:1.5;font:inherit;resize:vertical;box-sizing:border-box}\n.tip64,.notice64{font-size:14px}.notice64{color:#80501c;margin:8px 0}\n@media(max-width:600px){.chain68{flex-direction:column;gap:13px}.chain68 button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;width:100%;padding:9px}.chain68 button+button:before{content:'⌄';left:49%;top:-25px}.pre68,.memory68{padding:11px}.import64{padding:7px}}\n";dom.append(decoration)
  // Faculty room, lesson pathway, class history and station activities.
 let shelf=[],template=null,station=null,proofMode=0,roundPick=-1,visit=0
 const tool=(cmd,label,look='ghost')=>'<button type="button" class="'+look+'" data-rail="'+cmd+'">'+label+'</button>'
@@ -2039,7 +2187,7 @@ const preview56=(pages,notes=false)=>'<div class="preview56">'+pages.map((p,i)=>
 function showAdjust(){
  const a=decision()
  panel(railHead('LESSON PLAN　/　'+unitCode(),a.title+' · '+a.minutes+' 分钟',c().c+'　'+modes[style]+'　'+majors[cls].scenario)+
- '<h3>'+esc(a.how)+'</h3><p>'+esc(measure())+'</p>'+asNote(a.why+' 以上是可调整的教学建议，不计分。')+
+ pre68()+relation68()+
  '<div class="bar56">'+tool('rebuild','预览本班方案')+tool('adaptAI','让 DeepSeek 调整现有课件','main')+'</div>'+asNote('已保存和导入的内容会保留到你确认替换。AI 改编会提交课件文字、备注与匿名学情。'))
 }
 function offer56(pages,msg,model){
@@ -2078,7 +2226,7 @@ function progressView(k){
  const r=dataset.classes[c().c]?.track56
  const code=topics[k][3]
  if(code>=8)return r?.criteria?.[code-8]
- if(code<0)return null
+ if(code<0)return lateBin68(dataset.bins,c().c,-code)?.pair56
  return dataset.bins.filter(b=>b.c===c().c&&b.l===topics[k][2]&&b.title===firstKeys[code]).sort((a,b)=>b.n-a.n)[0]?.pair56
 }
 function paired(v,mark){
@@ -2091,11 +2239,11 @@ async function progressPanel(){
  const idx=++visit,info=dataset.classes[c().c]?.track56,months=info?.months||[],max=Math.max(1,...months.map(z=>z.n))
  const mark=t()[3]>=8
  panel(railHead('CLASS PROGRESS　/　'+unitCode(),t()[1]+' · 学习变化',c().c+'　'+dataset.sync)+
- '<h3>'+esc(mark?'同一批海报的「'+['将来时被动','时间','内容完整'][t()[3]-8]+'」满分组占比':'同一批作答的关联任务均分')+'</h3>'+paired(progressView(topic),mark)+
+ relation68()+'<h3>'+esc(mark?'同一批海报的「'+['将来时被动','时间','内容完整'][t()[3]-8]+'」满分组占比':'同一批作答的关联任务均分')+'</h3>'+paired(progressView(topic),mark)+
  asNote('按同班同名分组，含身份待核记录。只比较同任务、不同时间的首末两次，排除跨身份和已标记的同文分差组。'+(mark?'仅取同题库、同评分方式。正文分项要求有改稿。':'均分变化不代表知识点掌握率。'))+
  '<h3>柳铁课堂 · 实课复测</h3><div id="live56">读取本人的本班记录…</div>'+
- '<h3>学期参与记录</h3>'+(months.length?'<div class="months56">'+months.map(z=>'<div><b>'+z.n+'</b><i style="height:'+Math.max(2,55*z.n/max)+'px"></i><span>'+esc(z.month)+'</span><small>'+z.lessons+' 课</small></div>').join('')+'</div>'+asNote('数字为各月提交次数，含重复练习，不含问卷与未归课记录。'):asNote('还没有可展示的学期数据，可返回图谱同步学情。'))+
- '<h3>本班其他知识点</h3><div class="jump56">'+topics.map((p,k)=>{
+ closeList68()+'<h3>学期参与记录</h3>'+(months.length?'<div class="months56">'+months.map(z=>'<div><b>'+z.n+'</b><i style="height:'+Math.max(2,55*z.n/max)+'px"></i><span>'+esc(z.month)+'</span><small>'+z.lessons+' 课</small></div>').join('')+'</div>'+asNote('数字为各月提交次数，含重复练习，不含问卷与未归课记录。'):asNote('还没有可展示的学期数据，可返回图谱同步学情。'))+
+ weak68()+'<h3>本班其他知识点</h3><div class="jump56">'+topics.map((p,k)=>{
   const v=progressView(k),u=p[3]>=8?'%':''
   return k===topic?'':tool('focus_'+k,esc(p[1])+'　'+(v?v.before+u+' → '+v.after+u:'待积累'),'pill56')
  }).join('')+'</div><div class="bar56">'+tool('plan','从这里备课 →','main')+'</div>')
@@ -2227,7 +2375,7 @@ listener('click',async e=>{
   }
   if(k==='source59')source59()
   if(k==='generate59')await make59(el)
-  if(k==='adopt59'){station=work.quiz=work.quizOffer;delete work.quizOffer;activityPanel()}
+  if(k==='adopt59'){station=work.quiz=work.quizOffer;log68(2);delete work.quizOffer;activityPanel()}
   if(k==='reset59'){delete work.quiz;station=work.preset;activityPanel()}
   if(k==='activityBack')activityPanel()
   if(k==='setup')roomSetup()
@@ -2249,7 +2397,144 @@ listener('click',async e=>{
  }finally{el.disabled=false}
 })
 
- return {open}
+// Teaching choices, connected topics and closed-class follow-up
+const path68=[
+ [null,5],[0,6],[0,12],[2,4],[3,9],[0,10],[1,8],[2,8],[6,13],[4,12],[5,11],[1,13],[2,13],[8,null]
+]
+const hints68=[
+ '请同桌互相介绍专业，再换一个听众重说一遍。','圈出时间词，对比 yesterday 和 every day。','对比集合地点和目的地，找出原文依据。','把 put off 换成 cancel，讨论计划是否还会执行。','标出观点，再用 because 解释例子如何支持观点。','把邀请和回应分开练，补一句追问。','先找谁承受动作，再对照 will do 和 will be done。','区分活动开始时间、结束时间和到场时间。','让访客只看海报复述地点、时间和报名方式。','找出学生做了什么，以及谁从中受益。','先判断旅客在问地点、时间还是寻求帮助。','把动词、形容词和介词搭配放回完整句。','标出报名、领证和参观三个节点，按时间排序。','先勾选日期、时间、地点和联系人，再组织英文。'
+]
+const tag68=(id,text,style='tag')=>'<button type="button" class="'+style+'" data-x68="'+id+'">'+esc(text)+'</button>'
+const past68=(k=topic,name=c().c)=>(dataset.rooms||[]).filter(q=>q.c===name&&q.step===3&&q.mode==='实课'&&q.railTopic===k&&q.rail56)
+const latest68=k=>past68(k).find(r=>r.summary68?.n>=5)
+const has68=k=>!!(stat(cls,topics[k][3])||latest68(k))
+const resume68=()=>dataset.notes68?.[c().c]||''
+let memSeq68=0
+async function log68(kind,data=identity(),setting=''){
+ if(dataset.habits68?.paused&&!setting)return
+ const stamp=++memSeq68
+ try{
+ const h=await ctx.ask('habit68',{...data,kind,setting})
+ if(stamp!==memSeq68)return
+ dataset.habits68=ctx.read().habits68=h
+ }catch(e){if(setting)throw e}
+}
+function habitsView(){
+ const h=dataset.habits68||{total:0,accepted:0}
+ const active=h.top!=null&&!h.paused
+ return '<section class="memory68"><b>我的备课习惯</b><p>'+(h.paused?'已暂停学习。仍沿用你设置的偏好。':h.total?'近期 '+h.total+' 次选择，含 '+h.accepted+' 次采纳。'+(active?'常用「'+esc(modes[h.top])+'」，AI 将参考此教法。':'暂未形成明确倾向。'):'从本次更新开始，参考你选择的教法、主动保存和采纳记录。')+'</p>'+
+ (h.stats||[]).map(s=>'<div class="line68"><span>'+esc(s.label)+'</span><i><em style="width:'+Math.round(s.n*100/Math.max(1,h.total))+'%"></em></i><small>'+s.n+' 次</small></div>').join('')+
+ '<small>仅保存本人最近 64 次操作的类型、教法、知识点和时间。采纳会增加推荐权重，手动选择优先。</small><div class="bar56">'+(active?tag68('choose','填入常用教法'):'')+tag68(h.paused?'start':'pause',h.paused?'继续学习':'暂停学习')+(h.total?tag68('clear','清空习惯记录'):'')+'</div></section>'
+}
+function evidence68(i){
+ const s=stat(cls,topics[i][3]),v=latest68(i)?.summary68
+ if(s)return s.lost!=null?'首稿失分 '+s.v+'%':'任务均分 '+s.v
+ return v?'复测答对 '+v.after+'/'+v.n:'待积累'
+}
+function flag68(k){
+ const s=stat(cls,topics[k][3]),r=latest68(k)?.summary68,delta=progressView(k)
+ if(s&&(s.lost!=null?s.v>=50:s.v<70)||r&&r.after/r.n<.7)return '复练'
+ if(delta&&delta.after<delta.before||r&&r.after<r.before)return '留意'
+ return ''
+}
+function relation68(){
+ const around=path68[topic]
+ return '<div class="chain68">'+[around[0],topic,around[1]].map((k,i)=>k==null?'':'<button data-x68="to:'+k+'" '+(i===1?'disabled':'')+'><small>'+['回看基础','当前知识点','接着练'][i]+' · 第 '+topics[k][2]+' 课</small><b>'+topics[k][1]+'</b><small>'+evidence68(k)+'</small></button>').join('')+'</div>'
+}
+function weak68(){
+ const items=topics.map((p,k)=>[p,k,flag68(k)]).filter(x=>x[2])
+ return '<h3>本班建议复看</h3>'+(items.length?'<div class="jump56">'+items.map(([p,k,f])=>tag68('to:'+k,p[1]+' · '+f+' / '+evidence68(k),'pill56')).join('')+'</div>':asNote('暂未触发复练提示。没有数据的知识点不参与判断。'))+asNote('任务均分低于 70、首稿分项失分占比达到 50% 或最近可比实课复测正确率低于 70% 时建议复练。首末对比下降时提示留意。')
+}
+function lessonSignal(){
+ const a=decision(),s=stat(),v=latest68(topic)?.summary68
+ const risk=flag68(topic)
+ const msg=s?(s.lost!=null?('首稿中 '+s.lost+' / '+s.n+' 组未得满分'):('关联任务末次均分 '+s.v+' 分，共 '+s.n+' 组')):v?'最近可比实课复测答对 '+v.after+' / '+v.n+' 组':'缺少足够的同类记录'
+ return {label:risk||(!s&&v?'看复测':a.title),msg,advice:risk?'先做一道同考点变式题，再决定是否讲解。':!s&&!v?'先让学生独立作答一题，再决定是否示范。':a.how}
+}
+function pre68(){
+ const d=lessonSignal(),before=path68[topic][0],p=before==null?null:topics[before]
+ const last=latest68(topic),v=last?.summary68
+ const previous=resume68()
+ const impact=stat()
+ const my=dataset.habits68
+ return '<div class="pre68"><small>课前诊断　/　'+esc(d.label)+'</small><h3>'+esc(d.msg)+'</h3>'+
+ (impact?.title?'<p>'+esc(impact.title)+' · 取同课匹配且有分数的作答组最多的任务。</p>':'')+
+ '<p>'+esc(d.advice)+'</p><p><b>课堂切入</b>　'+hints68[topic]+'</p>'+
+ (v?'<p>另列实课 · '+esc(last.created)+'　初测 '+v.before+' → 复测 '+v.after+' / '+v.n+' 组。</p>':'')+
+ (p&&flag68(before)?'<p>建议先回顾「'+p[1]+'」。'+hints68[before]+'</p>':'')+
+ (my&&!my.paused&&my.top!=null?'<p>你常用「'+modes[my.top]+'」，本节采用「'+modes[style]+'」。</p>':'')+
+ (previous?'<div class="follow68"><b>上次留给本班</b><p>'+esc(previous)+'</p>'+tag68('forget','移除提示')+'</div>':'')+
+ '<small>建议依据班级汇总，不给个人贴标签。匿名实课与课程成绩分列。</small></div>'
+}
+function brief68(){
+ const d=lessonSignal()
+ return '<button class="brief68" data-x68="brief"><strong>课前诊断 · '+d.label+'</strong><span>'+esc(d.msg)+'　›</span></button>'
+}
+function closeList68(){
+ const rows=past68()
+ return rows.length?'<h3>本班实课复盘</h3>'+rows.slice(0,5).map(x=>'<div class="row record68"><span>'+esc(x.created)+'　'+(x.summary68?.n?x.summary68.n+' 组配对':x.summary68?.small?'配对不足 5 组':'查看记录')+'</span>'+tag68('reflect:'+x.id,'查看复盘 →')+'</div>').join(''):''
+}
+async function summary68(id,enrich=false){
+ const r=dataset.rooms.find(x=>x.id===id)
+ if(!r||!r.rail56)return status('请刷新课堂记录。')
+ const request=++visit
+ if(!enrich)panel('<h2>读取本轮课堂…</h2>')
+ let s=r.summary68
+ if(!s||enrich){
+   try{
+    const data=await ctx.ask('review68',{room:id,enrich})
+    if(request!==visit||!dlg().open)return
+    r.summary68=s=data.summary
+   }catch(e){if(request===visit&&dlg().open){$('#railMsg').textContent=e.message}return}
+ }
+ const head=railHead('AFTER CLASS　/　'+esc(r.created),r.rail56.skill,r.c+' · 第 '+r.l+' 课')
+ if(!s||s.small)return panel(head+asNote('本轮初测与复测的配对不足 5 组，暂不判断变化。建议沿用同一浏览器参加两轮，下次先做短测。'))
+ const a=s.advice,q=r.questions[1],bar=(n,label)=>'<div class="line68"><span>'+label+'</span><i><em style="width:'+n*100/s.n+'%"></em></i><b>'+n+' / '+s.n+'</b></div>'
+ panel(head+bar(s.before,'初测正确')+bar(s.after,'复测正确')+
+ '<p>错转对 '+s.up+' 组　·　对转错 '+s.down+' 组　·　不变 '+(s.n-s.up-s.down)+' 组</p>'+
+ asNote('仅比较同一浏览器完成两轮的作答，不能直接推断长期掌握情况。')+
+ '<h3>复测中需要讲清的地方</h3><p>'+esc(q.stem)+'</p>'+
+ (s.most.length?'<p>全部 '+s.total+' 份复测中，最常见的误选为 '+s.most.map(i=>('ABCD'[i])+' · '+esc(q.choices[i])).join('、')+'，各 '+s.count+' 份。</p>':'<p>复测未见误选。</p>')+
+ '<p>答案 '+('ABCD'[q.key])+'　'+esc(q.choices[q.key])+'。'+esc(q.reason)+'</p>'+
+ (a?'<div class="pre68"><b>AI 推测 · 需课堂核对</b><p>'+esc(a.why)+'</p><p>'+esc(a.example)+'</p></div>':'<div class="bar56">'+tag68('ai:'+id,'AI 分析与换题建议')+'<small>使用匿名统计及复测题。</small></div>')+
+ '<h3>下次怎么教</h3><textarea class="edit" id="next68" maxlength="240">'+esc(a?.next||s.tip+' '+hints68[r.railTopic])+'</textarea>'+
+ asNote('确认后替换本班上一次提示，AI 备课将参考这条建议。请勿填写个人信息。')+tag68('pin:'+id,'留给本班下次备课','main'))
+}
+listener('click',async e=>{
+ const b=e.target.closest('[data-x68]')
+ if(!b||b.disabled)return
+ const [op,id]=b.dataset.x68.split(':')
+ b.disabled=true
+ try{
+  if(op==='brief')showAdjust()
+  if(op==='to'){
+   topic=+id;mobileGroup=t()[0];fold.delete(mobileGroup);setChoice();dlg().close();go('map')
+   if(innerWidth<=980)$('.detail')?.scrollIntoView({block:'start'})
+  }
+  if(op==='choose')$('#habitMode').value=dataset.habits68.top
+  if(['start','pause','clear'].includes(op)){
+    if(op==='clear'&&!confirm('清空个人近期教法记录？不会清除已设置的偏好和课件。'))return
+    await log68(0,{},op)
+    if(b.isConnected)$('.memory68').outerHTML=habitsView()
+  }
+  if(op==='reflect'||op==='ai'){
+   if(op==='ai')b.textContent='正在生成…'
+   await summary68(id,op==='ai')
+  }
+  if(op==='pin'||op==='forget'){
+   const name=op==='pin'?dataset.rooms.find(r=>r.id===id).c:c().c
+   const next=op==='pin'?$('#next68').value.trim():''
+   if(op==='pin'&&!next)throw Error('请先写下教学建议。')
+   const data=await ctx.ask('next68',{c:name,next})
+   dataset.notes68=ctx.read().notes68={...dataset.notes68,[name]:data.next}
+   if(b.isConnected){dlg().close();status(next?'已留给 '+name+'，下次 AI 备课将参考。':'本班提示已移除。')}
+  }
+ }catch(e){if($('#railMsg'))$('#railMsg').textContent=e.message;else status(e.message)}
+ finally{b.disabled=false;if(op==='ai')b.textContent='AI 分析与换题建议'}
+})
+
+
+ return {open,summary68}
 }
 
 boot().catch(e=>{
