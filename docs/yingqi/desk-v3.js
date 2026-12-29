@@ -1970,8 +1970,8 @@ async function engine64(id,box){
  }
  if(id!==job64)throw Error()
  const make=window.Tesseract.createWorker(['eng','chi_sim'],1,{
-    corePath:ocrBase64+'tesseract-core-lstm.wasm.js',workerPath:ocrBase64+'worker.min.js',langPath:ocrBase64.slice(0,-1),
-    workerBlobURL:false,logger:m=>{if(box.isConnected&&m.status==='recognizing text')box.textContent='识别中 '+Math.round(m.progress*100)+'%'}
+    corePath:ocrBase64+'tesseract-core-lstm.wasm.js',workerPath:ocrBase64+'classroom-worker.js?v=74.2',langPath:ocrBase64.slice(0,-1),
+    workerBlobURL:false,logger:m=>{if(box.isConnected&&m.status==='loading language traineddata')box.textContent='正在加载中英文识别包，首次使用可能稍慢。';if(box.isConnected&&m.status==='recognizing text')box.textContent='识别中 '+Math.round(m.progress*100)+'%'}
  })
  let stopped=false
  make.then(x=>{if(stopped||id!==job64)x.terminate()}).catch(()=>{})
@@ -2027,7 +2027,7 @@ function present64(){
   btn.onclick=async()=>{
     const id=job64,j=+choice.value
     if(dom.querySelector('[data-read64]:disabled')){msg.textContent='请等上一张图识别完成。';return}
-    btn.disabled=choice.disabled=true;msg.textContent='正在加载本地中英文识别…'
+    btn.disabled=choice.disabled=true;msg.textContent='正在准备中英文识别资源，图片保留在本机…'
     try{
       const img=new Image();img.src=await localImage64(row,j);await img.decode()
       if(!img.width||img.width*img.height>36000000||id!==job64)throw Error()
@@ -2043,8 +2043,8 @@ function present64(){
       field.value=both.slice(0,1000);field.oninput()
       msg.textContent=(both.length>1000?'已截取前 1000 字。':'已识别。')+'请核对字母、数字和表格列，再勾选本页。'
       field.scrollIntoView({block:'nearest'})
-    }catch{
-     if(id===job64){reader64?.terminate().catch(()=>{});reader64=null;msg.textContent='图片暂未识别。可重试、换清晰截图或在下方手动补写。'}
+    }catch(err){
+     if(id===job64){reader64?.terminate().catch(()=>{});reader64=null;msg.textContent=err.message==='dictionary'||err.message==='timeout'?'识别资源加载较慢，请连接网络后重试。已提取的文字仍可编辑。':'图片暂未识别。可重试、换清晰截图或在下方手动补写。'}
     }finally{btn.disabled=choice.disabled=false}
   }
  })
