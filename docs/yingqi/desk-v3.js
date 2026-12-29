@@ -177,7 +177,7 @@ async function rooms(){
  clearInterval(poll);if(tab===3)poll=setInterval(async()=>{try{let d=await call('rooms',{room}),x=d.rooms.find(x=>x.id===room);if(at!==sequence||tab!==3||!x)return;if($('#displayQr')?.open){$('#displayQr').update58?.(x);return}if(x.step!==db.rooms.find(y=>y.id===room)?.step||db.ip!==d.ip){Object.assign(db,d);await publish()}else update(x)}catch{toast('暂时未能刷新，保留上次结果。')}},5000)
 }
 function outstanding(q){
- const done=new Set([...(db.done||[]).filter(([id])=>id===q.id).map(([,draft])=>draft),...db.reviews.filter(r=>r.id===q.id).map(r=>r.draft)])
+ const done=new Set([...(db.done||[]).filter(([id])=>id===q.id).map(([,draft])=>draft),...db.reviews.filter(r=>r.id===q.id&&r.confirmed===true).map(r=>r.draft)])
  return q.alerts.filter(([,j],i)=>!done.has(q.targets?.[i]||q.drafts?.[j]?.id))
 }
 function reviewStatus(q){
@@ -274,7 +274,7 @@ function drafts(e,i=e.alerts[0]?.[0]??0,j=e.alerts[0]?.[1]??e.drafts.length-1){
  (db.notes[e.id]?'<div class="notice">初步复核　'+esc(db.notes[e.id])+'</div>':'')+
  (e.alerts.length?'<div class="row tools">定位分差 '+e.alerts.map(([x,y])=>btn((outstanding(e).some(p=>p[1]===y)?'待核 · ':'已核 · ')+'第'+(x+1)+'稿 ↔ 第'+(y+1)+'稿','pair',x+','+y)).join('')+'</div>':'')+
  '<div class="grid">'+[a,b].map((d,k)=>'<section class="card">'+select('ver'+k,options,k?j:i)+'<p>'+esc(d.tier||'')+'　信息 '+d.blank+'/5　正文 '+d.points+'/5　合计 '+d.total+'/10</p><div class="essay">'+text[k]+'</div><details><summary>核对五项填答</summary>'+d.feedback.map(f=>'<p>'+esc(f[0])+'　'+esc(f[1])+'　'+(f[2]?'✓':'待核')+'</p>').join('')+'</details><h3 class="pad">AI 原点评</h3><p>'+esc(d.overall)+'</p>'+d.rubric.map(([v,m,s],idx)=>'<div class="line"><b>'+names[idx]+'　'+v+' / '+m+'</b><p class="muted">'+esc(s)+'</p></div>').join('')+d.tips.map(t=>'<p>'+esc(t[0])+' → '+esc(t[1])+'<br><small>'+esc(t[2])+'</small></p>').join('')+'<p>'+esc(d.next)+'</p>'+(d.reason?'<div class="notice">修改理由　'+esc(d.reason)+'</div>':'')+'</section>').join('')+'</div>'+
- '<section class="card"><p class="notice">复核依据为原稿、五栏信息和正文四项评分。请核对证据后逐项给分，说明具体理由。复核意见单独保存。</p><h2>复核右侧第 '+(j+1)+' 稿</h2><div class="grid four">'+b.rubric.map(([v,m],k)=>'<label>'+names[k]+' / '+m+'<input type="number" id="score'+k+'" min="0" step="0.5" max="'+m+'" value="'+v+'"></label>').join('')+'</div><label>复核依据<textarea id="reason" maxlength="400" placeholder="引用原句，简要说明保留或调整分数的原因。"></textarea></label>'+((e.finals||[]).some(t=>t.draft===b.id)?'<div class="notice">教师已确认正文 '+e.finals.find(t=>t.draft===b.id).points+' / 5　·　'+esc(e.finals.find(t=>t.draft===b.id).reason)+'</div>':btn('另存复核意见','reviewSave',b.id)+btn('最终确认正文分','reviewFinal',b.id,'pri'))+db.reviews.filter(r=>r.id===e.id).map(r=>'<div class="line">第 '+(1+e.drafts.findIndex(d=>d.id===r.draft))+' 稿 · '+r.time+'　原 '+r.old+' 分 → '+(r.confirmed?'教师确认 ':'复核 ')+r.points+' 分　'+esc(r.reason)+'</div>').join('')+'</section>'
+ '<section class="card"><p class="notice">复核依据为原稿、五栏信息和正文四项评分。请核对证据后逐项给分，说明具体理由。暂存意见不结案，最终确认后移出待核队列。原始成绩不变。</p><h2>复核右侧第 '+(j+1)+' 稿</h2><div class="grid four">'+b.rubric.map(([v,m],k)=>'<label>'+names[k]+' / '+m+'<input type="number" id="score'+k+'" min="0" step="0.5" max="'+m+'" value="'+v+'"></label>').join('')+'</div><label>复核依据<textarea id="reason" maxlength="400" placeholder="引用原句，简要说明保留或调整分数的原因。"></textarea></label>'+((e.finals||[]).some(t=>t.draft===b.id)?'<div class="notice">教师已确认正文 '+e.finals.find(t=>t.draft===b.id).points+' / 5　·　'+esc(e.finals.find(t=>t.draft===b.id).reason)+'</div>':btn('另存复核意见','reviewSave',b.id)+btn('最终确认正文分','reviewFinal',b.id,'pri'))+db.reviews.filter(r=>r.id===e.id).map(r=>'<div class="line">第 '+(1+e.drafts.findIndex(d=>d.id===r.draft))+' 稿 · '+r.time+'　原 '+r.old+' 分 → '+(r.confirmed?'教师确认 ':'复核 ')+r.points+' 分　'+esc(r.reason)+'</div>').join('')+'</section>'
 }
 function trial(id){
  const t=id&&db.trials[id],d=t?t.drafts.at(-1):null
@@ -863,7 +863,181 @@ function timesBlock(data){
  '<details><summary>记录 '+esc(one)+' 第 '+l+' 课用时</summary><div class="nxForm"><label>任务'+select('nxType',pairs(tasks),tasks[0])+'</label><label>工作量（课次或份数）<input id="nxUnits" type="number" min="1" max="999" value="1"></label><label>常规方式（分钟）<input id="nxBefore" type="number" min="1" max="1440"></label><label>平台辅助（分钟）<input id="nxAfter" type="number" min="1" max="1440"></label></div><label class="confirm"><input id="nxMeasured" type="checkbox">已核实两次工作量相同，均为实际用时</label>'+act('time','记录此次对照','','pri')+'</details></section>'
 }
 let nxSingle=false,nxMode='实课'
+const style79=document.createElement("style");style79.textContent=".work79{--pine:#105949;--ash:#536d66;color:#173c36;line-height:1.65;overflow-wrap:anywhere;min-width:0}\n.work79 header,.work79 .top79,.rows79>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.work79 header{background:#103c39;color:white;border-radius:20px;padding:18px 26px;position:relative;isolation:isolate;overflow:hidden;min-height:105px}\n.work79 header:after{content:\"\";position:absolute;inset:-44px 10% 0 33%;z-index:-1;opacity:.3;background:repeating-radial-gradient(ellipse at 100% 190%,transparent 0 25px,#61ab9733 26px 27px)}\n.work79 header h1{font-size:27px;margin:0;color:inherit}\n.work79 header small{color:#d7ede7;letter-spacing:.05em}\n#rail79{display:flex;gap:6px;flex-wrap:wrap;padding:16px 0}\n.work79 button{background:white;color:var(--pine);padding:9px 15px;border:1px solid #d7e6df;border-radius:12px;min-height:39px;font-size:14px;line-height:1.4;font-weight:650;cursor:pointer}\n.work79 button:disabled{opacity:.65}.work79 button.fill79,.work79 button:not(:disabled):hover{background:var(--pine);border-color:var(--pine);color:white}\n.work79 button:focus-visible,.work79 select:focus-visible{outline:3px solid #e79142;outline-offset:2px}\n#panel79{background:white;border:1px solid #dde6df;border-radius:20px;padding:22px 24px;min-width:0}\n.work79 .top79{margin:0 0 15px}\n.work79 :is(h2,h3,p){margin:0 0 5px}\n.work79 h2{font-size:21px;color:#133b32;letter-spacing:.012em}\n.work79 h3{font-size:18px;color:#143c34}\n.work79 .ex79,.work79 small{font-size:13px;color:var(--ash)}\n.work79 .stat79,.work79 .tiles79,.work79 .days79{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0 16px}\n.work79 .stat79{background:#eff6f0;padding:17px 20px;border-radius:16px}\n.stat79 strong,.work79 .rate79{display:block;color:#0e5c4e;line-height:1.4;font-size:24px;font-weight:750;font-variant-numeric:tabular-nums}\n.stat79>div+div{border-left:1px solid #cfe1d8;padding-left:16px}\n.work79 .days79{grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px}\n.days79>div{padding:10px;background:#f3f7f4;border-radius:10px}.days79 span{font-size:13px;display:block}\n.work79 details{padding:12px 1px;border-top:1px solid #e4ebe7;margin-bottom:13px}\n.work79 details summary{cursor:pointer;color:#135646;font-weight:650}\n.work79 article{box-shadow:0 5px 15px #28514007;border-radius:15px;border:1px solid #d9e5de;padding:17px;min-width:0}\n.work79 article>select,.work79 article>button{width:100%}\n.work79 select{font-size:15px;padding:8px;border-radius:9px;background:#f6faf7;border:1px solid #c8ddd0;color:#17483f;font-weight:600;min-width:0;max-width:100%}\n.work79 .ratebar79,.work79 .move79{font-size:13px;display:grid;grid-template-columns:auto 1fr 40px;align-items:center;text-align:right;gap:7px;margin:13px 0}\n.work79 .ratebar79{grid-template-columns:1fr auto;color:#994612}\n.scale79{background:#ecf2ef;border-radius:20px;overflow:hidden;height:10px}\n.scale79 span{height:100%;display:block;background:#227967;border-radius:20px}\n.move79 .scale79:nth-child(2) span{background:#8da8a7}.ratebar79 .scale79 span{background:#dd812f}\n.work79 .end79{font-size:13px;font-weight:650}.work79 .empty79{color:#61756e;padding:19px 0;font-size:14px}\n.work79 .label79{font-size:14px;margin-top:18px}.work79 aside{display:block;position:static;padding:12px 14px;color:#194e45;background:#f0f7f3;margin:14px 0;border-radius:12px;font-size:14px;min-height:116px;width:auto}\n.work79 aside p{margin-top:6px}.work79 article>button{margin-top:14px}\n.work79 .badges79{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.badges79 span{background:#eaf3ee;border-radius:8px;padding:3px 9px;color:var(--pine);font-size:13px;font-weight:650}\n.rows79{margin:10px 0 16px}.rows79>div{border-bottom:1px solid #dee8df;padding:14px 0}.rows79 .pass79{color:#087453;font-weight:bold}.rows79 p{margin-bottom:3px}\n@media(max-width:990px){.work79 .tiles79{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:740px){#panel79{padding:15px}.work79 header{padding:16px}.work79 header h1{font-size:23px}.work79 header small{color:#ecf4ef}.work79 .stat79{padding:12px}.work79 .stat79,.work79 .tiles79{grid-template-columns:minmax(0,1fr);gap:10px}.stat79>div+div{padding:8px 0 0;border-top:1px solid #cadbd1;border-left:none}.stat79>div{display:grid;grid-template-columns:1fr auto;align-items:center}.stat79>div small:last-child{grid-column:1/-1}.stat79 strong{font-size:19px}#rail79{display:grid;grid-template-columns:repeat(3,1fr)}#rail79 button{font-size:14px;padding:9px 3px}.work79 article{padding:14px}.work79 aside{min-height:auto}.work79 .top79>div{max-width:100%}}\n";scope.append(style79)
+let handoff78=null,notes78=[],panel79=0,only79=false,clean79=false,compare78=[],focus78=0,checks80={},testing80=false
+const labels79=['学期能力','班级对比','教师实践','数据核对','AI 自检','本课实录']
+const b79=(k,v,cls='')=>'<button type="button" class="'+cls+'" data-report="'+esc(k)+'">'+esc(v)+'</button>'
+const border79=(text,n,info)=>'<div><small>'+esc(text)+'</small><strong>'+esc(n)+'</strong><small>'+esc(info)+'</small></div>'
+const heading79=(t,v)=>'<h2>'+esc(t)+'</h2><p class="ex79">'+esc(v)+'</p>'
+const sum79=(a,fn)=>a.reduce((n,t)=>n+fn(t),0)
+const scale79=(n,v)=>'<div class="scale79"><span style="width:'+Math.max(0,Math.min(100,n))+'%"></span></div><b>'+esc(v)+'</b>'
+const missed79=f=>f.n?(100*f.lost/f.n).toFixed(1)+'%':'—'
+const sel79=(key,list,x)=>'<select data-choice="'+key+'" aria-label="'+(key==='focus'?'选择比较指标':'对比班级 '+(+key+1))+'">'+opts(list,x)+'</select>'
+function lessons79(list){
+ const set=only79?db.bins.filter(x=>x.c===one):db.bins
+ const sum=k=>sum79(list,t=>t.coverage[k])
+ const all=sum79(set,x=>x.sub)
+ const days=[...new Set(set.map(t=>t.l).filter(l=>l>0))].sort((a,b)=>a-b)
+ const lessons=days.map(n=>'<div><span>第 '+n+' 课</span><strong>'+fmt(sum79(set.filter(t=>t.l===n),x=>x.sub))+'</strong></div>').join('')
+ const groups=['听力','口语与跟读','阅读','写作','词汇','语法']
+ const skills=groups.map((name,i)=>{
+  const data=list.map(t=>t.skills[i]),total=k=>sum79(data,t=>t[k])
+  const score=k=>sum79(data,t=>(clean79?t.clear:t)[k])
+  const n=score('paired'),first=score('first'),last=score('last')
+  const from=n?first/n:0,to=n?last/n:0
+  const ids=[...new Set(data.flatMap(x=>x.lessons))].sort((a,b)=>a-b)
+  const detail=n?'<div class="move79"><span>首次</span>'+scale79(from,from.toFixed(1))+'<span>末次</span>'+scale79(to,to.toFixed(1))+'</div><div class="end79">上升 '+score('up')+'　持平 '+score('same')+'　下降 '+score('down')+'</div>':'<p class="empty79">'+(total('attempts')?'已有练习，暂无可比的重复作答':'暂无本项练习记录')+'</p>'
+  return '<article><div class="between"><h3>'+name+'</h3><small>'+fmt(total('attempts'))+' 次提交</small></div><small>'+(ids.length?'第 '+ids.join('、')+' 课':'暂无对应课次')+'</small>'+detail+'<small>配对 '+n+' 组'+(clean79?' · 已滤除待核标记':' · 含待核 '+total('pending')+' 组')+'</small></article>'
+ }).join('')
+ return '<div class="top79"><div>'+heading79('本学期练习情况',only79?one:'当前账号可见班级 · 所有已有记录的课次')+'</div>'+b79('scope',only79?'查看全部班级':'只看 '+one)+'</div>'+
+ '<div class="stat79">'+border79('已记录课次',days.length+' 课',only79?'当前班级':list.length+' 个班有记录')+border79('练习提交',fmt(all-sum('survey'))+' 次','另有 '+sum('survey')+' 份问卷')+border79('技能练习',fmt(all-sum('survey')-sum('unknown'))+' 次','另有 '+sum('unknown')+' 次综合或未分类')+'</div>'+
+ '<details><summary>各课提交次数</summary><div class="days79">'+lessons+'</div></details>'+
+ '<div class="top79"><div>'+heading79('六项能力 · 同任务首末次均分','按百分制统计。每组按同班、同名、同课、同任务配对。')+'</div>'+b79('filter',clean79?'恢复含待核的配对':'配对排除身份待核')+'</div>'+
+ '<div class="tiles79">'+skills+'</div><p class="ex79">配对要求有同一会话或已核实的同一档案，首末均有有效分数。同文分差组、海报正文未改的重复提交不参与分数比较。提交次数保留全部记录，均分变化仅描述重复练习情况。</p>'
+}
+function compare79(){
+ const available=teacherEvidence().cases.map(x=>x.label)
+ if(!available.length)return heading79('第 8 课 · 模型展海报','所辖班级暂无海报首稿。可在学期能力中查看其他课次。')
+ compare78=[...new Set([...compare78.filter(c=>available.includes(c)),...available])].slice(0,3)
+ const d=db.classes[available[0]].fields
+ const ideas=['请一位同学充当访客，找出缺少的活动信息，再由主办方补全。','用 The students will display the models. 练习调换主语，再补上 will be displayed。','两人交换海报，圈出动词形式或搭配问题，各改一句。','按活动、安排、邀请、报名的顺序整理成 4 至 5 句。','对照本周和下周的日历，区分 this Friday 和 next Friday。','把 15:00–17:00 改写成 from 3 p.m. to 5 p.m.，互相核对。','在校园地图上标出实训中心，用 at the Training Center 说明地点。','核对主办方名称与所有格，再补全英文活动信息。','以访客身份提问 How can I sign up?，再写明联系人。']
+ notes78=[]
+ const cards=compare78.map((c,i)=>{
+  const t=db.classes[c],f=t.fields[focus78],z=progress(t.ids)
+  const pick=/储能/.test(c)?1:/信号/.test(c)?5:/机车/.test(c)?0:t.fields.reduce((p,k,j)=>k.lost>t.fields[p].lost?j:p,0)
+  const k=t.fields[pick].lost?pick:t.fields.reduce((p,k,j)=>k.lost>t.fields[p].lost?j:p,0)
+  const s=t.fields[k]
+  notes78.push({c,text:'请为本班的校园开放日火车模型展海报设计一个 3 分钟活动。首稿中“'+s.name+'”未满分 '+s.lost+' / '+s.n+' 组。'+ideas[k]+' 请给出 B 级难度的英语示例、同伴任务和一道检查题。'})
+  return '<article>'+sel79(i,pairs(available),c)+'<p class="label79">'+esc(f.name)+' · 首稿未满分</p><div class="rate79">'+f.lost+' / '+f.n+' 组</div><div class="ratebar79">'+scale79(100*f.lost/f.n,missed79(f))+'</div>'+
+  '<aside><b>备课建议 · '+esc(s.name)+'</b><p>本项有 '+s.lost+' 组未满分。'+esc(ideas[k])+'</p></aside>'+
+  '<p>'+(z.n>=5?'正文达到 4 分的组数从 '+z.before+' 到 '+z.after+'，共 '+z.n+' 组可比。':'可比改稿不足 5 组，暂不比较。')+'</p>'+
+  b79('plan-'+i,'带着建议备课 →','fill79')+'</article>'
+ }).join('')
+ return '<div class="top79"><div>'+heading79('第 8 课 · 同一张海报，不同讲法','切换班级或指标，对照同一项的首稿表现。')+'</div>'+sel79('focus',d.map((f,i)=>[i,f.name]),focus78)+'</div>'+
+ '<div class="tiles79">'+cards+'</div><p class="ex79">首稿按同班同名归组。建议结合专业场景和本班失分情况生成，供教师选择，未记作已实施。正文按同一会话内有改动、无同文分差的首末稿比较。</p>'
+}
+function teachers79(){
+ const work=db.team||[],types={link:'活动链接',word:'词汇跟读',quiz:'测验',reading:'阅读',speaking:'口语',other:'其他'}
+ return heading79('教师实践','任务按创建账号归属。班级记录按当前分班统计，不能据此推断由哪位教师授课。')+
+ '<div class="tiles79">'+work.map(t=>{
+  const items=t.materials||[],kinds=[...new Set(items.map(x=>types[x.type]||'其他'))]
+  return '<article><div class="between"><h3>'+esc(t.display||t.key)+'</h3><small>已发布 '+t.published+' 项</small></div>'+
+  '<div class="badges79">'+(kinds.map(k=>'<span>'+esc(k)+'</span>').join('')||'<small>暂未查到本人发布的任务</small>')+'</div>'+
+  '<p>所辖 '+t.classes+' 个班有练习，覆盖 '+t.lessons+' 课，共 '+fmt(t.sub)+' 次提交。</p>'+
+  (items.length?'<details><summary>查看已发布任务</summary>'+items.map(m=>'<p><small>'+esc(m.unit+' · '+m.lesson)+'</small><br>'+esc(m.title)+'</p>').join('')+'</details>':'')+'</article>'
+ }).join('')+'</div><div class="top79"><p class="ex79">仅列目前在发布中的任务。共享课件的追加、改编与实际授课分开统计。</p>'+b79('peer','查看同课异构 →')+'</div>'
+}
+
+function checks79(list){
+ const totals=k=>sum79(list,x=>x.identity[k])
+ const all=db.pairs||[],open=all.filter(x=>outstanding(x).length).sort((a,b)=>byGap61(b).n-byGap61(a).n)
+ const diffs=all.flatMap(x=>x.delta76||[]),missing=sum79(open,x=>outstanding(x).length)
+ const classes=Object.entries(db.classes).map(([c,t])=>[c,t.term75?.identity]).filter(([c,t])=>t).sort((a,b)=>b[1].excluded-a[1].excluded||b[1].grouped-a[1].grouped)
+ return heading79('身份归类','按规范班名和姓名核对，跨班不合并。同班同名存在多个档案或不同学号时，整组隔离。')+
+ '<div class="stat79">'+border79('唯一名册匹配',fmt(totals('linked'))+' 条',totals('linkedGroups')+' 组 · '+totals('linkedTasks')+' 个任务组')+
+ border79('仅按同班同名归组',fmt(totals('grouped'))+' 条',totals('groupedGroups')+' 组 · 无唯一正式档案')+
+ border79('冲突隔离',fmt(totals('excluded'))+' 条','含待核 '+totals('uncertain')+' 条，已排除')+'</div>'+
+ '<p>待核标记共 '+fmt(totals('linked')+totals('grouped'))+' 条，按人和任务归组后，'+fmt(totals('repeats'))+' 次重复练习保留在对应任务下。匹配仅用于教师统计，不改变学生账号、权限及正式成绩。</p>'+
+ '<details><summary>按班级核对 · 冲突优先</summary><div class="rows79">'+classes.map(([c,v])=>'<div><b>'+esc(c)+'</b><span>匹配 '+v.linked+'　归组 '+v.grouped+'　隔离 '+v.excluded+'</span></div>').join('')+'</div>'+jump(path+'archive/teacher/','打开班级档案 →','people')+'</details>'+
+ heading79('第 8 课 · 同文评分复核','同一会话、相同评分版本、相同填空和正文，正文总分出现差异。分差记录不纳入首末稿成效对比。')+
+ '<div class="stat79">'+border79('曾出现分差',all.length+' 组','共 '+diffs.length+' 次差异')+border79('已最终确认',(diffs.length-missing)+' 次','仅计本账号最终确认')+border79('待确认',missing+' 次',open.length+' 组需查看')+'</div>'+
+ '<div class="badges79">'+names.map((n,i)=>'<span>'+n+' '+diffs.filter(x=>x[i]!==0).length+' 次</span>').join('')+'</div><p class="ex79">一次差异可能涉及多个分项。先看分差较大的原稿，暂存意见仍列为待确认。复核不覆盖历史分数。</p>'+
+ (open.length?'<div class="rows79">'+open.slice(0,5).map(x=>'<div><span><b>'+esc(x.c+' · '+x.index)+'</b><br>'+esc(label61(x))+'</span>'+b79('review-'+x.id,'核对原稿 →')+'</div>').join('')+'</div>':'')+b79('queue','查看全部分差')
+}
+function services79(){
+ const record={"at":"2026-12-30 06:01","all":{"plan":"已接通","write":"已接通","tts":"已接通","asr":"已接通","soe":"已接通"}}
+ const label={plan:'DeepSeek 备课',write:'海报写作批改',tts:'语音合成',asr:'一句话识别',soe:'口语评测'}
+ return heading79('教学服务自检','使用固定教学示例，不传学生作品，不写入学生成绩。仅点击检测时调用服务，会使用少量已购额度。')+
+ '<div class="badges79"><b>平台抽检 · '+esc(record.at)+'</b>'+Object.entries(record.all).map(([k,v])=>'<span>'+esc(label[k]+' '+v)+'</span>').join('')+'</div><small>上方为上线时实测结果。下方为当前教师的自检记录。</small>'+
+ '<div class="rows79">'+['plan','write','voice'].map(k=>{
+ const keys=k==='voice'?['tts','asr','soe']:[k],r=checks80[k]
+ return '<div><div>'+keys.map(n=>'<p><b>'+esc(n==='plan'&&r?.provider?r.provider+' 备课':label[n])+'</b>　<span class="'+(r?.results?.[n]==='已接通'?'pass79':'')+'">'+esc(r?.results?.[n]||'本账号尚无记录')+'</span></p>').join('')+'<small>'+esc(r?.at?'上次检测 '+r.at:'')+'</small></div>'+b79('test-'+k,k==='voice'?'检测三项语音':'单项检测')+'</div>'
+ }).join('')+'</div><div class="top79">'+b79('test-all','检测全部服务','fill79')+'<span role="status" id="state80"></span></div><small>备课检查生成的示例句，批改检查四项量表与建议，语音检查实际返回的音频、转写及评测分项。</small>'
+}
+function draw79(){
+ const box=$('#panel79')
+ if(!box||tab!==10)return
+ const items=Object.entries(db.classes).filter(([c])=>panel79!==0||!only79||c===one).map(([,t])=>t.term75).filter(Boolean)
+ $('#rail79').innerHTML=labels79.map((s,i)=>b79('tab-'+i,s,panel79===i?'fill79':'')).join('')
+ if(panel79===5)return
+ if(panel79!==4&&!db.termVersion){box.innerHTML=heading79('等待同步','请同步学情以载入新的统计指标。')+b79('sync','同步学情');return}
+ box.innerHTML=[lessons79,compare79,teachers79,checks79,services79][panel79](items)
+ if(panel79===4&&testing80){block80(true);$('#state80').textContent='正在检测，请稍候…'}
+}
 async function center(t){
+ app.innerHTML='<div class="work79"><header><div><small>柳铁 · 公共英语 Ⅰ</small><h1>教学成效</h1></div><div><small>'+esc(db.sync||'')+'</small>　'+b79('sync','同步学情')+'</div></header><div id="rail79"></div><section id="panel79"></section></div>'
+ draw79()
+ if(panel79===4){
+  try{const h=await call('history80');if(t===sequence&&!testing80&&panel79===4){checks80=h;draw79()}}
+  catch{if(t===sequence&&$('#state80'))$('#state80').textContent='历史记录暂未加载，可重新检测。'}
+ }
+}
+function block80(v){for(const b of scope.querySelectorAll('[data-report^="test-"]'))b.disabled=v}
+async function test80(k){
+ if(testing80||panel79!==4)return
+ testing80=true;block80(true)
+ let failed=false
+ try{
+  const steps=k==='all'?['plan','write','voice']:[k]
+  for(const part of steps){
+   if(!$('#state80'))break
+   $('#state80').textContent='正在检测'+({plan:'智能备课',write:'写作批改',voice:'三项语音'})[part]+'…'
+   try{
+    checks80[part]=await call('check80',{part})
+    if(Object.values(checks80[part].results).some(x=>x!=='已接通'))failed=true
+   }catch{failed=true;checks80[part]={results:Object.fromEntries((part==='voice'?['tts','asr','soe']:[part]).map(x=>[x,'本次未取得结果，请稍后重试']))}}
+   if(panel79===4)draw79()
+  }
+ }finally{
+  testing80=false;block80(false)
+  if($('#state80'))$('#state80').textContent=failed?'部分项目未通过，请查看对应提示。':'本次检测通过。'
+ }
+}
+scope.addEventListener('change',e=>{
+ const key=e.target.dataset.choice
+ if(tab!==10||key==null)return
+ if(key==='focus')focus78=Number(e.target.value)
+ else {
+  const idx=compare78.indexOf(e.target.value)
+  if(idx!==-1)compare78[idx]=compare78[+key]
+  compare78[+key]=e.target.value
+ }
+ draw79()
+})
+scope.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-report]')
+ if(!el||el.disabled||tab!==10)return
+ const key=el.dataset.report
+ el.disabled=true
+ try{
+  if(key.startsWith('tab-')){
+   panel79=+key.slice(4)
+   if(panel79===5){
+    panel79=0
+    const n=++sequence
+    await classRecord79(n)
+    if(n===sequence){app.insertAdjacentHTML('afterbegin','<div class="work79">'+b79('tab-0','← 返回学期能力')+'</div>')}
+   }else await center(++sequence)
+  }else if(key==='scope'){only79=!only79;draw79()}
+  else if(key==='filter'){clean79=!clean79;draw79()}
+  else if(key==='sync'){const n=sequence;el.textContent='同步中…';await syncDesk();if(n===sequence)await render(10)}
+  else if(key==='peer'){if(!group69().length){l=8;selected69=6}await routeFrom69('faculty69')}
+  else if(key.startsWith('plan-')){
+   const c=compare78[+key.slice(5)]
+   if(!allowedClasses().includes(c))return
+   one=c;l=8;selected69=6;handoff78=notes78[+key.slice(5)];remember();await routeFrom69('prep69')
+  }else if(key==='queue'){l=8;review='flags';filterWeak=-1;await render(4)}
+  else if(key.startsWith('review-')){
+   const r=db.pairs.find(q=>q.id===key.slice(7)),pair=byGap61(r)
+   if(!pair)return
+   const n=++sequence,d=await call('draft',{id:r.id})
+   if(n===sequence){one=r.c;l=8;review='flags';setHeader();drafts(d,pair.i,pair.j)}
+  }else if(key.startsWith('test-'))await test80(key.slice(5))
+ }catch(err){toast(err.message)}finally{el.disabled=false;if(key==='sync')el.textContent='同步学情'}
+})
+
+
+async function classRecord79(t){
  const d=await call('center',{...teachCtx(),single:nxSingle});if(t!==sequence)return
  const choices=['实课','同事试用','演练']
  app.innerHTML=title('教学成效中心','第 '+l+' 课 · 按当前教师账号统计'+(d.limited?' · 仅最近 80 轮':'')+'。各类课堂分开查看。',go(10,'刷新'))+
@@ -1077,6 +1251,7 @@ async function changeView(n){
  if(tab===14&&[12,13].includes(n)&&!route69&&group69().some(x=>x.k===selected69))route69='pick69'
  if(tab===8&&n!==8){history.replaceState(null,'',classroom);frozen.delete('mode')}
  if(n===4){review=one;filterWeak=-1}
+ if(n===10&&tab===14)panel79=0
  if(n===3||n===5){room=currentRooms().find(x=>x.step<3)?.id||currentRooms()[0]?.id}
  return render(n)
 }
@@ -1097,7 +1272,7 @@ scope.addEventListener('click',async e=>{
   if(['prep69','teach69','faculty69','data69'].includes(target)){await routeFrom69(target)}else if(target==='update'){
     const note=$('#syncNote')
     if(note)note.textContent='正在核对云端记录…'
-    try{await syncDesk();if(tab===14)landing69();if(tab===6)dashboard();if(tab===1)await show(1);toast('已同步云端学情。')}
+    try{await syncDesk();if(tab===14)landing69();if(tab===6)dashboard();if(tab===10||tab===1)await show(tab);toast('已同步云端学情。')}
     catch(e){if(note)note.textContent='同步未完成，当前仍为上次统计。';throw e}
   }else if(target.startsWith('analysis:')){
     const box=b.nextElementSibling
@@ -1132,9 +1307,9 @@ async function boot(){
  if(!rootNode.querySelector('main header'))throw Error('请在统一登录页选择教师账号。')
  speechStop=bindVoice(scope,v=>call('voice',v))
  await render(lastView)
- if((tab===6||tab===0||tab===12||tab===14)&&(!db.syncedMs||Date.now()-db.syncedMs>1800000||Object.values(db.classes).some(x=>!x.track56)||db.pairs?.some(x=>!x.spreads)||db.bins.some(x=>x.l>=11&&x.l<=13&&x.scored68==null))){
+ if((tab===6||tab===0||tab===12||tab===14)&&(!db.termVersion||!db.syncedMs||Date.now()-db.syncedMs>1800000||Object.values(db.classes).some(x=>!x.track56)||db.pairs?.some(x=>!x.spreads)||db.bins.some(x=>x.l>=11&&x.l<=13&&x.scored68==null))){
  const note=$('#syncNote')||$('#syncInfo');if(note)note.textContent+=' · 正在核对云端…'
- syncDesk().then(()=>{if(tab===14)landing69();if(tab===12)showRail(12);if(tab===6)dashboard();if(tab===0)home()}).catch(()=>{if(note)note.textContent=db.sync+' · 同步未完成，请重试。'})
+ syncDesk().then(()=>{if(tab===14)landing69();if(tab===10)show(10);if(tab===12)showRail(12);if(tab===6)dashboard();if(tab===0)home()}).catch(()=>{if(note)note.textContent=db.sync+' · 同步未完成，请重试。'})
  }
  guideCourse()
  new MutationObserver(()=>{if(tab===8)syncCourse()}).observe(rootNode,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-pressed']})
@@ -1866,7 +2041,7 @@ function chatHTML(){
  '<div class="fast">'+preset.map((v,i)=>'<button class="tag" data-a="ask-'+i+'">'+v+'</button>').join('')+'</div>'+
  '<form id="askForm" class="prompt"><textarea id="question" maxlength="700" placeholder="例如，把上一题改成旅客问路，再加英文追问。" aria-label="连续向备课助手提问">'+esc(work.prompt)+'</textarea><div class="row"><select id="goal" aria-label="助手操作">'+[['ask','继续讨论'],['page','修改本页'],['deck','生成整套']].map(([k,v])=>'<option value="'+k+'" '+(k===work.goal?'selected':'')+'>'+v+'</option>').join('')+'</select><button type="submit" class="main" '+(work.pending?'disabled':'')+'>发送 ↑</button></div></form><small>发送时会提交本班匿名统计、提问和课件文字给模型。请勿包含个人信息。保存云稿可续聊最近 10 轮。</small></div>'
 }
-function showPlan(){
+function showPlan(){ if(handoff78&&!work.loading){const note=handoff78;handoff78=null;if(note.c===c().c&&topic===6&&!work.prompt&&!work.pending&&!work.retry73){work.prompt=note.text;work.goal='ask'}}
  const s=$('#stage')
  s.innerHTML='<div class="top"><div><button class="back" data-a="map">← 班级图谱</button><h1>'+esc(t()[1])+'</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX / 图片</button></div></div>'+
  (work.loading?'<article class="paper">正在读取本班备课草稿…</article>':'<div class="studio"><aside class="paper lesson">'+controls()+railLinks()+chatHTML()+'</aside><section class="paper deck">'+
