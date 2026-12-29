@@ -1,4 +1,61 @@
 'use strict'
+;
+// Mono IMA ADPCM, 16 kHz. Every 8 samples take 4 packed bytes, then 5 JSON-safe ASCII characters.
+// The longest allowed recording (10s) fits in 100000 ASCII characters plus the metadata.
+// The predictor and index reset at every recording. Neither the server nor storage holds a partial upload.
+(function(global){
+  'use strict'
+  const steps=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767]
+  const move=[-1,-1,-1,-1,2,4,6,8]
+  const chars='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#'
+  const lookup=new Int16Array(128).fill(-1)
+  for(let j=0;j<chars.length;j++)lookup[chars.charCodeAt(j)]=j
+  function apply(state,n){
+    const step=steps[state.index]
+    const change=(step>>3)+((n&4)?step:0)+((n&2)?step>>1:0)+((n&1)?step>>2:0)
+    state.pred=Math.max(-32768,Math.min(32767,state.pred+((n&8)?-change:change)))
+    state.index=Math.max(0,Math.min(88,state.index+move[n&7]))
+    return state.pred
+  }
+  function pack(pcm){
+    if(!(pcm instanceof Int16Array)||pcm.length<8000||pcm.length>160000)throw Error('录音长度不合适，请录制 1 至 10 秒英语。')
+    const s={index:0,pred:0},text=[]
+    for(let start=0;start<pcm.length;start+=8){
+      let block=0
+      for(let j=0;j<8;j++){
+        let delta=(pcm[start+j]||0)-s.pred,step=steps[s.index],n=delta<0?8:0
+        delta=Math.abs(delta)
+        if(delta>=step){n|=4;delta-=step}
+        step>>=1
+        if(delta>=step){n|=2;delta-=step}
+        if(delta>=(step>>1))n|=1
+        apply(s,n)
+        block=block*16+n
+      }
+      for(let j=0;j<5;j++){text.push(chars[block%85]);block=Math.floor(block/85)}
+    }
+    return {codec:'ima16-85-v1',samples:pcm.length,voice:text.join('')}
+  }
+  function unpack(b){
+    if(b.codec!=='ima16-85-v1'||!Number.isInteger(b.samples)||b.samples<8000||b.samples>160000||typeof b.voice!=='string'||b.voice.length!==5*Math.ceil(b.samples/8))throw Error('invalid packet')
+    const s={index:0,pred:0},out=new Int16Array(b.samples)
+    for(let i=0,k=0;i<b.voice.length;i+=5){
+      let block=0
+      for(let j=4;j>=0;j--){
+        const value=lookup[b.voice.charCodeAt(i+j)]
+        if(!(value>=0))throw Error('bad character')
+        block=block*85+value
+      }
+      if(block>4294967295)throw Error('bad data')
+      for(let j=7;j>=0&&k<out.length;j--)out[k++]=apply(s,(block>>>(j*4))&15)
+    }
+    return out
+  }
+  if(typeof module==='object'&&module.exports)module.exports={pack,unpack}
+  else global.lesson14Audio={pack}
+})(globalThis)
+
+;
 const $=id=>document.getElementById(id), put=(id,s)=>{$(id).textContent=s}, show=(id,b)=>{$(id).hidden=!b}
 const params=new URLSearchParams(location.search)
 const task=Number(params.get('task'))||5, lesson=lessons14[task-1]||lessons14[4], talk=task===5
@@ -15,6 +72,7 @@ async function request(action,payload={},token){
  const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),45000)
  try{
    const r=await fetch('https://cloudbase-d3gxxe4l88c3d5907-1431364187.ap-shanghai.app.tcloudbase.com/learningArchiveApi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...payload,studentToken:token}),signal:ctrl.signal})
+   if(r.status===413)throw Object.assign(Error('录音未能上传，请重新打开本页后再试。'),{status:413})
    const d=await r.json()
    if(!r.ok||!d.ok)throw Object.assign(Error(d.error||'网络繁忙，请重试。'),{status:r.status})
    return d
@@ -222,7 +280,7 @@ function encode(bytes){
 $('playMine').onclick=()=>{
  if(!clip)return
  stopAudio()
- const body=Uint8Array.from(atob(clip),c=>c.charCodeAt(0))
+ const body=new Uint8Array(clip.buffer,clip.byteOffset,clip.byteLength)
  const wav=new Uint8Array(44+body.length),v=new DataView(wav.buffer)
  wav.set(new TextEncoder().encode('RIFF    WAVEfmt '));wav.set(new TextEncoder().encode('data'),36)
  for(const [i,n] of [[4,36+body.length],[16,16],[24,16000],[28,32000],[40,body.length]])v.setUint32(i,n,true)
@@ -238,7 +296,7 @@ async function score(){
  if(!clip)return
  stopAudio();lock(true);show('again',false);note(talk?'正在识别语音并请 DeepSeek 点评…':'正在评测发音…')
  try{
-   const res=await api('speak',{pcm:clip})
+   const res=await api('speak',window.lesson14Audio.pack(clip))
    draft.items[index]=res.result;persist();render()
  }catch(e){show('again',true);show('playMine',true);note(e.message+(draft.items[index]?' 仍保留上次的分数。':''),true)}
  finally{lock(false)}
@@ -258,7 +316,7 @@ function stop(abort=false){
    let sum=0;for(let k=from;k<to;k++)sum+=x[k]
    y[j]=Math.max(-32768,Math.min(32767,Math.round(32767*sum/(to-from))))
  }
- clip=encode(new Uint8Array(y.buffer));score()
+ clip=y;score()
 }
 $('record').onclick=async()=>{
  if(rec)return stop()
