@@ -21,7 +21,7 @@ const download=(v,file)=>{const link=document.createElement('a');link.href=URL.c
 const quoteCsv=x=>'"'+String(x??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"'
 function writeCsv(rows,file){download(new Blob(['\ufeff',rows.map(row=>row.map(quoteCsv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),file)}
 async function call(op,values={},filename=''){
- const readOnly=['home','rooms','coachRead','teamList','teamShow','railPreview','railRecord','coachHistory'].includes(op)
+ const readOnly=['home','rooms','coachRead','teamList','teamShow','railPreview','railRecord','coachHistory','impact86','trace86'].includes(op)
  try{return await oneCall73(op,values,filename)}
  catch(err){
   if(!readOnly||!err.message.includes('网络暂时中断')||navigator.onLine===false)throw err
@@ -865,7 +865,7 @@ function timesBlock(data){
 let nxSingle=false,nxMode='实课'
 const style79=document.createElement("style");style79.textContent=".work79{--pine:#105949;--ash:#536d66;color:#173c36;line-height:1.65;overflow-wrap:anywhere;min-width:0}\n.work79 header,.work79 .top79,.rows79>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.work79 header{background:#103c39;color:white;border-radius:20px;padding:18px 26px;position:relative;isolation:isolate;overflow:hidden;min-height:105px}\n.work79 header:after{content:\"\";position:absolute;inset:-44px 10% 0 33%;z-index:-1;opacity:.3;background:repeating-radial-gradient(ellipse at 100% 190%,transparent 0 25px,#61ab9733 26px 27px)}\n.work79 header h1{font-size:27px;margin:0;color:inherit}\n.work79 header small{color:#d7ede7;letter-spacing:.05em}\n#rail79{display:flex;gap:6px;flex-wrap:wrap;padding:16px 0}\n.work79 button{background:white;color:var(--pine);padding:9px 15px;border:1px solid #d7e6df;border-radius:12px;min-height:39px;font-size:14px;line-height:1.4;font-weight:650;cursor:pointer}\n.work79 button:disabled{opacity:.65}.work79 button.fill79,.work79 button:not(:disabled):hover{background:var(--pine);border-color:var(--pine);color:white}\n.work79 button:focus-visible,.work79 select:focus-visible{outline:3px solid #e79142;outline-offset:2px}\n#panel79{background:white;border:1px solid #dde6df;border-radius:20px;padding:22px 24px;min-width:0}\n.work79 .top79{margin:0 0 15px}\n.work79 :is(h2,h3,p){margin:0 0 5px}\n.work79 h2{font-size:21px;color:#133b32;letter-spacing:.012em}\n.work79 h3{font-size:18px;color:#143c34}\n.work79 .ex79,.work79 small{font-size:13px;color:var(--ash)}\n.work79 .stat79,.work79 .tiles79,.work79 .days79{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0 16px}\n.work79 .stat79{background:#eff6f0;padding:17px 20px;border-radius:16px}\n.stat79 strong,.work79 .rate79{display:block;color:#0e5c4e;line-height:1.4;font-size:24px;font-weight:750;font-variant-numeric:tabular-nums}\n.stat79>div+div{border-left:1px solid #cfe1d8;padding-left:16px}\n.work79 .days79{grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px}\n.days79>div{padding:10px;background:#f3f7f4;border-radius:10px}.days79 span{font-size:13px;display:block}\n.work79 details{padding:12px 1px;border-top:1px solid #e4ebe7;margin-bottom:13px}\n.work79 details summary{cursor:pointer;color:#135646;font-weight:650}\n.work79 article{box-shadow:0 5px 15px #28514007;border-radius:15px;border:1px solid #d9e5de;padding:17px;min-width:0}\n.work79 article>select,.work79 article>button{width:100%}\n.work79 select{font-size:15px;padding:8px;border-radius:9px;background:#f6faf7;border:1px solid #c8ddd0;color:#17483f;font-weight:600;min-width:0;max-width:100%}\n.work79 .ratebar79,.work79 .move79{font-size:13px;display:grid;grid-template-columns:auto 1fr 40px;align-items:center;text-align:right;gap:7px;margin:13px 0}\n.work79 .ratebar79{grid-template-columns:1fr auto;color:#994612}\n.scale79{background:#ecf2ef;border-radius:20px;overflow:hidden;height:10px}\n.scale79 span{height:100%;display:block;background:#227967;border-radius:20px}\n.move79 .scale79:nth-child(2) span{background:#8da8a7}.ratebar79 .scale79 span{background:#dd812f}\n.work79 .end79{font-size:13px;font-weight:650}.work79 .empty79{color:#61756e;padding:19px 0;font-size:14px}\n.work79 .label79{font-size:14px;margin-top:18px}.work79 aside{display:block;position:static;padding:12px 14px;color:#194e45;background:#f0f7f3;margin:14px 0;border-radius:12px;font-size:14px;min-height:116px;width:auto}\n.work79 aside p{margin-top:6px}.work79 article>button{margin-top:14px}\n.work79 .badges79{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.badges79 span{background:#eaf3ee;border-radius:8px;padding:3px 9px;color:var(--pine);font-size:13px;font-weight:650}\n.rows79{margin:10px 0 16px}.rows79>div{border-bottom:1px solid #dee8df;padding:14px 0}.rows79 .pass79{color:#087453;font-weight:bold}.rows79 p{margin-bottom:3px}\n@media(max-width:990px){.work79 .tiles79{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:740px){#panel79{padding:15px}.work79 header{padding:16px}.work79 header h1{font-size:23px}.work79 header small{color:#ecf4ef}.work79 .stat79{padding:12px}.work79 .stat79,.work79 .tiles79{grid-template-columns:minmax(0,1fr);gap:10px}.stat79>div+div{padding:8px 0 0;border-top:1px solid #cadbd1;border-left:none}.stat79>div{display:grid;grid-template-columns:1fr auto;align-items:center}.stat79>div small:last-child{grid-column:1/-1}.stat79 strong{font-size:19px}#rail79{display:grid;grid-template-columns:repeat(3,1fr)}#rail79 button{font-size:14px;padding:9px 3px}.work79 article{padding:14px}.work79 aside{min-height:auto}.work79 .top79>div{max-width:100%}}\n";scope.append(style79)
 let handoff78=null,notes78=[],panel79=0,only79=false,clean79=false,compare78=[],focus78=0,checks80={},testing80=false
-const labels79=['学期能力','班级对比','教师实践','数据核对','AI 自检','本课实录']
+const labels79=['学期能力','班级对比','教师实践','数据核对','AI 自检','本课实录','教学改进']
 const b79=(k,v,cls='')=>'<button type="button" class="'+cls+'" data-report="'+esc(k)+'">'+esc(v)+'</button>'
 const border79=(text,n,info)=>'<div><small>'+esc(text)+'</small><strong>'+esc(n)+'</strong><small>'+esc(info)+'</small></div>'
 const heading79=(t,v)=>'<h2>'+esc(t)+'</h2><p class="ex79">'+esc(v)+'</p>'
@@ -954,11 +954,104 @@ function services79(){
  return '<div><div>'+keys.map(n=>'<p><b>'+esc(n==='plan'&&r?.provider?r.provider+' 备课':label[n])+'</b>　<span class="'+(r?.results?.[n]==='已接通'?'pass79':'')+'">'+esc(r?.results?.[n]||'本账号尚无记录')+'</span></p>').join('')+'<small>'+esc(r?.at?'上次检测 '+r.at:'')+'</small></div>'+b79('test-'+k,k==='voice'?'检测三项语音':'单项检测')+'</div>'
  }).join('')+'</div><div class="top79">'+b79('test-all','检测全部服务','fill79')+'<span role="status" id="state80"></span></div><small>备课检查生成的示例句，批改检查四项量表与建议，语音检查实际返回的音频、转写及评测分项。</small>'
 }
+const style86=document.createElement('style');style86.textContent=".work79 .trail86{border-block:1px solid #d7e4df;margin:20px 0;padding:22px 0}.work79 .trail86 ol{list-style:none;padding:0;margin:6px 0 18px}.trail86 li{display:grid;grid-template-columns:minmax(145px,20%) minmax(0,1fr);gap:10px;padding:12px 0}.trail86 li+li{border-top:1px dashed #dbe7df}.trail86 li b{color:var(--pine)}.trail86 li p{margin:4px 0;color:#55716a}.work79 .details86>summary{cursor:pointer;color:var(--pine);font-weight:600;padding-block:8px}.details86 .rows79>div{font-size:14px}.work79 #lesson86,.work79 #class86{max-width:100%;min-width:0}.work79 #path86{font-size:15px}\n@media(max-width:660px){.trail86 li{display:block}.trail86 li b{display:block;margin-bottom:6px}.work79 #lesson86{width:100%}}\n\n#history86 .top79{margin:10px 0}#history86 select{max-width:100%;min-width:0}";scope.append(style86)
+async function impact86(box){
+ box.innerHTML='<p role="status">正在读取本账号的教学记录…</p>'
+ const anchor=box.firstChild
+ let report
+ try{report=await call('impact86')}
+ catch{if(anchor.isConnected)box.innerHTML=heading79('教学记录暂未载入','请稍后重试，暂不显示次数。')+b79('tab-6','重新读取');return}
+ if(!anchor.isConnected||panel79!==6)return
+ const names=allowedClasses()
+ let picked='',current='',stamp=0
+ function render86(){
+  const matched=r=>!picked||picked===r.c
+  const real=report.list.filter(matched)
+  const t=report.totals.filter(matched),days=report.days.filter(matched)
+  const count=(rows,keys)=>rows.reduce((s,r)=>s+keys.reduce((n,k)=>n+(r[k]||0),0),0)
+  const actions={ask:'备课问答',page:'单页修改',deck:'整套课件',plan:'教案生成',quiz:'随堂题组',explain:'课堂讲评',grade:'实课批改'}
+  const cards=[['AI 备课',['ask','page','deck','plan'],'次'],['AI 出题与讲评',['quiz','explain'],'次'],['AI 作文批改',['grade'],'份']]
+  const totals=cards.map(([label,keys,unit])=>border79(label,fmt(count(t,keys))+' '+unit,keys.length===1?'实课新批改，不含缓存复用':keys.map(k=>actions[k]+' '+fmt(count(t,[k]))).join(' · '))).join('')
+  const recent=report.latest.filter(matched).slice(0,6)
+  const since=days.filter(r=>report.d-r.d<7),earlier=days.filter(r=>report.d-r.d>=7)
+  const breakdown=cards.map(([label,keys])=>'<div><span>'+label+'</span><b>前 7 天　'+count(earlier,keys)+'　→　近 7 天　'+count(since,keys)+'</b></div>').join('')
+  const all=Object.entries(db.classes).filter(([name])=>matched({c:name})).map(([,v])=>v)
+  const z=progress(all.flatMap(x=>x.ids||[])),field=all.map(x=>x.fields?.[1]).filter(Boolean)
+  const n=sum79(field,x=>x.n),lost=sum79(field,x=>x.lost)
+  const writing=sum79(db.bins.filter(r=>matched(r)&&r.a==='campus-open-day-writing'),r=>r.sub)
+  const cases=all.flatMap(x=>x.ids||[]).filter(x=>x.changed&&!x.mixed&&!x.alerts?.length&&Number.isFinite(x.first)&&Number.isFinite(x.last))
+  const story=heading79('第 8 课 · 海报改稿','历史作业单独统计，不计入上方 AI 使用次数。')+
+   '<div class="stat79">'+border79('海报提交',fmt(writing)+' 次','含多次提交')+border79('将来时被动',n>=5?lost+' / '+n+' 组':'样本不足','首稿该项未满分')+
+   border79('正文首末稿',z.n>=5?z.n+' 组可比':'样本不足',z.n>=5?'上升 '+z.up+' · 持平 '+z.same+' · 下降 '+z.down:'至少 5 组再比较')+'</div>'+
+   '<div class="top79"><small>同一会话内有改动且无同文分差的首末稿。改稿变化不能单独证明教学效果。</small>'+b79('tab-1','查看班级对比 →')+'</div>'+
+   (cases.length?'<details id="history86" class="details86"><summary>查看首末稿与 AI 原点评</summary><div class="top79"><select aria-label="筛选改稿变化" id="filter86">'+opts([['any','全部可比改稿'],['1','正文上升'],['0','正文持平'],['-1','正文下降']],'any')+'</select><select aria-label="选择匿名改稿" id="case86"></select><button class="fill79" id="draft86">对照两稿</button></div><small>仅向有本班权限的教师显示。可查看原点评、修改内容和教师复核记录。</small></details>':'')
+  box.innerHTML='<div class="top79"><div>'+heading79('我的 AI 辅助记录','仅当前账号 · 自本功能上线起累计')+'</div><select id="class86" aria-label="筛选本人教学记录">'+opts([['','全部可见班级'],...names.map(k=>[k,k])],picked)+'</select></div>'+
+   '<div class="stat79">'+totals+'</div>'+
+   '<details class="details86"><summary>查看近两周用量和最近记录</summary><div class="rows79">'+breakdown+'</div><p class="ex79">近 7 天含今天，按北京时间统计。仅计成功返回的备课、题组、实课讲评和新批改。整套教案计入备课，未再拆分题数。用量不等同于节省时间。</p>'+
+   (recent.length?'<div class="rows79">'+recent.map(r=>'<div><span>'+esc(new Date(r.at+28800000).toISOString().slice(5,16).replace('T',' '))+'　'+esc(r.c)+' · 第 '+r.l+' 课</span><b>'+esc(actions[r.action])+'</b></div>').join('')+'</div>':'<p>暂无近期记录。</p>')+
+   '<small>从本账号最近 60 条操作中按班级筛选。实测用时可在“本课实录”中记录。</small></details>'+
+   '<section class="trail86"><div class="top79"><div>'+heading79('一堂课的改进过程','同一轮实课的初测、讲评和复测 · 最近 80 轮')+'</div>'+
+   (real.length?'<select id="lesson86" aria-label="选择课堂记录">'+opts(real.map(r=>[r.id,r.at+' · '+r.c+' · 第 '+r.l+' 课']),current)+'</select>':'')+'</div>'+
+   '<div id="path86" aria-live="polite">'+(real.length?'正在读取该轮记录…':'暂无对应实课。正式课堂收集答题后，这里会显示实际讲评和复测情况。')+'</div></section>'+story
+  $('#class86').onchange=e=>{picked=e.target.value;current='';render86()}
+  if(cases.length){
+   const pick=$('#case86'),filter=$('#filter86'),open=$('#draft86')
+   filter.onchange=()=>{
+    const list=cases.filter(x=>filter.value==='any'||Math.sign(x.last-x.first)===Number(filter.value))
+    pick.innerHTML=list.length?opts(list.map(x=>[x.id,x.c+' · '+x.index+'　'+x.first+' → '+x.last+' 分']),list[0].id):'<option>暂无该类改稿</option>'
+    open.disabled=pick.disabled=!list.length
+   }
+   filter.onchange()
+   open.onclick=async()=>{
+    const id=pick.value,v=cases.find(x=>x.id===id)
+    if(!v)return
+    open.disabled=true
+    try{
+     const d=await call('draft',{id})
+     if(!open.isConnected||pick.value!==id)return
+     if(!d?.drafts?.length||d.id!==id||v.c!==d.c||!d.changed||d.mixed||d.alerts?.length){toast('该记录有更新，请先同步学情。');return}
+     one=v.c;l=8;review='edited';setHeader();drafts(d,0,d.drafts.length-1);window.scrollTo(0,0)
+    }catch(e){toast(e.message)}finally{open.disabled=false}
+   }
+  }
+  if(real.length){
+   const node=$('#lesson86');node.onchange=()=>show86(node.value)
+   show86(node.value)
+  }
+ }
+ async function show86(id){
+  const ticket=++stamp,target=$('#path86')
+  target.textContent='正在读取这一轮的记录…'
+  try{
+   const r=await call('trace86',{room:id})
+   if(ticket!==stamp||!target.isConnected)return
+   const [a,b]=r.results,v=r.paired
+   const items=[
+    ['发现问题',a.n?'初测 '+a.n+' 份，答错 '+(a.n-a.correct)+' 份。':'等待初测。',r.initial],
+    ['AI 建议',r.offer?'有新建议待确认。':r.suggestion?'已记录原建议。':r.choice?'本轮有处理记录，原建议未留存。':'本轮暂无讲评建议。',r.offer||r.suggestion],
+    ['教师调整',r.choice||'教学安排',r.choice?[r.why,r.comment].filter(Boolean).join(' · '):r.decision],
+    ['学生练习',b.n?'复测 '+b.n+' 份，答对 '+b.correct+' 份。':'尚未收到复测作答。',r.again],
+    ['结果反馈',v?'同设备配对 '+v.n+' 组，答对 '+v.before+' → '+v.after+' 组。':'完整配对不足 5 组，暂不比较。',v?'错转对 '+v.up+' 组，对转错 '+v.down+' 组。'+(r.advice?.next||''):'']
+   ]
+   target.innerHTML='<ol>'+items.map(([title,info,detail],i)=>'<li><b>'+('0'+(i+1))+'　'+title+'</b><div>'+esc(info)+(detail?'<p>'+esc(detail)+'</p>':'')+'</div></li>').join('')+'</ol>'
+   if(r.basis)target.insertAdjacentHTML('beforeend','<p class="ex79">课前依据　'+esc(r.basis)+'</p>')
+   if(Number.isInteger(r.topic)&&topic69[r.topic]&&names.includes(r.c)){
+    target.insertAdjacentHTML('beforeend','<button class="fill79" id="again86">用本班复测结果备课 →</button>')
+    $('#again86').onclick=async()=>{one=r.c;l=r.l;selected69=r.topic;remember()
+     handoff78={c:one,topic:r.topic,text:('请给这节课设计一道不同情境的变式题，附答案和讲解。初测题为 '+r.initial+'。复测题为 '+r.again+'。'+items[4][1]+(r.advice?.next||'')).slice(0,700)}
+     await routeFrom69('prep69')}
+   }
+  }catch{if(target.isConnected&&ticket===stamp)target.innerHTML='暂时未能读取这次课堂。'+b79('tab-6','重新加载')}
+ }
+ render86()
+}
+
 function draw79(){
  const box=$('#panel79')
  if(!box||tab!==10)return
  const items=Object.entries(db.classes).filter(([c])=>panel79!==0||!only79||c===one).map(([,t])=>t.term75).filter(Boolean)
  $('#rail79').innerHTML=labels79.map((s,i)=>b79('tab-'+i,s,panel79===i?'fill79':'')).join('')
+ if(panel79===6){impact86(box);return}
  if(panel79===5)return
  if(panel79!==4&&!db.termVersion){box.innerHTML=heading79('等待同步','请同步学情以载入新的统计指标。')+b79('sync','同步学情');return}
  box.innerHTML=[lessons79,compare79,teachers79,checks79,services79][panel79](items)
@@ -1794,6 +1887,94 @@ function diagram(){
  const ring=r=>'<circle cx="88" cy="270" r="'+r+'" fill="none" stroke="#88ccbb" stroke-opacity=".26"/>'
  return '<svg role="group" aria-label="学期知识树，点击单元收放分支" class="mapdraw" viewBox="0 0 870 608">'+land.replace('<svg class="land"','<svg x="0" y="471" width="870" height="137"')+ring(73)+ring(59)+path+branch+tree+dot(88,270,51,'#164748')+'<circle cx="88" cy="270" r="51" fill="none" stroke="#addaca"/>'+txt(51,263,'公共英语',18,'#fff8e5',700)+txt(59,288,'第一学期',14,'#b8e7dc')+'</svg>'
 }
+const style81=document.createElement("style");style81.textContent=".focus82,.scene84{display:flex;align-items:center;justify-content:space-between;gap:9px;border:1px solid #d8e5de;border-radius:12px;padding:10px 13px;font-size:13px;background:#f5faf7;color:#175648;text-align:left;line-height:1.55;overflow-wrap:anywhere}\n.focus82 small{display:block}.focus82 button,.scene84 span:last-child{flex:none}.memory81{font-size:13px;line-height:1.7;margin-top:6px;color:#315952}\n.scene84{margin-top:10px;width:100%;background:#fff9ef;border-color:#f0dec2;color:#834718}.scene84:hover{background:#fbeed6}\n.refine83{background:#f0f6f3;padding:14px 16px;margin:14px 0;border-radius:15px}.refine83 .flex{margin:8px 0;gap:7px}.refine83 .tag{padding:5px 10px;font-size:13px}\n.refine83 textarea{width:100%;display:block;min-height:75px;background:white;border:1px solid #c3d6cd;padding:10px;resize:vertical;border-radius:9px;margin:8px 0}.refine83 #error83,#msg84{font-size:13px;color:#a03d2c;display:block;margin-top:5px}\n@media(min-width:981px){body .detail{gap:11px}body .lesson{gap:10px}.detail .highlight{padding:12px 14px}.detail .example{font-size:16px}.focus82{padding:8px 13px}}\n\n#importer .refine83 textarea#refine83{height:84px;min-height:72px}#importer .files:has(.suggest){max-height:none;overflow:visible}#importer:has(.refine83){max-height:90dvh;overflow:auto}#importer .bottomTools{align-items:baseline}#importer .bottomTools button{margin-top:0} @media(max-width:520px){#importer .bottomTools{gap:7px;flex-wrap:wrap}#importer .bottomTools button{padding:10px 12px;font-size:14px}#importer:has([data-a=\"append84\"]) .bottomTools{background:white;padding:10px 0 6px;border-top:1px solid #d7e4df;margin-top:0}#importer[open]:has([data-a=\"append84\"]){max-height:94dvh;overflow:auto;padding:16px}#importer[open]:has([data-a=\"append84\"]) .files{max-height:max(220px,calc(94dvh - 318px));overflow-y:auto;scrollbar-width:thin;margin-bottom:0}}";dom.append(style81)
+const scenes84={"铁道机车":["机车模拟驾驶体验","实训讲解员 × 访客","When can we try the train simulator?","The simulator will be opened to visitors at three.","Simulator Room"],"城轨信号":["信号实训室开放日","信号实训生 × 交换生","Where can I see the signal lights?","The lights will be shown in the Signal Lab at three.","Signal Lab"],"储能技术":["电池模型展接待","展台志愿者 × 参观者","Can I see a model battery pack here?","Yes. The model will be displayed in the Energy Lab at three.","Energy Lab"],"机车车辆制造":["车体模型展讲解","车间讲解员 × 新同学","Where can I see how a train body is made?","A short film will be shown in the workshop at three.","Model Workshop"],"铁道车辆":["客车模型检修展","检修实习生 × 访客","Can we see the coach model today?","Yes. It will be displayed in the Vehicle Lab at three.","Vehicle Lab"],"城轨车辆":["地铁车门模型演示","车辆实训生 × 参观团","When is the metro door demonstration?","The model doors will be tested at three in the Metro Lab.","Metro Lab"],"铁道交通运营":["春运车站问询","服务台志愿者 × 旅客","Where can I check my departure time?","The new timetable will be posted in the main hall at three.","Main Hall"],"城轨运营":["换乘服务台指引","地铁志愿者 × 外地旅客","Can I get a map of the metro lines?","Yes. Free maps will be handed out at the service desk at three.","Service Desk"],"人工智能":["智能问询演示","项目助理 × 体验者","Can I ask the robot a question in English?","Yes. The robot will be introduced at three in the AI Lab.","AI Lab"],"工程测量":["校园测绘成果展","测量小组长 × 访客","Where can I see your campus map?","It will be displayed in the Survey Lab at three.","Survey Lab"],"铁道工程":["铁路桥梁模型展","展台讲解员 × 参观者","Who made this bridge model?","Our class made it. It will be shown in the hall at three.","Exhibition Hall"],"新能源汽车":["新能源车体验预约","接待员 × 访客","Where can I sign up for the car show?","A sign-up desk will be set up at the entrance at three.","Main Entrance"],"智能控制":["自动生产线演示","实训生 × 参观者","When can we watch the model line in action?","It will be demonstrated in the Control Lab at three.","Control Lab"],"电气自动化":["电机样品展讲解","展台助理 × 访客","Can we see the new motors today?","Yes. The motors will be displayed in the Electrical Lab at three.","Electrical Lab"],"无人机应用":["航拍作品展","社团代表 × 观众","When can I see the aerial photos?","The photos will be shown at three in the gallery.","Campus Gallery"],"酒店管理":["接待参观团","前台实习生 × 团队领队","When can our group check in?","Your rooms will be ready at three. Keys will be given out at reception.","Reception"],"机电一体化":["机器人展区接待","实训讲解员 × 参观者","What can we see at the robotics show?","A robot arm will be demonstrated in the lab at three.","Robotics Lab"],"公共英语":["柳铁校园咨询","校园志愿者 × 访客","Where can I get a campus map?","Maps will be provided at the visitor center at three.","Visitor Center"]}
+let handoff82=null
+function scene84(){return scenes84[majors[cls].name]||scenes84['公共英语']}
+function weakness82(){
+ const v=dataset.classes[c().c],key=({6:1,7:5,8:0})[topic],field=v?.fields?.[key]
+ if(field?.n>=5)return {title:field.name+' · 评分项',text:field.lost+' / '+field.n+' 组首稿未满分',empty:!field.lost}
+ const task=['','时态练习','阅读理解','时间主题匹配','时间主题阅读','','','','','课外活动与成长','站内接话'][topic]
+ const miss=task&&(v?.difficulties||[]).filter(x=>x.task===task&&x.l===t()[2]&&x.n>=5&&x.lost>0).sort((a,b)=>b.lost/b.n-a.lost/a.n||b.n-a.n)[0]
+ if(miss)return {title:task+' · '+miss.prompt,text:miss.lost+' / '+miss.n+' 组首次作答失分'}
+ return {title:'暂无可单列的错题',text:'先用一道同考点题了解起点。',empty:true}
+}
+function map82(){
+ const w=weakness82()
+ return '<div class="focus82"><div><b>'+esc(w.title)+'</b><small>'+esc(w.text)+'</small></div><button class="textlink" data-a="focus82">'+(w.empty?'准备诊断题':'针对备课')+' →</button></div>'
+}
+function personal81(){
+ const h=dataset.habits68,rec=h?.byTopic?.[topic]
+ if(!rec||h.paused)return ''
+ return '<div class="memory81">此知识点近 '+rec.total+' 次采纳中，'+rec.n+' 次用「'+esc(modes[rec.i])+'」'+(rec.i===style?' · 本次已选':'　<button class="textlink" data-a="mode-'+rec.i+'">沿用</button>')+'</div>'
+}
+function professional84(){
+ const [name,roles,opening,answer,venue]=scene84(),job=majors[cls]
+ const workTasks=[
+  'Introduce yourself as a student volunteer. Tell your partner what you do.',
+  'The visit starts at three today. Say what happened yesterday and what will happen tomorrow.',
+  'Find the place and time. Read the words that tell you the answer.',
+  'The visit is now at four. Use “put off” to tell your partner about the change.',
+  'Give one example of how planning ahead can help a visitor.',
+  'Invite a classmate to join the visit. Accept or politely say no and suggest another time.',
+  'Use “will be” and two past participles to announce the visit and one more activity.',
+  'The visit lasts two hours. Give the start and end times in one sentence.',
+  'Make a short poster. Include Friday, 3–5 p.m., the place and how to sign up with Lin.',
+  'What skill can you practise as a volunteer here? Give an example.',
+  'A passenger at the station is going to this event. Offer help and confirm where they need to go.',
+  'Complete the notice. Visitors will be ____ (welcome) at three. Then write a second passive sentence.',
+  'Read the event details. Where should the visitors meet and when should they arrive?',
+  'Write a two-sentence notice in English. Mention the place, the starting time and how to sign up with Lin.'
+ ]
+ const note=[
+  'Hi, I’m Lin. I study '+job.role+'. I’m here to help visitors.',
+  'The visit started at three yesterday. It will start at three tomorrow.',
+  '请学生圈出 '+venue+' 和 3 p.m.，回到信息卡核对。',
+  'The visit has been put off until four. 强调活动推迟，仍将举行。',
+  'A clear timetable helps visitors arrive on time. 请学生补充一个具体例子。',
+  'Would you like to join us at three? — I’d love to. / Sorry, could we meet at four?',
+  'The visit will be held on Friday. Visitors will be welcomed at three. 核对 be 和两个过去分词。',
+  'The visit runs from 3 p.m. to 5 p.m. 对比 at 和 from … to …。',
+  'Join our visit this Friday from 3 to 5 p.m. Meet at the '+venue+'. Contact Lin to sign up.',
+  'I can practise giving clear directions when I help visitors find the right room.',
+  'May I help you? Are you going to the '+venue+'? 先确认目的地，再提供帮助。',
+  'welcomed。可追问 The visit will be held on Friday. 提醒学生根据主语判断语态。',
+  'Meet at the '+venue+' at 3 p.m. on Friday. 要求指出信息出处。',
+  'The visit starts at the '+venue+' at 3 p.m. on Friday. Contact Lin to sign up.'
+ ][topic]
+ 
+ const a=stat(),support=!a||(a.lost!=null?a.v>=50:a.v<70)
+ const challenge=a&&(a.lost!=null?a.v<25:a.v>=85)
+ const hint=['I study … / I can help you …','started / starts / will start','Look for a place name and a number.','has been put off until …','A timetable helps …','Would you like to …? / Sorry, …','The visit will be … / Visitors will be …','from … to …','Join us … / Contact …','I can practise … by …','May I help you? / Are you going to …?','will be + past participle','Look for a day, a time and a place.','The visit starts … / Contact …'][topic]
+ const adjust=support?'Hint: '+hint:challenge?'Swap roles. Change one detail and check it with your partner.':'Work in pairs. Check one detail before you finish.'
+ const level=support?'带提示':challenge?'换情境':'双人练习'
+ const rows=[['On campus','A: '+opening+'\nB: '+answer+'\n\nFriday · 3 p.m. · '+venue,roles+'。先听同伴提问，再用一句话答复。模拟活动信息以本页为准。'],['Your turn',workTasks[topic]+'\n\n'+adjust,level+' · '+t()[1]+'。'+note]]
+ return {name,roles,rows,level,task:workTasks[topic]}
+}
+function see84(){
+ const a=professional84()
+ modal('<div class="eyebrow">柳铁 · '+esc(majors[cls].name)+'　/　模拟任务</div><h2>'+esc(a.name)+'</h2><p>'+esc(a.roles)+'　·　'+esc(t()[1])+'　·　'+a.level+'</p><div class="files">'+a.rows.map((r,i)=>'<article class="suggest"><b>'+(i?'02　迁移练习':'01　岗位对话')+'</b><p style="white-space:pre-line">'+esc(r[1])+'</p><small>教师备注　'+esc(r[2])+'</small></article>').join('')+'</div><div class="bottomTools"><button class="ghost" data-a="rewrite84">交给 AI 改写</button><button class="main" data-a="append84">加入课件 · 2 页</button></div><small>直接加入不调用模型，可撤销。改写会先填好提问。</small>')
+}
+function start82(){
+ const w=weakness82(),a=professional84()
+ const prompt='请围绕「'+t()[1]+'」设计一页'+(w.empty?'起点诊断':'针对性练习')+'。'+(w.empty?'':w.title+'，'+w.text+'。')+(w.empty?lessonSignal().msg+'。':'')+hints68[topic]+'采用「'+a.name+'」模拟场景，角色为'+a.roles+'，'+a.level+'。'+(resume68()?'参考上次教学建议：'+resume68().slice(0,110)+'。':'')+'请保留原来的教学目标，给学生英文任务，把答案、易错原因与追问放入教师备注。'
+ handoff82={c:c().c,topic,prompt:prompt.slice(0,700)}
+ setChoice();go('plan')
+}
+function apply82(){
+ if(work.loading||!handoff82)return
+ const r=handoff82;handoff82=null
+ if(r.c!==c().c||r.topic!==topic)return
+ if(work.pending||work.retry73||work.offer){status('先处理当前提问或待确认的建议，再从班级图谱进入针对备课。');return}
+ if(work.prompt?.trim()&&!confirm('用本班诊断替换尚未发送的提问？'))return
+ work.prompt=r.prompt;work.goal='page'
+ requestAnimationFrame(()=>{if(page==='plan'&&r.c===c().c&&topic===r.topic)$('#question')?.focus()})
+}
+const adjust83=['降低难度，保留关键句型，先给一个例子和两个可选词。','提高难度，撤去词库，换一个岗位情境，让学生说明理由。','改成三分钟双人活动。写清分工、英文任务、师生核对方法，答案只放在教师备注。']
+function refine83(o){
+ return '<section class="refine83"><b>继续改这版</b><small>　原课件保持不变，采用后才更新。</small><div class="flex">'+['加提示','提高难度','变成课堂活动'].map((v,i)=>'<button class="tag" data-a="tune83-'+i+'">'+v+'</button>').join('')+'</div><textarea id="refine83" aria-label="继续修改这版建议" maxlength="620" placeholder="例如，保留第一段，最后换成检票口对话。">'+esc(o.revision||'')+'</textarea><button class="textlink" data-a="again83">再改一版 →</button><span role="status" id="error83">'+esc(o.error||'')+'</span></section>'
+}
+
 function detail(){
  const item=t(),m=stat(),v=c(),kind=item[3]>=8,display=m?kind?m.v+'%':m.v+' 分':'—'
  const bars=comparison().map(index=>{const x=db[index]
@@ -1802,7 +1983,7 @@ function detail(){
  }).join('')
  return '<div><div class="row"><span class="badge">'+units[item[0]][0]+'　'+lesson()+'</span><span class="code">'+cfg[cls]+'</span></div><h2>'+item[1]+'</h2><div class="lessonLabel">'+item[4]+'</div></div><div class="metrics"><small>'+(!m?'样本不足，暂不判断掌握情况':kind?'首稿该项未满分的组数占比':'关联任务末次作答均分')+'</small><div class="big">'+display+'<span>'+(m?kind?m.lost+' / '+m.n+' 组':m.n+' 组作答':'暂无充分记录')+'</span></div>'+(m||db.some((x,i)=>stat(i))?bars:'')+'<small>'+(kind?'按同班同名归组，分项可重叠。':'任务均分仅供参考，不等于知识点掌握率。')+'</small></div>'+
  tool('growth','知识关联 · 学习变化与复盘 →','path56')+'<div class="highlight"><b>课前诊断 · '+majors[cls].name+'</b><p>'+lessonSignal().label+' · '+hints68[topic]+'</p><div class="example">'+example()+'</div></div>'+
- topicDetail()+'<div class="bottom"><button class="main wide" data-a="prepare">用这个知识点备课 <span>→</span></button><small>可选教法、用已有 PPT 或生成新课件</small></div>'
+ map82()+topicDetail()+'<div class="bottom"><button class="main wide" data-a="prepare">用这个知识点备课 <span>→</span></button><small>可选教法、用已有 PPT 或生成新课件</small></div>'
 }
 function showMap(){
  $('#stage').innerHTML='<div class="top"><div><div class="eyebrow">公共英语 Ⅰ　/　2026–2027 学年第一学期</div><h1>班级能力图谱</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX / 图片</button><button class="ghost" data-a="sync">同步学情</button></div></div>'+
@@ -2031,17 +2212,17 @@ function stageHTML(){
  '<div class="notes"><label for="notes"><b>教师备注</b>　<small>放映时隐藏，随 PPTX 导出</small></label><textarea id="notes" maxlength="1600" rows="2">'+esc(s[2])+'</textarea></div><div class="bottomTools"><div class="miniTools"><button data-a="add">＋ 加页</button><button data-a="earlier" '+(!activeSlide?'disabled':'')+'>前移</button><button data-a="later" '+(activeSlide===slides.length-1?'disabled':'')+'>后移</button><button data-a="del" '+(slides.length===1?'disabled':'')+'>移除</button>'+(work.undo?'<button data-a="undo">撤销</button>':'')+'</div><button class="textlink" data-a="page64">AI 改本页</button></div>'
 }
 function controls(){
- return '<div><div class="row"><div class="eyebrow">'+units[t()[0]][0]+'　/　'+lesson()+'</div><button class="textlink" data-a="style">我的偏好</button></div><h2>这节课怎么教？</h2><div class="hint">'+marker71(majors[cls])+' · '+pref.minutes+' 分钟</div>'+brief68()+'<div class="choices" aria-label="教法">'+modes.map((name,i)=>'<button data-a="mode-'+i+'" class="'+(style===i?'chosen':'')+'">'+name+'</button>').join('')+'</div><p class="hint">'+modeNote[style]+' 各教法独立存稿。</p></div>'
+ return '<div><div class="row"><div class="eyebrow">'+units[t()[0]][0]+'　/　'+lesson()+'</div><button class="textlink" data-a="style">我的偏好</button></div><h2>这节课怎么教？</h2><div class="hint">'+marker71(majors[cls])+' · '+pref.minutes+' 分钟</div>'+brief68()+personal81()+'<div class="choices" aria-label="教法">'+modes.map((name,i)=>'<button data-a="mode-'+i+'" class="'+(style===i?'chosen':'')+'">'+name+'</button>').join('')+'</div><p class="hint">'+modeNote[style]+' 各教法独立存稿。</p><button class="scene84" data-a="scene84"><span>岗位任务　·　'+esc(scene84()[0])+'</span><span>预览 →</span></button></div>'
 }
 function chatHTML(){
  const preset=['这班先教什么？','给基础班加提示','换成专业对话','生成整套课件']
  return '<div class="ask"><div class="row"><h3>DeepSeek 备课助手</h3>'+(logs.length?'<button class="textlink" data-a="clear">清空本轮</button>':'')+'</div><div class="log" aria-live="polite">'+(logs.map(x=>'<div class="you">'+esc(x.q)+'</div><div>'+esc(x.a)+'</div>').join('')||'<div>我会参考本班学情和当前课件。先问怎么教，也可以让我改这一页。</div>')+(work.pending?'<div>'+esc(work.pending)+'</div><div class="thinking">正在准备，请稍候…</div>':'')+'</div>'+
  (work.retry73?'<div class="retry73" role="status">'+esc(work.retry73.message)+'<br>课件与提问已保留。<br><button class="ghost" data-a="retry73">重试这次请求</button></div>':'')+
- (work.offer?'<button class="main wide" data-a="proposal">查看并选择是否采用 →</button>':'')+
+ (work.offer&&!work.pending?'<button class="main wide" data-a="proposal">查看并选择是否采用 →</button>':'')+
  '<div class="fast">'+preset.map((v,i)=>'<button class="tag" data-a="ask-'+i+'">'+v+'</button>').join('')+'</div>'+
  '<form id="askForm" class="prompt"><textarea id="question" maxlength="700" placeholder="例如，把上一题改成旅客问路，再加英文追问。" aria-label="连续向备课助手提问">'+esc(work.prompt)+'</textarea><div class="row"><select id="goal" aria-label="助手操作">'+[['ask','继续讨论'],['page','修改本页'],['deck','生成整套']].map(([k,v])=>'<option value="'+k+'" '+(k===work.goal?'selected':'')+'>'+v+'</option>').join('')+'</select><button type="submit" class="main" '+(work.pending?'disabled':'')+'>发送 ↑</button></div></form><small>发送时会提交本班匿名统计、提问和课件文字给模型。请勿包含个人信息。保存云稿可续聊最近 10 轮。</small></div>'
 }
-function showPlan(){ if(handoff78&&!work.loading){const note=handoff78;handoff78=null;if(note.c===c().c&&topic===6&&!work.prompt&&!work.pending&&!work.retry73){work.prompt=note.text;work.goal='ask'}}
+function showPlan(){apply82(); if(handoff78&&!work.loading){const note=handoff78;handoff78=null;if(note.c===c().c&&topic===(note.topic??6)&&!work.prompt&&!work.pending&&!work.retry73){work.prompt=note.text;work.goal='ask'}}
  const s=$('#stage')
  s.innerHTML='<div class="top"><div><button class="back" data-a="map">← 班级图谱</button><h1>'+esc(t()[1])+'</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX / 图片</button></div></div>'+
  (work.loading?'<article class="paper">正在读取本班备课草稿…</article>':'<div class="studio"><aside class="paper lesson">'+controls()+railLinks()+chatHTML()+'</aside><section class="paper deck">'+
@@ -2057,24 +2238,24 @@ function showPlan(){ if(handoff78&&!work.loading){const note=handoff78;handoff78
 }
 function proposal(){
  const offer=work.offer;if(!offer)return
- modal('<h2>'+esc(offer.model)+' · '+(offer.goal==='page'?'修改第 '+(offer.at+1)+' 页':'更新整套课件')+'</h2><p>'+esc(offer.answer)+'</p><div class="files">'+offer.pages.map((x,i)=>'<article class="suggest"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p><small>备注　'+esc(x[2])+'</small></article>').join('')+'</div><div class="bottomTools"><button class="ghost" data-a="dismiss">放弃建议</button><button class="main" data-a="accept">采用这次修改</button></div>')
+ modal('<h2>'+esc(offer.model)+' · '+(offer.goal==='page'?'修改第 '+(offer.at+1)+' 页':'更新整套课件')+'</h2><p>'+esc(offer.answer)+'</p><div class="files">'+offer.pages.map((x,i)=>'<article class="suggest"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p><small>备注　'+esc(x[2])+'</small></article>').join('')+'</div>'+refine83(offer)+'<div class="bottomTools"><button class="ghost" data-a="dismiss">放弃建议</button><button class="main" data-a="accept">采用这次修改</button></div>')
 }
-async function send(borrowed,ref){
+async function send(borrowed,ref,revise){
  const item=work
  if(!item||item.pending||item.loading)return
- if(item.offer){proposal();return}
- const at=activeSlide,q=$('#question').value.trim(),goal=$('#goal').value
+ if(item.offer&&!revise){proposal();return}
+ const at=revise?revise.at:activeSlide,q=revise?'在上一版建议基础上修改，保留未要求变更的内容。'+revise.revision:$('#question').value.trim(),goal=revise?revise.goal:$('#goal').value
  if(!q){$('#question').focus();return}
- const state=JSON.stringify(slides)
+ const state=revise?revise.state:JSON.stringify(slides)
  delete item.retry73;item.pending=q;item.prompt='';item.goal='ask'
- const req={...identity(),at:borrowed?0:at,q,goal,slides:borrowed||slides,logs:borrowed?[]:logs}
+ const req={...identity(),at:revise||borrowed?0:at,q,goal,slides:revise?revise.pages:(borrowed||slides),logs:borrowed?[]:logs}
  showPlan()
  try{
   const result=await ctx.ask('coachAsk',req)
   item.logs.push({q,a:result.answer});if(item.logs.length>10)item.logs.shift()
   item.changed=true;item.version++
   if(result.pages)item.offer={...result,goal,at,state,ref}
- }catch(e){item.prompt=q;item.goal=goal;item.error=e.message;item.retry73={ref,q,goal,state,at,message:e.message}}
+ }catch(e){if(revise){revise.error='暂未生成新版，上一版已保留。'+e.message;return}item.prompt=q;item.goal=goal;item.error=e.message;item.retry73={ref,q,goal,state,at,message:e.message}}
  finally{
   item.pending='';if(item.changed)planSave57(item)
   if(item===work&&page==='plan'){
@@ -2375,7 +2556,29 @@ listener('click',async e=>{
  if(a==='source')applyNewSource(-1)
  if(a==='style')stylePanel()
  if(a==='styleSave')saveStyle(b)
- if(a==='proposal')proposal()
+ if(a==='focus82')start82()
+ if(a==='scene84')see84()
+ if(a==='append84'||a==='rewrite84'){
+  try{
+   requireClear()
+   const r=professional84()
+   if(a==='append84')append56(r.rows)
+   else{
+    if(work.retry73)return status('请先处理上次未完成的提问。')
+    if(work.prompt?.trim()&&!confirm('用专业场景替换当前未发出的提问？'))return
+    work.prompt=('请把当前页改成'+r.name+'的双人模拟任务，角色为'+r.roles+'。围绕「'+t()[1]+'」，参考以下对话和任务，保留关键事实，用简短英文呈现，中文讲解和参考答案放教师备注。'+r.rows[0][1]+' '+r.task).slice(0,700)
+    work.goal='page';dlg().close();showPlan();$('#question').focus()
+   }
+  }catch(e){let n=$('#msg84');if(!n){n=document.createElement('p');n.id='msg84';dlg().append(n)}n.textContent=e.message}
+ }
+ if(a==='tune83'&&work.offer){$('#refine83').value=work.offer.revision=adjust83[k];$('#refine83').focus()}
+ if(a==='again83'&&work.offer&&!work.pending){
+   const r=work.offer;r.revision=$('#refine83').value.trim()
+   if(!r.revision){$('#error83').textContent='请先写下要改的内容，或选一项快捷调整。';$('#refine83').focus();return}
+   dlg().close();await send(null,r.ref,r)
+ }
+
+ if(a==='proposal'&&!work.pending)proposal()
  if(a==='dismiss'){delete work.offer;$('#importer').close();showPlan()}
  if(a==='clear'&&!work.pending&&window.confirm('清空当前草稿的聊天记录？课件内容会保留。')){delete work.retry73;work.logs=logs=[];delete work.offer;mark();showPlan()}
  if(['accept','add','undo','del','earlier','later'].includes(a))mutate(a)
