@@ -48,8 +48,8 @@ function install(){
  host.id='desk-host';host.hidden=true
  document.body.insertBefore(host,document.getElementById('root'))
  const init=document.createElement('script')
- init.src=new URL('desk-v3.js?v=92.1',src).href
- init.onerror=()=>{a.textContent='重试加载智联课堂';a.onclick=e=>{e.preventDefault();location.reload()};const b=document.createElement('a');b.textContent='备用入口';b.href=document.querySelector('#backup73').href;b.target='_blank';b.rel='noopener noreferrer';a.after(b)}
+ init.src=new URL('desk-v3.js?v=93.1',src).href
+ init.onerror=()=>{window.dispatchEvent(new Event("desk-failed93"));a.textContent='重试加载智联课堂';a.onclick=e=>{e.preventDefault();location.reload()};const b=document.createElement('a');b.textContent='备用入口';b.href=document.querySelector('#backup73').href;b.target='_blank';b.rel='noopener noreferrer';a.after(b)}
  window.addEventListener('desk-loaded',()=>{
   host.hidden=false
   a.onclick=e=>{e.preventDefault();window.dispatchEvent(new Event('desk-return'))}

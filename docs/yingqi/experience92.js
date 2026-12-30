@@ -12,6 +12,15 @@ function set(s,k,v){try{s.setItem(k,v)}catch{}}
 pref=get(localStorage,sleepKey)==='on'
 const css=`
 :host{all:initial}*{box-sizing:border-box}button{font:600 13px "Microsoft YaHei UI",Arial,sans-serif;cursor:pointer}
+
+.player93{position:fixed;z-index:2147483647;padding:15px;border:1px solid #c5ddd6;border-radius:18px;background:#fcffff;color:#133949;width:min(268px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 42px #05253238;font:14px/1.5 "Microsoft YaHei UI",Arial}
+.player93 b{display:block;margin:0 0 10px;font-size:14px}.player93 button{border:0;color:#194558;background:none}
+.player93 button:hover{background:#eef6f3}.player93 .dismiss{position:absolute;top:6px;right:9px;font-size:20px;font-weight:400;padding:7px 10px;border-radius:15px}
+.player93 .record{display:flex;gap:12px;align-items:center;padding:11px;width:100%;margin-top:3px;border-radius:11px}.player93 .record:before{content:'';width:9px;height:9px;border-radius:50%;border:1px solid #7c9e9b}.player93 .record small{margin-left:auto;font:12px "Microsoft YaHei UI",Arial}
+.player93 .record[aria-pressed=true]{background:#dff2ed;color:#0a6455}.player93 .record[aria-pressed=true]:before{background:#107667;border-color:#107667;box-shadow:0 0 0 3px #10766722}
+.player93 label{display:flex;gap:8px;align-items:center;padding:14px 6px 1px;border-top:1px solid #dbe9e7;margin-top:11px;font-size:13px}
+.player93 input{min-width:0;flex:1;accent-color:#13675f;cursor:pointer}.player93 output{width:34px;text-align:right;font:12px Arial}
+
 .intro{pointer-events:none;position:fixed;inset:0;isolation:isolate;z-index:2147483636;background:#071e31;display:grid;place-items:center;color:white;font-family:Arial,"Microsoft YaHei UI",sans-serif;animation:lift 1.85s cubic-bezier(.6,.05,.25,1) both;overflow:hidden}
 .intro:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,#04192df0,#071e3166),url(${src}liujiang91.webp) 67% 55% /cover;opacity:.72}
 .ticket{width:min(80vw,760px);text-align:left}.motto{font-weight:600;font-size:clamp(10px,1.4vw,13px);letter-spacing:.22em;color:#97f0da;animation:fade .42s both}
@@ -28,6 +37,60 @@ const css=`
 @media(prefers-reduced-motion:reduce){.intro,.ripple{display:none}}
 `
 root.innerHTML='<style>'+css+'</style>'
+
+const records93=[['柳江晨光','轻音乐','liujiang92.mp3'],['校园晴日','波萨诺瓦','rail93-0.mp3'],['山间晚车','钢琴','rail93-1.mp3']]
+const recordKey93='yingqi.record93',volumeKey93='yingqi.volume93'
+const validTrack93=k=>[0,1,2].includes(+k)?+k:0
+const validLevel93=k=>k!==null&&Number.isFinite(+k)?Math.max(0,Math.min(100,+k)):31
+let track93=validTrack93(get(localStorage,recordKey93)),level93=validLevel93(get(localStorage,volumeKey93)),anchor93=null
+const player93=document.createElement('div')
+player93.className='player93';player93.hidden=true
+player93.innerHTML='<b>背景音乐</b><button type="button" class="dismiss" aria-label="收起音乐设置">×</button>'+records93.map(([name,style],i)=>'<button type="button" class="record" data-track="'+i+'"><span>'+name+'</span><small>'+style+'</small></button>').join('')+'<label>音量<input type="range" min="0" max="100" step="1" aria-label="音量"><output></output></label>'
+root.append(player93)
+const levels93=player93.querySelector('input')
+function reflect93(){
+ levels93.value=level93
+ player93.querySelector('output').textContent=level93+'%'
+ player93.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(track93===+b.dataset.track)))
+}
+function setVolume93(v){
+ level93=validLevel93(v)
+ if(music)music.volume=level93/100
+ reflect93()
+}
+function setTrack93(i,active){
+ const next=validTrack93(i),change=track93!==next
+ track93=next
+ if(active){pref=true;set(localStorage,sleepKey,'on');set(localStorage,recordKey93,String(next))}
+ if(change||active){broken=blocked=false}
+ if(change&&music){music.pause();music.src=src+records93[track93][2];locked=false;played=false}
+ if(pref)start()
+ reflect93();show()
+}
+levels93.oninput=()=>{setVolume93(levels93.value);set(localStorage,volumeKey93,String(level93))}
+player93.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>setTrack93(+b.dataset.track,true))
+function hide93(){
+ anchor93?.setAttribute('aria-expanded','false')
+ anchor93=null;player93.hidden=true
+}
+function align93(){
+ if(!anchor93)return
+ if(!anchor93.isConnected)return hide93()
+ const a=anchor93.getBoundingClientRect(),r=player93.getBoundingClientRect()
+ player93.style.left=Math.max(10,Math.min(a.right-r.width,innerWidth-r.width-10))+'px'
+ player93.style.top=Math.max(10,Math.min(a.bottom+r.height+20>innerHeight?a.top-r.height-8:a.bottom+8,innerHeight-r.height-10))+'px'
+}
+function open93(b){
+ const last=anchor93;hide93();if(b===last)return
+ anchor93=b;player93.hidden=false;anchor93.setAttribute('aria-expanded','true')
+ reflect93();align93()
+}
+player93.querySelector('.dismiss').onclick=hide93
+document.addEventListener('pointerdown',e=>{if(anchor93&&!e.composedPath().includes(anchor93)&&!e.composedPath().includes(player93))hide93()},true)
+document.addEventListener('keydown',e=>{if(anchor93&&e.key==='Escape'){const last=anchor93;hide93();last.focus()}},true)
+addEventListener('resize',align93)
+document.addEventListener('scroll',align93,true)
+
 function intro(){
  if(motion.matches)return
  const box=document.createElement('section')
@@ -51,12 +114,12 @@ function show(){
   const b=w.shadowRoot.querySelector('.listen'),t=pref?(broken?'重试音乐':blocked?'继续音乐':muting?'音乐暂歇':played?'音乐开':'载入中'):'音乐'
   b.dataset.play=String(!!(pref&&played&&!muting&&!blocked));b.setAttribute('aria-pressed',String(pref&&!blocked));b.querySelector('span').textContent=t
   b.title=muting?'课堂放映、听说和答题时暂歇，返回后自动恢复':pref&&!blocked?'关闭背景音乐':'播放背景音乐'
-  b.setAttribute('aria-label',b.title)
+  b.setAttribute('aria-label',b.title+' · '+records93[track93][0]);align93()
  }
 }
 function play(){
  if(!pref||muting||locked||(music&&!music.paused)||document.hidden)return
- if(!music){music=new Audio();music.src=src+'liujiang92.mp3';music.loop=true;music.preload='none';music.volume=.31
+ if(!music){music=new Audio();music.src=src+records93[track93][2];music.loop=true;music.preload='none';music.volume=level93/100
  music.addEventListener('playing',()=>{played=true;blocked=broken=false;show()})
  music.addEventListener('pause',()=>{played=false;show()})}
  locked=true
@@ -85,13 +148,14 @@ customElements.define('rail-sound92',class extends HTMLElement{
  connectedCallback(){
  if(!this.shadowRoot){
  const panel=this.attachShadow({mode:'open'})
- panel.innerHTML=`<style>:host{display:inline-flex;align-items:center;vertical-align:middle;gap:5px;position:relative;flex:none}button{padding:8px 12px;margin:0;display:inline-flex;align-items:center;gap:8px;background:#fcffff;color:#184f55;border:1px solid #b9d5d8;border-radius:100px;font:600 13px "Microsoft YaHei UI",Arial;cursor:pointer;white-space:nowrap;min-height:35px}button:hover{background:#d8f4ee}button:active{transform:scale(.95)}b{display:flex;gap:2px;align-items:center;height:15px}i{background:#15766c;width:2.5px;height:7px;border-radius:2px}i:nth-child(2){height:14px;animation-delay:-.5s!important}i:nth-child(3){height:10px;animation-delay:-.25s!important}i:last-child{height:6px;animation-delay:-.6s!important}button[data-play=true]{background:#103e4c;color:white}button[data-play=true] i{animation:sound .71s infinite alternate ease-in-out;background:#80e9cf}.replay{padding:8px 11px;font-size:13px}@keyframes sound{to{height:4px}}@media(max-width:690px){button{padding:7px 10px;min-height:33px;font-size:12px}.replay{display:none}}@media(prefers-reduced-motion:reduce){i{animation:none!important}.replay{display:none}}</style><button type="button" class="listen"><b aria-hidden="true"><i></i><i></i><i></i><i></i></b><span>音乐</span></button>`+(this.hasAttribute('replay')?'<button type="button" class="replay" title="重播开场动画" aria-label="重播开场动画">↻ 开场</button>':'')
+ panel.innerHTML=`<style>:host{display:inline-flex;align-items:center;vertical-align:middle;gap:5px;position:relative;flex:none}button{padding:8px 12px;margin:0;display:inline-flex;align-items:center;gap:8px;background:#fcffff;color:#184f55;border:1px solid #b9d5d8;border-radius:100px;font:600 13px "Microsoft YaHei UI",Arial;cursor:pointer;white-space:nowrap;min-height:35px}button:hover{background:#d8f4ee}button:active{transform:scale(.95)}b{display:flex;gap:2px;align-items:center;height:15px}i{background:#15766c;width:2.5px;height:7px;border-radius:2px}i:nth-child(2){height:14px;animation-delay:-.5s!important}i:nth-child(3){height:10px;animation-delay:-.25s!important}i:last-child{height:6px;animation-delay:-.6s!important}button[data-play=true]{background:#103e4c;color:white}button[data-play=true] i{animation:sound .71s infinite alternate ease-in-out;background:#80e9cf}.replay{padding:8px 11px;font-size:13px}@keyframes sound{to{height:4px}}@media(max-width:690px){button{padding:7px 10px;min-height:33px;font-size:12px}.replay{display:none}}@media(prefers-reduced-motion:reduce){i{animation:none!important}.replay{display:none}}.rack{display:inline-flex;align-items:stretch;border-radius:25px;overflow:hidden}.rack .listen{border-radius:25px 0 0 25px;padding-right:7px}.rack .more{border-radius:0 25px 25px 0;padding:4px 8px 4px 7px;border-left:0;font-size:14px}.rack .more[aria-expanded=true],.rack .more:hover{background:#d6ece9}.rack button:focus-visible{outline-offset:-4px;outline:2px solid #ed952f}@media(max-width:690px){.rack .listen{padding:6px 6px 6px 9px;gap:5px}.rack .more{padding:5px 7px 5px 6px}}@media(max-width:359px){.rack .listen b{display:none}}</style><div class="rack"><button type="button" class="listen"><b aria-hidden="true"><i></i><i></i><i></i><i></i></b><span>音乐</span></button><button type="button" class="more" title="音乐与音量" aria-label="选择音乐和音量" aria-expanded="false">⌄</button></div>`+(this.hasAttribute('replay')?'<button type="button" class="replay" title="重播开场动画" aria-label="重播开场动画">↻ 开场</button>':'')
  panel.querySelector('.listen').onclick=toggle
+ panel.querySelector('.more').onclick=e=>open93(e.currentTarget)
  const replay=panel.querySelector('.replay');if(replay)replay.onclick=intro
  }
  widgets.add(this);show()
  }
- disconnectedCallback(){ widgets.delete(this) }
+ disconnectedCallback(){if(this.shadowRoot?.contains(anchor93))hide93();widgets.delete(this)}
 })
 function attach(){
  const nav=document.querySelector('#start89 .top89 nav')
@@ -109,13 +173,13 @@ function attach(){
 }
 window.railSounds92={listen:listenEvents,quiet(v){window.railQuiet92=Boolean(v);focus()},intro}
 document.addEventListener('visibilitychange',focus)
-addEventListener('storage',e=>{if(e.key===sleepKey){pref=e.newValue==='on';if(pref)start();else music?.pause();show()}})
+addEventListener('storage',e=>{if(e.key===recordKey93)return setTrack93(e.newValue,false);if(e.key===volumeKey93)return setVolume93(e.newValue);if(e.key===sleepKey){pref=e.newValue==='on';if(pref)start();else music?.pause();show()}})
 document.addEventListener('pointerdown',cancelIntro,true)
 document.addEventListener('keydown',cancelIntro,true)
 document.addEventListener('click',e=>{
  const path=e.composedPath(),b=path.find(x=>x.matches?.('button,a,summary,[role="button"]'))
  if(!b)return
- if(b===standby||path.some(x=>x.localName==='rail-sound92'))return
+ if(b===standby||path.includes(player93)||path.some(x=>x.localName==='rail-sound92'))return
  if(!motion.matches&&e.detail){
  const n=document.createElement('div');n.className='ripple';n.style.left=e.clientX+'px';n.style.top=e.clientY+'px';root.append(n);setTimeout(()=>n.remove(),455)
  if(!b.disabled&&b.animate&&b.getAnimations&&!b.getAnimations().length)b.animate([{scale:'.964'},{scale:'1'}],{duration:210,easing:'ease-out'})
