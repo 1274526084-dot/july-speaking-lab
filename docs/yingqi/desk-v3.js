@@ -549,7 +549,7 @@ const storage={read:k=>{try{return JSON.parse(sessionStorage.getItem(k)||'null')
 const unitAt=v=>({unit:Math.ceil(v/3),lesson:((v-1)%3)+1})
 const courseLink=()=>classroom+'?unit='+unitAt(l).unit+'&lesson='+unitAt(l).lesson+'&mode=course'
 let catalog,lastView=14,sequence=0,selectedLesson,flashTimer,speechStop=()=>{}
-const namesByLesson={1:'校园生活与自我介绍',2:'英语结构与校园表达',3:'词汇与阅读理解',6:'时间管理与阅读',7:'和 Alex 练口语',8:'被动语态与海报写作',9:'课外活动与成长',10:'春运志愿者 · 车站听力'}
+const namesByLesson={1:'校园生活与自我介绍',2:'英语结构与校园表达',3:'词汇与阅读理解',6:'时间管理与阅读',7:'和 Alex 练口语',8:'被动语态与海报写作',9:'课外活动与成长',10:'春运志愿者 · 车站听力',11:'B 级词汇与结构',12:'B 级阅读',13:'B 级翻译与写作',14:'职业英语 · 四组跟读与职业对话'}
 const escLesson=()=>esc(namesByLesson[l]||currentRows()[0]?.title||'公共英语')
 const moreIcon='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>'
 const icons={
@@ -608,6 +608,16 @@ const primary73='https://1274526084-dot.github.io'
 const backupHref73=(location.origin===backup73?primary73:backup73)+classroom
 const ownChoice69=()=>storage.read('english.map52.'+db.staff.code)?.topic
 const group69=()=>topic69.map((x,k)=>({title:x[1],n:x[2],k})).filter(x=>x.n===l)
+let refresh89=false
+setInterval(async()=>{
+ if(document.hidden||tab!==14||refresh89||!$('#snapshot89')||document.querySelector('#lrvtc-rail88')?.style.display==='block')return
+ refresh89=true
+ try{await syncDesk();if(tab===14&&$('#snapshot89'))$('#snapshot89').outerHTML=panel89()}catch{if($('#sync89'))$('#sync89').textContent='未能更新，保留上次统计'}finally{refresh89=false}
+},90000)
+function panel89(){
+ const rows=currentRows(),sum=xs=>xs.reduce((a,r)=>a+(+r.sub||0),0)
+ return '<div id="snapshot89"><div><b>'+esc(one)+' · '+esc(lesson(l))+'</b><small id="sync89">'+esc(db.sync||'已读取')+' · 每 90 秒查询</small></div><div><b>'+fmt(sum(rows))+'</b>本课提交</div><div><b>'+fmt(sum(db.bins.filter(r=>r.c===one)))+'</b>本班全课</div><div><b>'+fmt(sum(db.bins.filter(r=>r.c===one&&+r.l===14)))+'</b>第 14 课提交</div>'+go('update','刷新')+'</div>'
+}
 function landing69(){
  const options=group69(),choice=[selected69,ownChoice69(),options[0]?.k].find(v=>options.some(x=>x.k===v))
  selected69=choice
@@ -618,14 +628,14 @@ function landing69(){
  const field=(label,id,opt,v)=>'<label>'+label+select(id,opt,v).replace('aria-label="'+id+'"','aria-label="'+label+'"')+'</label>'
  const step=(id,key,title,desc,tag,icon)=>'<button type="button" data-go="'+key+'"><span class="route69"><i>'+glyph(icon)+'</i><small>'+id+'　'+tag+'</small></span><strong>'+title+' '+moreIcon+'</strong><span>'+esc(desc)+'</span></button>'
  const name=String(db.staff.name||db.staff.code)
- app.innerHTML='<div class="hall69"><section class="hero69"><div><small>柳州铁道职业技术学院　 /　公共英语 Ⅰ</small><h1>'+esc(name.charAt(0).toUpperCase()+name.slice(1))+' 老师，欢迎回来</h1><div class="fields69">'+
+ app.innerHTML='<div class="hall69"><style>#snapshot89{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;background:#103947;color:#adced3;border-radius:16px;padding:16px 24px;margin:14px 0;font-size:13px}#snapshot89 b{display:block;color:white;font-size:20px}#snapshot89 small{display:block;color:#cae6de;margin-top:6px}#snapshot89 button{color:white;background:#215569;border:1px solid #527685;padding:8px 14px}.hall69 .hero69,.hall69 .hero69>div{min-height:0!important}.hall69 .hero69>div{padding:22px!important}.hall69 .hero69 h1{font-size:28px!important;margin:8px 0 14px!important}.hall69 .hero69 aside{width:38%;position:absolute;right:0;top:0;bottom:0;background:url(/july-speaking-lab/assets/yq-classroom-v1.webp) 70% center / cover;mask-image:linear-gradient(90deg,transparent,#000 36%)}.hall69 .hero69>div{position:relative;z-index:2}.hall69 .hero69{isolation:isolate;position:relative}.hall69 .hero69 .subtitle69{margin-top:10px!important}.hall69 .hero69 aside{z-index:-1}.hall69 .hero69:after{display:none}.desk .hall69 .links69{flex-wrap:wrap}@media(max-width:800px){.hall69 .hero69 aside{display:none}.hall69 .hero69>div{width:100%!important}#snapshot89{padding:12px}#snapshot89>div:first-child{width:100%}}</style><section class="hero69"><div><small>柳州铁道职业技术学院　 /　公共英语 Ⅰ</small><h1>'+esc(name.charAt(0).toUpperCase()+name.slice(1))+' 老师，欢迎回来</h1><div class="fields69">'+
  field('班级','class69',pairs(allowedClasses()),one)+field('课次','lesson69',lessons.map(n=>[n,lesson(n)]),l)+
- (options.length>1?field('知识点','point69',options.map(x=>[x.k,x.title]),choice):'')+'</div><div class="subtitle69"><i></i>'+esc(caption)+'</div></div><img alt="" fetchpriority="high" src="'+path+'assets/yq-classroom-v1.webp"></section>'+
- '<div class="stops69">'+step('01',options.length?'prep69':8,'备课',options.length?'查看本班难点，导入或生成课件':'打开原课程，整理本课任务','PLAN','page')+
+ (options.length>1?field('知识点','point69',options.map(x=>[x.k,x.title]),choice):'')+'</div><div class="subtitle69"><i></i>'+esc(caption)+'</div></div><aside></aside></section>'+panel89()+
+ '<div class="stops69">'+step('01','design89','备课','按知识点设计教学，生成课堂活动','PLAN','page').replace('data-go="design89"','data-rail88="design"')+
  step('02',live||!options.length?3:'teach69',live?'继续上课':'上课',live?live.mode+' · '+['正在初测','讲评阶段','正在复测'][live.step]:options.length?'查看本课题组，确认后再投屏':'进入课堂，查看任务与记录','TEACH','play')+
  step('03','data69','看学情',total?'本班本课 '+fmt(total)+' 次提交 · 查看反馈':currentRooms().length?'回顾本课随堂练习':'查看本班各课记录','REVIEW','chart')+'</div>'+
- '<section class="links69"><div><button data-rail88 type="button" style="background:#09675e;color:#fff;border-radius:12px;padding:10px 15px">柳铁英语实训站 ↗</button>'+go('faculty69','同课异构')+go(7,'本课反馈')+go(10,'教学成效')+'</div><a target="_blank" rel="noopener" href="'+path+'yingqi/show.html">匿名成果展示　↗</a></section>'+
- '<details class="old69"><summary>更多工具与原工作台</summary>'+quick()+'<div class="more69">'+go(6,'原教学首页')+go(0,'全课统计')+go(9,'能力画像')+go(10,'教学成效')+go(11,'课堂验证')+'</div></details>'+
+ '<section class="links69"><div><button data-rail88="lib">AI 题库</button><button data-rail88="ppt">PPT 点评</button><button data-rail88="report">专业实训</button>'+go('prep69','原课件工坊')+go(12,'知识与思政图谱')+'</div><a target="_blank" rel="noopener" href="'+path+'yingqi/show.html">评审展示 ↗</a></section>'+
+ '<details class="old69"><summary>更多工具与原工作台</summary>'+quick()+'<div class="more69">'+go('faculty69','同课异构')+go(7,'本课反馈')+go(6,'原教学首页')+go(0,'全课统计')+go(9,'能力画像')+go(10,'教学成效')+go(11,'课堂验证')+'</div></details>'+
  '<div class="status69"><span id="syncInfo">'+esc(db.sync||'')+'</span>'+go('update','同步学情')+'<a target="_blank" rel="noopener noreferrer" href="'+backupHref73+'">'+(location.origin===backup73?'返回主站':'备用入口 · 腾讯云测试域名')+' ↗</a></div></div>'
 }
 scope.addEventListener('change',e=>{
@@ -1409,7 +1419,7 @@ async function boot(){
  rootNode.addEventListener('change',e=>{if(tab===8&&e.target.matches('.tt-controls select')&&allowedClasses().includes(e.target.value)){one=e.target.value;remember()}})
  document.body.classList.add('desk-ready');window.yqAtlas?.install({
  token:staffToken,
- mount:fn=>scope.addEventListener('click',e=>{if(e.target.closest('[data-rail88]'))fn()}),
+ mount:fn=>scope.addEventListener('click',e=>{const link=e.target.closest('[data-rail88]');if(link)fn(link.dataset.rail88)}),
  history:()=>({t:selected69,l,caption:topic69[selected69]?.[4]||'课堂任务',rows:currentRows().filter(r=>r.n>=5&&Number.isFinite(r.mean)).sort((a,b)=>a.mean-b.mean)}),home:async()=>{if(tab!==14)await render(14);$('#class69')?.focus()},
  read:()=>({c:one,l,onMap:tab===12,t:selected69,...([12,13].includes(tab)?railWidget?.ctx87():{}),...(tab===3?{hide:!!$('#displayQr')?.open}:{})}),
  plan:async (x,prompt)=>{selected69=x.t;l=x.lesson;remember();handoff78={c:one,topic:x.t,text:prompt};await routeFrom69('prep69')}
@@ -1664,11 +1674,7 @@ screen58.textContent=`
 @media(max-width:680px){.stage58 .content58,.stage58 .choices58{grid-template-columns:1fr;gap:10px}.stage58 .qr58{max-width:min(78vw,44vh);margin:auto}.stage58 .shell58{padding:20px}.stage58 footer{gap:6px}#displayQr.stage58 button{font-size:14px;padding:9px}}
 `
 scope.append(screen58)
-const train58=`<svg class="valley56" viewBox="0 0 870 137" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#75cdbb" fill-opacity=".12" d="M0 22Q31 11 54 41T91 61Q116 53 122 38T153 31Q173 60 188 63T220 38Q232 16 241 15Q267 9 275 53Q291 81 313 84Q351 79 377 57Q408 40 425 66Q450 97 495 91L561 76Q581 69 599 75L635 82Q663 24 698 42T761 66Q777 65 792 43Q817 -2 870 29V137H0Z"/>
-<path fill="#0d3139" opacity=".5" d="M0 71Q10 62 42 65T93 89Q120 98 147 86T215 74Q247 53 269 64T330 90Q382 110 427 92Q479 80 525 99T614 96Q650 84 694 93Q731 94 755 63Q780 38 807 71T870 45V137H0Z"/>
-<path d="M0 116H870M12 124H215M360 126H740M536 130H760M117 133H393M715 120H853" stroke="#83d2c4" stroke-opacity=".27"/>
-<g stroke="#6eada6" fill="none" stroke-width="1.3"><path d="M0 90H870M0 93H870M0 108Q56 77 112 108Q168 77 224 108Q280 77 336 108Q392 77 448 108Q504 77 560 108Q616 77 672 108Q728 77 784 108Q840 77 896 108"/>${Array.from({length:8},(_,i)=>'<path d="M'+(110+i*112)+' 104v12m5 0v-12"/>').join('')}</g>
-<g transform="translate(-12 68)"><path d="M0 1H348Q376 2 399 14Q404 18 394 18H0" fill="#cff4e5"/><path d="M0 5H348Q357 5 368 8L371 10H0Z" fill="#163f47"/><path d="M0 15H374Q392 15 388 12" stroke="#fb9847" stroke-width="2" fill="none"/><path d="M80 1v17M183 1v17M286 1v17" stroke="#17535a" stroke-width="3"/><path d="M1 7h332" stroke="#c7ede6" stroke-width="4" stroke-dasharray="2 15"/><path d="M324 0l-8 -6H337" fill="none" stroke="#d2e9df"/></g></svg>`
+const train58=''
 function field58(r,qr,onQuestion){
  const k=r.step,i=k>1?1:0,q=r.questions[i],done=k===3,answer=k===1||done
  const choices=q.choices.map((v,j)=>'<div class="'+(answer&&q.key===j?'ok58':'')+'">'+('ABCD'[j])+'.　'+esc(v)+'</div>').join('')
@@ -1869,11 +1875,7 @@ function evidenceText(row,index){
 }
 
 
-const land=`<svg class="land" viewBox="0 0 870 137" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#75cdbb" fill-opacity=".12" d="M0 22Q31 11 54 41T91 61Q116 53 122 38T153 31Q173 60 188 63T220 38Q232 16 241 15Q267 9 275 53Q291 81 313 84Q351 79 377 57Q408 40 425 66Q450 97 495 91L561 76Q581 69 599 75L635 82Q663 24 698 42T761 66Q777 65 792 43Q817 -2 870 29V137H0Z"/>
-<path fill="#0d3139" opacity=".5" d="M0 71Q10 62 42 65T93 89Q120 98 147 86T215 74Q247 53 269 64T330 90Q382 110 427 92Q479 80 525 99T614 96Q650 84 694 93Q731 94 755 63Q780 38 807 71T870 45V137H0Z"/>
-<path d="M0 116H870M12 124H215M360 126H740M536 130H760M117 133H393M715 120H853" stroke="#83d2c4" stroke-opacity=".27"/>
-<g stroke="#6eada6" fill="none" stroke-width="1.3"><path d="M0 90H870M0 93H870M0 108Q56 77 112 108Q168 77 224 108Q280 77 336 108Q392 77 448 108Q504 77 560 108Q616 77 672 108Q728 77 784 108Q840 77 896 108"/>${Array.from({length:8},(_,i)=>'<path d="M'+(110+i*112)+' 104v12m5 0v-12"/>').join('')}</g>
-<g transform="translate(-12 68)"><path d="M0 1H348Q376 2 399 14Q404 18 394 18H0" fill="#cff4e5"/><path d="M0 5H348Q357 5 368 8L371 10H0Z" fill="#163f47"/><path d="M0 15H374Q392 15 388 12" stroke="#fb9847" stroke-width="2" fill="none"/><path d="M80 1v17M183 1v17M286 1v17" stroke="#17535a" stroke-width="3"/><path d="M1 7h332" stroke="#c7ede6" stroke-width="4" stroke-dasharray="2 15"/><path d="M324 0l-8 -6H337" fill="none" stroke="#d2e9df"/></g></svg>`
+const land=''
 function diagram(){
  const ys=[31,68,105,153,190,238,275,312,349,386,434,471,508,545],colors=['#78dbca','#a7c8ef','#f8bb70','#9bdfd2']
  const line=(x,y,w,z,col,width)=>'<path d="M'+x+' '+y+' C'+(x+(w-x)*.45)+' '+y+' '+(x+(w-x)*.48)+' '+z+' '+w+' '+z+'" stroke="'+col+'" fill="none" stroke-linecap="round" stroke-width="'+width+'"/>'
@@ -2263,7 +2265,7 @@ function showPlan(){apply82(); if(handoff78&&!work.loading){const note=handoff78
  s.innerHTML='<div class="top"><div><button class="back" data-a="map">← 班级图谱</button><h1>'+esc(t()[1])+'</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX / 图片</button></div></div>'+
  (work.loading?'<article class="paper">正在读取本班备课草稿…</article>':'<div class="studio"><aside class="paper lesson">'+controls()+railLinks()+chatHTML()+'</aside><section class="paper deck">'+
  '<div class="warn57" id="warn57" hidden></div>'+
-'<div class="row"><h3>课堂课件　<small id="saveState" role="status">'+(work.changed?'有未保存的改动':work.synced?'已从云端保存的版本载入':'起始示例 · 可修改')+'</small></h3><div class="flex"><button class="ghost" data-a="history">版本</button><button class="ghost" data-a="play">▷ 放映</button><button class="ghost" data-a="ppt">导出 PPTX</button><button class="main" id="saveDeck" data-a="save" '+(work.saving?'disabled':'')+'>保存云稿</button></div></div>'+stageHTML()+
+'<div class="row"><h3>课堂课件　<small id="saveState" role="status">'+(work.changed?'有未保存的改动':work.synced?'已从云端保存的版本载入':'起始示例 · 可修改')+'</small></h3><div class="flex"><button class="ghost" data-a="history">版本</button><button class="ghost" data-a="play">▷ 放映</button><select id="skin89" aria-label="课件风格"><option value="0">柳江蓝</option><option value="1">青瓷绿</option><option value="2">暖陶橙</option></select><button class="ghost" data-a="ppt">导出 PPTX</button><button class="main" id="saveDeck" data-a="save" '+(work.saving?'disabled':'')+'>保存云稿</button></div></div>'+stageHTML()+
  '<div class="cont"><span>'+esc(cfg[cls])+' · '+esc(lesson())+'</span>'+(ctx.days().includes(t()[2])?'<button class="textlink" data-a="regular">本课教案与课堂互动 →</button>':'<small>此课可独立备课和放映</small>')+'</div></section></div>'+phone57())
  if(work.loading)return
  label57(work)
@@ -2633,7 +2635,7 @@ listener('click',async e=>{
  if(a==='prev'||a==='next')play(activeSlide+(a==='next'?1:-1))
  if(a==='stop')$('#screen').close()
  if(a==='ppt'){
-   try{b.disabled=true;await library();await savePpt();status('已生成可编辑课件，含教师备注。')}catch{status('课件导出失败，请确认网络后重试。')}finally{b.disabled=false}
+   try{b.disabled=true;await library();if(window.deck89)await window.deck89(slides.map(([title,body,notes])=>({title,body,notes})),Number(b.parentNode.querySelector('#skin89')?.value||0),t()[1]);else await savePpt();status('已生成可编辑课件，含教师备注。')}catch{status('课件导出失败，请确认网络后重试。')}finally{b.disabled=false}
  }
  if(a==='sync'){
   b.disabled=true;b.textContent='同步中…'
