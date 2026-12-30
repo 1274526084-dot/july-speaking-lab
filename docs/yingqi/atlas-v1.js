@@ -25,16 +25,179 @@ const tabBtn=(k,t,on)=>btn(k,esc(t),on?'on':'','aria-pressed="'+on+'"')
 let lens=false,p=bank[7],bridge,teacherAPI,map,older=false,chosen=false,dash,chatRoot,dock,opened=false,profile='',choice='',lastToken,threadMap=new Map(),sheetOpen=false,seed,seq=0
 const checked=new Map(),order=new Map()
 const row87=x=>lens?x.lens:x.branch,guide=x=>lens?x.branch:x.sub,group=()=>lens?station:skills
-function start(host){const root=host.attachShadow({mode:'open'});root.innerHTML='<style>'+css+colors89+stationStyle88+'</style><section class="area"></section>';return root.querySelector('.area')}
-const lines='<svg class="lines87" viewBox="0 0 110 100" preserveAspectRatio="none" aria-hidden="true">'
-function world(){return ''}
-function graph(){
- const menus=group(),current=row87(p),leaves=bank.filter(x=>row87(x)===current),groups=unique(leaves.map(guide))
- const menu=menus.map((name,i)=>btn('group:'+i,'<i>'+pad(i+1)+'</i><b>'+esc(name)+'</b><span>'+bank.filter(x=>row87(x)===name).length+'</span>',name===current?'chosen':'','aria-pressed="'+(name===current)+'"')).join('')
- const rows=groups.map(sub=>'<div class="cluster"><div class="sectionName">'+esc(sub)+'</div><div class="points">'+leaves.filter(x=>guide(x)===sub).map(x=>btn('p:'+x.i,(checked.get(x.i)===x.key?'✓ ':'')+esc(x.name),x===p?'current':'','aria-pressed="'+(x===p)+'"')).join('')+'</div></div>').join('')
- const wire=lines+groups.map((_,i)=>'<path d="M0 '+(100*(menus.indexOf(current)+.5)/menus.length)+' C60 '+(100*(menus.indexOf(current)+.5)/menus.length)+' 46 '+(100*(i+.5)/groups.length)+' 110 '+(100*(i+.5)/groups.length)+'" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>').join('')+'</svg>'
- return '<div class="atlas87 '+(lens?'values':'')+'"><div class="graphHead"><div><small>LIUZHOU　 /　 RAIL ENGLISH</small><h2>'+(lens?'课程思政图谱':'英语知识图谱')+'</h2></div><span>'+(lens?'6 个育人主题':'6 项语言能力')+'　·　96 个知识点</span></div><div class="branches"><div class="rail">'+menu+'</div>'+wire+'<div class="clusters">'+rows+'</div></div>'+world()+'</div>'
+function start(host){const root=host.attachShadow({mode:'open'});root.innerHTML='<style>'+css+colors89+stationStyle88+".body87{align-items:start;grid-template-columns:minmax(0,1.91fr) minmax(342px,1fr)}.area .atlas87.railway91{--rail:#72e2ce;--signal:#ffdb8e;--lum:90,221,214;--bg91:#08283a;--paper91:#123b4d;--stext:#bbd8df;--soft91:#105264;position:relative;isolation:isolate;overflow:hidden;min-height:0;padding:23px 23px 16px;border:1px solid #e2faff1b;background:radial-gradient(ellipse at 52% 49%,#1256638c,transparent 69%),linear-gradient(135deg,#071f35,#0b3642)!important;box-shadow:0 13px 32px #092d3c15;border-radius:23px}\n.area .atlas87.railway91.values{--rail:#ffabbc;--signal:#ffdfa1;--lum:249,165,165;--bg91:#40203c;--paper91:#582c4b;--stext:#f6d8df;--soft91:#703557;background:radial-gradient(ellipse at 49% 47%,#873b60ac,transparent 68%),linear-gradient(135deg,#321c37,#52243e)!important}\n.railway91:before{opacity:.73;background-size:17px 17px;background-image:radial-gradient(circle,#def9ff26 .8px,transparent 1px);mask-image:linear-gradient(transparent,#000 35%,#000 83%,transparent)}.railway91 button:focus-visible,.railway91 select:focus-visible{outline-color:#fff2a9}\n.hero91,.toggle91,.routes91,.routeFoot91,.railList91 summary,.operate91,.mobile91{display:flex;align-items:center;gap:8px}.hero91,.routeFoot91,.railList91 summary,.mobile91{justify-content:space-between}.hero91{flex-wrap:wrap}.hero91 h2{font-size:23px;font-weight:700;letter-spacing:.04em;margin-top:3px}.hero91 small{font:700 10px/1.5 Arial;letter-spacing:.20em;color:var(--rail)}.toggle91{padding:4px;gap:2px;background:#03111f47;border:1px solid #e0fffa26;border-radius:30px}.toggle91 button,.routes91 button{font:600 13px/1.4 'Microsoft YaHei UI',sans-serif;color:var(--stext);padding:8px 14px;border-radius:22px}.toggle91 .on{color:var(--bg91);background:var(--rail)}.toggle91 button:not(.on):hover,.routes91 button:hover{background:#ffffff15;color:white}\n.routes91{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:14px 0 0}.routes91 button{display:flex;padding:9px 1px;gap:6px;align-items:center;justify-content:center;border:1px solid #def4ff28;background:#efffff07;border-radius:11px;min-width:0}.routes91 i,.routeFoot91 i{height:7px;width:7px;border-radius:50%;border:1.5px solid var(--rail);opacity:.9}.routes91 button.now91{background:rgba(var(--lum),.15);border-color:var(--rail);color:white}.routes91 button.now91 i,.routeFoot91 i{background:var(--rail);box-shadow:0 0 9px rgba(var(--lum),.75)}\n.pick91{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:14px}.pick91 label{display:flex;align-items:center;color:var(--stext);gap:10px;font-size:13px;white-space:nowrap;min-width:0}.pick91 select{min-width:0;width:100%;border:1px solid rgba(var(--lum),.44);background:var(--paper91);padding:9px 11px;border-radius:10px;color:white;cursor:pointer;font-weight:600}\n.net91{container-type:inline-size;width:100%;height:clamp(335px,33cqw,428px);position:relative;isolation:isolate;margin:12px 0 0}.net91:before,.net91:after{content:\"\";z-index:-2;position:absolute;top:50%;left:50%;translate:-50% -50%;width:43%;aspect-ratio:1;border-radius:50%;border:1px dashed rgba(var(--lum),.15);box-shadow:0 0 0 22px rgba(var(--lum),.024),0 0 0 43px rgba(var(--lum),.018);pointer-events:none}.net91:before{width:min(34%,230px);background:radial-gradient(closest-side,rgba(var(--lum),.19),transparent);animation:scan91 4s ease-in-out infinite;box-shadow:none;z-index:-1}\n@keyframes scan91{0%,100%{scale:.89;opacity:.6}50%{scale:1.08;opacity:1}}\n.tracks91{overflow:visible;position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.tracks91 .outer91{stroke:rgba(var(--lum),.22);stroke-width:1.2}.tracks91 .thread91{stroke:rgba(var(--lum),.1);stroke-width:1;stroke-dasharray:6 1}.tracks91 .seg91{color:var(--rail)}.tracks91 .seg91.hot91,.tracks91 .seg91.lit91{color:var(--signal)}.tracks91 .shadow91{stroke:currentColor;stroke-width:9;opacity:.065}.tracks91 .railLine91{stroke:currentColor;stroke-width:1.8;opacity:.67;animation:line91 .53s both ease-out}.tracks91 .hot91 .railLine91{stroke-width:2.6;opacity:.94}.tracks91 .beam91{stroke:currentColor;stroke-width:3;stroke-dasharray:5 98;filter:drop-shadow(0 0 4px currentColor);animation:travel91 4.3s .28s linear infinite}.tracks91 .hot91 .beam91{stroke-width:4;stroke:#fff6c2;animation-duration:2.85s}.tracks91 .seg91-0 .beam91,.tracks91 .seg91-4 .beam91{animation-direction:reverse}.tracks91 .seg91-2 .beam91,.tracks91 .seg91-5 .beam91{animation-delay:1.35s}.tracks91 .seg91 circle{stroke:currentColor;stroke-width:1.8;fill:var(--bg91)}.tracks91 .lit91 .railLine91{stroke-width:3.5;opacity:1;filter:drop-shadow(0 0 6px currentColor)}.tracks91 .lit91 circle{fill:var(--signal)}\n@keyframes line91{from{stroke-dasharray:0 102}to{stroke-dasharray:100 102}}@keyframes travel91{from{stroke-dashoffset:0}to{stroke-dashoffset:-103}}\n.stop91{position:absolute;z-index:1;display:grid;justify-items:center;gap:3px;width:max-content;max-width:26%;min-width:19%;justify-content:stretch;text-align:center;translate:-50% -50%;padding:9px 12px 10px;border-radius:14px;border:1px solid rgba(var(--lum),.5);background:linear-gradient(155deg,var(--soft91),var(--paper91) 75%);color:white;box-shadow:0 9px 22px #0109183b,inset 0 1px 1px #fff1;animation:rise91 .52s var(--wait91,.06s) both cubic-bezier(.17,.69,.22,1.08);line-height:1.34;transition:box-shadow .16s,scale .16s,border-color .16s}.stop91 b{font-size:clamp(13px,2.03cqw,16px);word-break:normal;overflow-wrap:break-word;display:block;max-width:100%;font-weight:650;text-wrap:balance}.stop91 small{font-weight:550;display:block;color:var(--rail);font-size:12px;letter-spacing:.06em}.stop91-0,.stop91-3{--wait91:.02s}.stop91-2,.stop91-4{--wait91:.13s}.stop91-1,.stop91-5{--wait91:.21s}\n.stop91:hover,.stop91:focus-visible{scale:1.035;border-color:var(--signal);box-shadow:0 0 0 3px #ffde9d22,0 0 18px #ffe6a527}.stop91-0,.next91{border-color:#ffdc91ad}.stop91-0 small,.next91 small{color:var(--signal)}\n.hub91{--wait91:0s;min-width:24%;max-width:31%;background:linear-gradient(160deg,#ffeab7,var(--signal));color:#332812;border-color:#ffeab7;box-shadow:0 0 0 5px #fbe5ad20,0 0 0 12px #f6cf7f0e,0 6px 25px #020d1936;padding:13px 12px;z-index:2}.hub91 small{color:#72521c;font-weight:600}.hub91 b{font-size:clamp(15px,2.50cqw,20px);font-weight:750}\n@keyframes rise91{from{opacity:.12;transform:translateY(10px) scale(.91)}to{opacity:1;transform:none}}\n.routeFoot91{font-size:12px;color:var(--stext);flex-wrap:wrap;padding-bottom:12px}.routeFoot91 i{display:inline-block;margin:0 7px 1px 1px}.railList91{border-top:1px solid rgba(var(--lum),.25);margin-top:0}.railList91 summary{cursor:pointer;padding:13px 0 0;font-size:14px;list-style:none}.railList91 summary::-webkit-details-marker{display:none}.railList91 summary span{color:var(--rail);font-size:13px}.railList91 summary span:after{content:\" ＋\"}.railList91[open] summary span:after{content:\" −\"}.railList91>div{margin:14px 0 5px;display:flex;gap:8px;flex-wrap:wrap}.railList91 button{padding:7px 11px;background:#ffffff10;color:#eefafa;border:1px solid #ffffff22;font-size:13px;border-radius:9px}.railList91 button.here91,.railList91 button:hover{background:var(--signal);color:#3e2a1e}.mobile91{display:none;margin-top:14px}.mobile91 .inline{color:var(--rail)}.mobile91 .solid{background:var(--signal);color:#342510}\n.card87{gap:11px;box-shadow:0 10px 30px #1a343908;scroll-margin-top:84px}.operate91{gap:7px;flex-wrap:wrap;margin:0 0 4px}.operate91 button{font-size:14px;padding:9px 12px;flex:1 1 auto}.origin{flex-wrap:wrap}.story89{margin:0;font-size:14px;padding:14px 16px}.story89 h3{font-size:20px}.story89 aside{width:92px}.story89 p{margin:5px auto 9px}.story89 p[lang]{font-size:16px}.paired h2{font-weight:700}.actions .inline{margin-left:0}.actions .inline:last-child{margin-left:auto}.modes .on[data-at=\"values\"]{background:#71324e;color:white}.modes button{cursor:pointer}.foot87{padding-bottom:12px}\n@container(max-width:1090px){.area .atlas87.railway91{padding:17px 14px 14px}.body87{gap:13px}.routes91 button{font-size:12px;gap:3px}.routes91 button i{width:5px;height:5px}.stop91{padding:9px 7px}.operate91 button{font-size:13px;padding:9px 10px}}\n@container(max-width:900px){.body87{grid-template-columns:1fr}.mobile91{display:flex}.body87>aside{scroll-margin-top:92px}}\n@container(max-width:595px){.routes91{grid-template-columns:repeat(3,1fr)}.pick91{grid-template-columns:1.3fr 1fr;gap:8px}.pick91 label{display:grid;gap:4px;white-space:normal}.pick91 select{font-size:13px;padding:9px 3px}.hero91 small{display:none}.hero91 h2{font-size:19px;letter-spacing:.02em}.toggle91{padding:3px}.toggle91 button{font-size:12px;padding:8px 10px}.routeFoot91{gap:3px;font-size:11px}.routeFoot91 i{margin-right:4px}.railList91 summary{font-size:13px}.railList91 summary span{white-space:nowrap;font-size:12px}.routes91 button{padding:8px 2px;gap:6px}}\n@container(max-width:534px){.stop91{min-width:37%;max-width:46%;padding:7px 6px;border-radius:11px;gap:2px}.stop91 small{font-size:11px}.stop91 b{font-size:13px}.hub91{min-width:48%;max-width:60%;padding:10px 7px}.hub91 b{font-size:15px}.net91{height:423px;margin:2px 0 4px}.railway91 .hero91{gap:6px}.toggle91 button{padding:8px 7px}}\n@container(max-width:344px){.net91{height:460px}.area .atlas87.railway91{padding:14px 10px}.stop91 b{font-size:12.5px}.hub91 b{font-size:14px}.story89 aside{width:72px}.hero91 h2{font-size:18px}}\n@media(prefers-reduced-motion:reduce){.railway91 *,.railway91 *:before,.railway91 *:after{animation:none!important;transition:none!important}}\n\n\n@media(max-width:900px){#sheet87:not([hidden]) ~ #dock87{display:none!important}}\n"+'</style><section class="area"></section>';return root.querySelector('.area')}
+const lesson91={1:'初识校园',2:'时态与语境',3:'阅读与定位',6:'时间管理',7:'社团对话',8:'被动语态与海报',9:'课外活动',10:'车站服务',11:'词汇与结构',12:'应用文阅读',13:'翻译与写作',14:'职业英语'}
+const train91=[
+ [0,1,3,2,4,5,6,8,9,7,10,11,12,13,60,61,62,63,64,65],
+ [14,15,17,16,18,19,20,21,22,23,71,66,67,68,69,70],
+ [24,25,26,72,73,74,75,76,77,27,28,29,30,31,32],
+ [33,34,35,36,37,79,78,38,81,83,39,40,80,82,41],
+ [42,43,44,45,46,47,48,49,50,84,85,86,87,88,89],
+ [51,52,53,54,55,56,57,58,59,90,91,92,93,94,95]
+]
+const route91=train91.flat().map(i=>bank[i]),lessonList91=Object.keys(lesson91).map(Number)
+const links91=[
+ [7,51,52,93],
+ [0,10,5,8,9,7,4,12,51,52,55,93],[1,6,9,2,64,75,8,3,11,60,61,62,13],
+ [10,16,17,14,15,66,67,84,85,86,88,69,87,20,68,44,23,29,31,65,76],
+ [18,19,14,27,28,22,21,30,46,70,81,83,48,33,59,95,57,71,36,82,90],
+ [25,73,74,51,52,41,63,78,50,92,58,94,85,43,42,49,89,79,37,36],
+ [24,39,44,56,80,40,26,76,32,38,34,13,35,47,45,54,77,72,91,55,53,93]
+]
+let mode91='subject',filter91='',label91='',query91=false
+const same91=(x,y)=>x.lesson===y.lesson
+function start91(){
+ const requested=teacher?Number(window.yqLesson91):query91?0:Number(new URLSearchParams(location.search).get('lesson'))
+ if(teacher)delete window.yqLesson91
+ else query91=true
+ if(lesson91[requested]){
+  mode91='lesson';filter91='';p=bank.find(x=>x.lesson===requested);chosen=true
+  bridge?.choose(p)
+ }
+ if(filter91&&filter91!==p.branch)filter91=''
 }
+function pool91(){
+ if(mode91==='lesson'){
+  if(filter91&&p.branch!==filter91)filter91=''
+  return route91.filter(x=>same91(p,x)&&(!filter91||filter91===x.branch))
+ }
+ return route91.filter(x=>row87(x)===row87(p))
+}
+function direction91(dir,items=pool91()){
+ if(items.length<2)items=route91.filter(x=>x.branch===p.branch)
+ return items[(items.indexOf(p)+dir+items.length)%items.length]
+}
+function around91(){
+ const a=pool91(),idx=a.indexOf(p),neighbors=[],direct=[]
+ for(const route of links91){
+  const j=route.indexOf(p.i)
+  if(j>=0)direct.push(...[route[j-1],route[j+1]].filter(Number.isInteger).map(k=>bank[k]))
+ }
+ const add=(x,label)=>{if(x&&x!==p&&!neighbors.some(y=>y.x===x)&&neighbors.length<6)neighbors.push({x,label})}
+ add(direction91(-1,a),'上一站')
+ add(direction91(1,a),'下一站')
+ if(mode91==='subject'){
+  direct.filter(x=>x.branch!==p.branch).forEach(x=>add(x,'换乘'))
+  if(!neighbors.some(o=>o.label==='换乘'))direct.forEach(x=>add(x,'关联'))
+ }
+ for(let dist=1;dist<a.length&&neighbors.length<6;dist++){
+  for(const n of [idx+dist,idx-dist])if(a[n])add(a[n],mode91==='lesson'?'同课':lens?'同主题':'同线')
+ }
+ direct.forEach(x=>add(x,'换乘'))
+ route91.filter(x=>x.lesson===p.lesson).forEach(x=>add(x,'同课'))
+ route91.filter(x=>x.branch===p.branch).forEach(x=>add(x,'延伸'))
+ return [neighbors[0],neighbors[2],neighbors[4],neighbors[1],neighbors[3],neighbors[5]]
+}
+const stationNames91=['西安','北京','成都','上海','南宁','广州','柳州']
+function graph(){
+ const list=pool91(),names=group(),n=names.indexOf(row87(p)),byLesson=mode91==='lesson'
+ const title=byLesson?'第 '+p.lesson+' 课 · '+lesson91[p.lesson]:row87(p)
+ const lineName=lens?'育人主题':'能力线路'
+ const rail=byLesson?'<div class="pick91"><label>课次<select id="routeLesson91">'+lessonList91.map(l=>'<option value="'+l+'" '+(p.lesson===l?'selected':'')+'>第 '+l+' 课 · '+lesson91[l]+'</option>').join('')+'</select></label><label>课型<select id="routeType91"><option value="">本课全部</option>'+unique(bank.filter(x=>x.lesson===p.lesson).map(x=>x.branch)).map(x=>'<option '+(x===filter91?'selected':'')+'>'+x+'</option>').join('')+'</select></label></div>':
+ '<nav class="routes91" aria-label="'+lineName+'">'+names.map((x,k)=>btn('group:'+k,'<i></i>'+esc(x),n===k?'now91':'','aria-pressed="'+(n===k)+'"')).join('')+'</nav>'
+ const stops=around91().concat([{x:p,label:'当前'}]).map(({x,label},i)=>{
+  const city=stationNames91[i],isHub=i===6
+  const caption=city+' · '+(isHub?'第 '+p.lesson+' 课':label)
+  return btn(isHub?'detail91':'p:'+x.i,'<small>'+caption+'</small><b data-label91="'+x.i+'">'+(checked.get(x.i)===x.key?'✓ ':'')+esc(x.name)+'</b>', 'stop91 stop91-'+i+(isHub?' hub91':i===3?' next91':''),'data-stop91="'+i+'" aria-label="'+esc(caption+' '+x.name+(isHub?' 查看详情':'，第'+x.lesson+'课，'+x.branch))+'" title="'+esc('第'+x.lesson+'课 · '+x.branch+' · '+x.name)+'"')
+ }).join('')
+ const index=list.map(x=>btn('p:'+x.i,'<b data-label91="'+x.i+'">'+(checked.get(x.i)===x.key?'✓ ':'')+esc(x.name)+'</b>',x===p?'here91':'','aria-pressed="'+(x===p)+'"')).join('')
+ return '<section class="atlas87 railway91 '+(lens?'values':'')+'"><header class="hero91"><div><small>LIUZHOU  /  LEARNING RAIL</small><h2>'+(lens?'课程思政图谱':'英语知识图谱')+'</h2></div><div class="toggle91">'+tabBtn('mode91:subject',lineName,!byLesson)+tabBtn('mode91:lesson','按课次',byLesson)+'</div></header>'+rail+
+ '<div class="net91" role="group" aria-label="中国铁路风格的教学示意图。选择任一站切换知识点。"><svg aria-hidden="true" class="tracks91"></svg>'+stops+'</div>'+
+ '<div class="routeFoot91"><span><i></i>选择车站，点亮关联知识</span><span>教学示意图 · 非实际线路</span></div>'+
+ '<details class="railList91"><summary><b>'+esc(title)+'</b><span>查看全部 '+list.length+' 点</span></summary><div>'+index+'</div></details>'+
+ '<div class="mobile91">'+btn('detail91',lens?'查看案例 ↓':'看例题 ↓','inline')+btn('routeDo91',teacher?'用这点备课 ↗':'自主练习 ↗','solid')+'</div></section>'
+}
+function makeTracks91(surface){
+ const w=surface.clientWidth,h=surface.clientHeight
+ if(!w||!h)return
+ const wide=w>=535
+ const geometry=wide?[[.205,.15],[.72,.13],[.145,.518],[.855,.472],[.267,.865],[.764,.835],[.5,.495]]:
+ [[.251,.105],[.757,.105],[.255,.302],[.755,.698],[.244,.895],[.748,.895],[.50,.50]]
+ const stops=Array.from(surface.querySelectorAll('[data-stop91]'))
+ const pts=geometry.map(([u,v],i)=>{
+  const e=stops[i],x=Math.round(w*u),y=Math.round(h*v)
+  e.style.left=x+'px';e.style.top=y+'px'
+  return [x,y]
+ })
+ const svg=surface.querySelector('svg')
+ svg.setAttribute('viewBox','0 0 '+w+' '+h)
+ const [x,y]=pts[6],polys=[]
+ const route=(coords,style)=>{
+  const d=coords.map(([a,b],i)=>(i?'L':'M')+Math.round(a)+' '+Math.round(b)).join(' ')
+  return '<path class="'+style+'" pathLength="100" d="'+d+'"/>'
+ }
+ const pairs=[[0,1],[0,2],[2,4],[1,3],[3,5],[4,5]]
+ for(const [a,b] of pairs){
+  const [u,v]=pts[a],[z,t]=pts[b]
+  const bend=(a===0&&b===1||a===4&&b===5)?[[u+(z-u)*.25,v],[u+(z-u)*.38,v+(a===0?22:-22)],[u+(z-u)*.62,v+(a===0?22:-22)],[u+(z-u)*.75,t]]:[[u,v+(t-v)*.35],[z,v+(t-v)*.62]]
+  polys.push(route([[u,v],...bend,[z,t]],'outer91'))
+ }
+ for(let k=0;k<5;k++){
+  const z=16+k*.218*h
+  polys.push(route([[-5,z],[w*.09,z],[w*.145,z+(k-2)*12],[w*.39,z+(k-2)*12],[w*.51,z+16],[w*.64,z+16],[w*.73,z-15],[w*1.03,z-15]],'thread91'))
+ }
+ for(let i=0;i<6;i++){
+  const [a,b]=pts[i],dx=a-x,dy=b-y,az=wide?17:12,sign=i===2?-1:1
+  let line
+  if(i===2||i===3){
+   line=wide?[[x,y],[x+.42*dx,y],[x+.52*dx,y+az*sign],[x+.72*dx,y+az*sign],[x+.80*dx,b],[a,b]]:
+   [[x,y],[x+.48*dx,y+dy*.7],[x+.8*dx,b],[a,b]]
+  }else{
+   const cx=x+.47*dx,cy=y+.59*dy
+   line=wide?[[x,y],[x+.17*dx,y+.28*dy],[cx,cy],[x+.7*dx,cy],[a,b]]:[[x,y],[x+.08*dx,y+.29*dy],[x+.24*dx,y+.50*dy],[cx,cy],[a,b]]
+  }
+  const [cx,cy]=line[2],hot=i===3||i===0
+  polys.push('<g class="seg91 seg91-'+i+(hot?' hot91':'')+'">'+route(line,'shadow91')+route(line,'railLine91')+route(line,'beam91')+'<circle cx="'+cx+'" cy="'+cy+'" r="'+(hot?3.5:2.5)+'"/></g>')
+ }
+ svg.innerHTML=polys.join('')
+}
+function mountRail91(){
+ const net=map.querySelector('.net91')
+ if(!net)return
+ makeTracks91(net)
+ if(window.ResizeObserver){
+  let last=[net.clientWidth,net.clientHeight].join(',')
+  observer87=new ResizeObserver(()=>{
+   const now=[net.clientWidth,net.clientHeight].join(',')
+   if(last!==now){last=now;makeTracks91(net)}
+  })
+  observer87.observe(net)
+ }
+ const l=map.querySelector('#routeLesson91'),f=map.querySelector('#routeType91')
+ if(l)l.onchange=()=>{filter91='';pickPoint(bank.find(q=>q.lesson===Number(l.value)),false);map.querySelector('#routeLesson91')?.focus({preventScroll:true})}
+ if(f)f.onchange=()=>{filter91=f.value;pickPoint(bank.find(q=>q.lesson===p.lesson&&(!filter91||q.branch===filter91)),false);map.querySelector('#routeType91')?.focus({preventScroll:true})}
+ if(label91){map.querySelector(label91)?.focus({preventScroll:true});label91=''}
+ const highlight=e=>{
+  const hit=e.target.closest('[data-stop91]')
+  for(const seg of net.querySelectorAll('g.seg91'))seg.classList.toggle('lit91',!!hit&&seg.classList.contains('seg91-'+hit.dataset.stop91))
+ }
+ net.addEventListener('pointerover',highlight);net.addEventListener('focusin',highlight)
+ net.addEventListener('pointerleave',()=>highlight({target:net}))
+ net.addEventListener('focusout',()=>highlight({target:net}))
+ net.onkeydown=e=>{
+  if(!['ArrowRight','ArrowLeft'].includes(e.key))return
+  e.preventDefault();label91='.hub91';pickPoint(direction91(e.key==='ArrowRight'?1:-1),false)
+ }
+}
+function showCard91(){
+ const detail=map.querySelector('.card87')
+ if(detail)detail.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+function event91(key,k,target){
+ if(key==='detail91'){showCard91();return true}
+ if(key==='routeDo91'){station88.openPoint(p,teacher?'design':'lib');return true}
+ if(key==='mode91'){
+  mode91=target.dataset.at.split(':')[1];filter91='';label91='.toggle91 .on';draw();return true
+ }
+ if(key==='group'){
+  label91='.routes91 .now91'
+  pickPoint(bank.find(x=>row87(x)===group()[k]),false);return true
+ }
+ if(key==='p'&&target.closest('.net91'))label91='.hub91'
+ return false
+}
+
+
 function answers(){
  if(!order.has(p.i)){
   const arr=[p.key,p.b,p.c]
@@ -51,38 +214,27 @@ function card(){
  const pointTask='<div class="tryHead"><b>练一练</b>'+btn('speak','▷ 听英文','inline')+'</div><div class="example" lang="en">'+esc(p.q)+'</div><div id="practice87">'+answers()+'</div>'
  return '<div class="card87"><div class="origin"><span>'+esc(syllabus)+'</span>'+btn('cross',lens?'对应知识点 ↗':p.lens+' ↗','inline')+'</div>'+
  (lens?case89(n):details)+
- pointTask+(lens?'':mission)+
+ '<div class="operate91">'+(teacher?btn('prep','用这点备课','solid'):'')+btn('questions',teacher?'按此出题':'我想练这点',teacher?'soft':'solid')+btn('ask',teacher?'问启程 ↗':'问 AI 老师 ↗','soft')+'</div>'+pointTask+(lens?'':mission)+
  (teacher&&info?'<div class="proof">'+esc(info)+'</div>':'')+
- '<div class="actions">'+btn('back','↑ 图谱','inline back87')+(teacher?btn('prep','用这一点备课','solid'):'')+btn('questions',teacher?'按此出题':'我想练这点','soft')+btn('ask',teacher?'问启程 ↗':'问 AI 老师 ↗',teacher?'soft':'solid')+btn('next','下一点 →','inline')+'</div><div id="say87" role="status"></div></div>'
+ '<div class="actions">'+btn('back','↑ 图谱','inline back87')+btn('prior91','← 上一点','inline')+btn('next','下一点 →','inline')+'</div><div id="say87" role="status"></div></div>'
 }
 let observer87
 function draw(focus=false){
  if(!map?.isConnected)return
  const notes=teacher?'统计取自关联任务。未单独评分的知识点不推算掌握率。':'图中练习仅供自测，本次正确作答会显示 ✓，不计入平时分。'
- map.innerHTML='<div class="tools"><div class="modes">'+tabBtn('lang','知识图谱',!lens&&!older)+tabBtn('values','课程思政',lens&&!older)+(bridge?btn('old','按课次看',older?'on':'','data-mode87="old"'):'')+'</div><div class="search"><input type="search" id="find87" aria-label="搜索知识点或育人主题" placeholder="搜索知识点、课次或主题" autocomplete="off" maxlength="45"><div id="hits87" hidden></div></div></div>'+
+ map.innerHTML='<div class="tools"><div class="modes">'+tabBtn('lang','知识图谱',!lens&&!older)+tabBtn('values','课程思政',lens&&!older)+(bridge?btn('old','单元总览',older?'on':'','data-mode87="old"'):'')+'</div><div class="search"><input type="search" id="find87" aria-label="搜索知识点或育人主题" placeholder="搜索知识点、课次或主题" autocomplete="off" maxlength="45"><div id="hits87" hidden></div></div></div>'+
  (older?'':'<div class="body87">'+graph()+'<aside>'+card()+'</aside></div><div class="foot87">'+notes+'</div>')
  if(bridge)bridge.old(older)
  observer87?.disconnect()
- const area=map.querySelector('.branches')
- if(area){
-  const adjust=()=>{
-   const h=area.getBoundingClientRect()
-   if(!h.width||!h.height)return
-   const mid=el=>{const r=el.getBoundingClientRect();return 100*(r.y+r.height/2-h.y)/h.height}
-   const from=mid(area.querySelector('.chosen')),nodes=area.querySelectorAll('.cluster')
-   area.querySelectorAll('svg.lines87 path').forEach((path,i)=>{const to=mid(nodes[i]);path.setAttribute('d','M0 '+from+' C60 '+from+' 46 '+to+' 110 '+to)})
-  }
-  adjust()
-  if(window.ResizeObserver){observer87=new ResizeObserver(adjust);observer87.observe(area)}
- }
- map.querySelector('#find87').oninput=search87
- if(focus&&map.clientWidth<=900)map.querySelector('aside')?.scrollIntoView({block:'start'})
+ mountRail91()
+map.querySelector('#find87').oninput=search87
+ if(focus&&map.clientWidth<=900)showCard91()
 }
 function search87(e){
  const text=e.target.value.trim().toLowerCase(),hits=map.querySelector('#hits87')
  hits.hidden=!text
  if(!text)return
- const xs=bank.filter(x=>[x.name,x.branch,x.lens,x.sub,x.q,x.challenge,x.rule,x.lesson===14?'职业选择 第十四课':'' ,'第'+x.lesson+'课'].some(z=>z.toLowerCase().includes(text)))
+ const xs=bank.filter(x=>[x.name,x.branch,lesson91[x.lesson],x.lens,x.sub,x.q,x.challenge,x.rule,x.lesson===14?'职业选择 第十四课':'' ,'第'+x.lesson+'课'].some(z=>z.toLowerCase().includes(text)))
  hits.innerHTML=xs.map(x=>btn('p:'+x.i,'<b>'+esc(x.name)+'</b><small>第'+x.lesson+'课 · '+x.lens+'</small>')).join('')||'<p>换个词试试，例如“被动”或“服务”。</p>'
 }
 function pickPoint(n,focus=true){
@@ -95,17 +247,17 @@ function attach(area,api){
  if(api){
   if(!chosen||p.t!==api.t)p=bank.find(x=>x.t===api.t&&x.name==='一般将来时被动')||bank.find(x=>x.t===api.t)||p
  }
- map=start(area);draw()
+ map=start(area);start91();draw()
  map.addEventListener('keydown',e=>{if(e.key==='Escape')map.querySelector('#hits87').hidden=true;if(e.key==='Enter'&&e.target.id==='find87')map.querySelector('#hits87 button')?.click()})
  map.addEventListener('focusout',e=>{if(!e.relatedTarget?.closest('.search')){const list=map.querySelector('#hits87');setTimeout(()=>{if(list&&!list.getRootNode()?.activeElement?.closest('.search'))list.hidden=true},180)}})
  map.addEventListener('click',e=>{
   const target=e.target.closest('[data-at]');if(!target)return
   const [key,num]=target.dataset.at.split(':'),k=+num
   if(['lang','values','cross','old'].includes(key)){older=key==='old';lens=key==='cross'?!lens:key==='values';draw();if(key==='cross'&&map.clientWidth<=900)map.querySelector('.tools').scrollIntoView({block:'start'});return}
-  if(key==='group')pickPoint(bank.find(x=>row87(x)===group()[k]),false)
-  if(key==='p')pickPoint(bank[k])
-  if(key==='next'){const xs=bank.filter(x=>row87(x)===row87(p));pickPoint(xs[(xs.indexOf(p)+1)%xs.length])}
-  if(key==='pick'){checked.set(p.i,order.get(p.i)[k]);map.querySelector('#practice87').innerHTML=answers();map.querySelector('.points .current').textContent=(checked.get(p.i)===p.key?'✓ ':'')+p.name;animate(checked.get(p.i)===p.key?'cheer':'think')}
+  if(event91(key,k,target))return
+  if(key==='p')pickPoint(bank[k],!target.closest('.net91'))
+  if(key==='next'||key==='prior91')pickPoint(direction91(key==='next'?1:-1))
+  if(key==='pick'){checked.set(p.i,order.get(p.i)[k]);map.querySelector('#practice87').innerHTML=answers();for(const q of map.querySelectorAll('[data-label91="'+p.i+'"]'))q.textContent=(checked.get(p.i)===p.key?'✓ ':'')+p.name;animate(checked.get(p.i)===p.key?'cheer':'think')}
   if(key==='back')map.querySelector('.tools').scrollIntoView({block:'start'})
   if(key==='prep'||key==='questions')station88.openPoint(p,key==='prep'?'design':'lib')
   if(key==='ask')talk(true)
@@ -135,6 +287,13 @@ function plan(x,advice=''){
 
 
 let paintSeq=0;function startRail88(){
+if(teacher)document.getElementById('desk-host')?.addEventListener('comparison-design91',event=>{
+ const t=event.detail
+ if(opened88||!t||t.c!==teacherAPI.read().c||!bank[t.i]||typeof t.prompt!=='string')return
+ initial89={i:t.i,k:'design',brief91:t.prompt.slice(0,140)}
+ init()
+})
+
 const {routes,matchClass,zones,day,skills,basic,plan}=(()=>{const module={};'use strict'
 const routes=[{"name":"机车车辆","place":"机车实训库","title":"带访客认识机车","en":"RAIL WORKSHOP","anchor":"机车","desc":"接待来访学生，介绍展车和检修工具。","questions":[{"stem":"Could you show me the cab?","opts":["Of course. This way, please.","Yes, I could yesterday.","At nine o'clock."],"key":0,"why":"请求带路时，先答应再指路。","skill":"oral"},{"stem":"The driver ___ in the cab.","opts":["sits","sit","sitting"],"key":0,"why":"单数主语 driver 用 sits。","skill":"grammar"},{"stem":"Two wheels and one axle make a ___.","opts":["wheelset","wrench","helmet"],"key":0,"why":"找 two wheels 和 axle 这两个部件。","skill":"grammar"},{"stem":"The models ___ in the hall tomorrow.","opts":["will be displayed","will display them","are displaying"],"key":0,"why":"模型被展出，tomorrow 提示将来时。","skill":"grammar"},{"stem":"Access to the cab is restricted to staff. Who can enter?","opts":["Employees","All passengers","Anyone with a ticket"],"key":0,"why":"be restricted to 限于，staff 与 employees 同义。","skill":"reading"},{"stem":"The diagram helps visitors distinguish the brake ___ the wheel.","opts":["from","against","by"],"key":0,"why":"distinguish A from B 区分两者。","skill":"grammar"},{"stem":"The exhibit was retained for its historical significance rather than its mechanical efficiency. Why keep it?","opts":["Its value as a record of the past","Its superior performance","Its low operating cost"],"key":0,"why":"rather than 后的理由被排除，significance 在此指价值。","skill":"reading"},{"stem":"Had the label been clearer, visitors ___ the axle for a rail.","opts":["would not have mistaken","did not mistake","will not mistake"],"key":0,"why":"Had 提前表示与过去事实相反的假设，主句用 would have done。","skill":"grammar"}],"words":[{"en":"locomotive","cn":"机车","line":"This locomotive pulls a freight train."},{"en":"wheelset","cn":"轮对","line":"A wheelset has two wheels on one axle."},{"en":"brake","cn":"制动器","line":"The brake slows the train down."},{"en":"wrench","cn":"扳手","line":"I need a wrench for this nut."},{"en":"cab","cn":"驾驶室","line":"The driver sits in the cab."},{"en":"helmet","cn":"安全帽","line":"Visitors wear a helmet in the workshop."}]},{"name":"车站运营","place":"柳州站模拟服务台","title":"帮旅客顺利换乘","en":"PASSENGER SERVICE","anchor":"运营","desc":"听清需求，用准确、礼貌的英语帮助旅客。","questions":[{"stem":"Where can I leave my bag?","opts":["At the luggage desk.","Next Tuesday.","A single ticket."],"key":0,"why":"Where 问地点，bag 对应 luggage。","skill":"oral"},{"stem":"Please show ___ your ticket.","opts":["me","my","I"],"key":0,"why":"show 后接人称代词宾格。","skill":"grammar"},{"stem":"Boarding closes at 14:20, ten minutes before departure. When does the train leave?","opts":["14:30","14:10","14:20"],"key":0,"why":"先停止检票，再过十分钟发车。","skill":"reading"},{"stem":"Could you tell me where the east exit ___?","opts":["is","does","be"],"key":0,"why":"间接问句用陈述语序，the east exit 为单数。","skill":"grammar"},{"stem":"The revised timetable takes effect on Monday. What should passengers do on Sunday?","opts":["Follow the old timetable","Use the new timetable","Cancel all journeys"],"key":0,"why":"takes effect 表示开始生效，周日仍用原表。","skill":"reading"},{"stem":"Passengers are advised to allow extra time ___ the renovation.","opts":["due to","even though","because"],"key":0,"why":"空后为名词短语，due to 表示原因。","skill":"grammar"},{"stem":"Although the transfer requires a longer walk, it eliminates a lengthy wait. What is the trade-off?","opts":["More walking for less waiting","Less walking for a higher fare","A shorter walk but a longer wait"],"key":0,"why":"找出转折两侧分别增加与减少的量。","skill":"reading"},{"stem":"The announcement was deliberately concise to ___ confusion among connecting passengers.","opts":["minimize","justify","amplify"],"key":0,"why":"concise 表示简明，目的是尽量减少混淆。","skill":"grammar"}],"words":[{"en":"platform","cn":"站台","line":"Our train leaves from Platform 3."},{"en":"ticket","cn":"车票","line":"May I see your ticket, please?"},{"en":"luggage","cn":"行李","line":"Please keep your luggage with you."},{"en":"escalator","cn":"自动扶梯","line":"The escalator goes up to the hall."},{"en":"timetable","cn":"时刻表","line":"The new timetable starts on Monday."},{"en":"exit","cn":"出口","line":"Take the east exit for the bus stop."}]},{"name":"通信信号","place":"信号实训室","title":"为信号展做双语讲解","en":"SIGNAL LAB","anchor":"信号","desc":"向访客说明展示设备的名称与用途。","questions":[{"stem":"Can you hear me on the radio?","opts":["Yes, loud and clear.","Yes, I see a map.","It is a light."],"key":0,"why":"loud and clear 表示听得很清楚。","skill":"oral"},{"stem":"Three lights ___ on the model.","opts":["are","is","am"],"key":0,"why":"复数主语用 are。","skill":"grammar"},{"stem":"Which device receives radio signals?","opts":["An antenna","A ticket","A toolbox"],"key":0,"why":"receive 表示接收，识别设备用途。","skill":"reading"},{"stem":"The screen stopped ___ the map during the demonstration.","opts":["showing","showed","to showing"],"key":0,"why":"stop doing 表示停止正在做的事。","skill":"grammar"},{"stem":"The display is intended to illustrate how signals work. What is its purpose?","opts":["To explain a process","To sell train tickets","To measure passenger numbers"],"key":0,"why":"illustrate 在这里指用演示说明原理。","skill":"reading"},{"stem":"The more clearly you label the cables, ___ it is to identify them.","opts":["the easier","the easiest","easier than"],"key":0,"why":"the more … the easier … 构成比较级关联句。","skill":"grammar"},{"stem":"The simulation reproduces the appearance of the equipment but omits operational details. What is its limitation?","opts":["It cannot demonstrate every operating step.","It shows no physical features.","It replaces practical training."],"key":0,"why":"omits 表示省略，外观相似并不代表功能完整。","skill":"reading"},{"stem":"The presenter drew an analogy between signals and traffic lights to make an abstract concept more ___.","opts":["accessible","ambiguous","arbitrary"],"key":0,"why":"借助熟悉事物类比是为了便于理解。","skill":"grammar"}],"words":[{"en":"signal","cn":"信号机","line":"This model signal has three lights."},{"en":"radio","cn":"对讲机","line":"The guide speaks into a radio."},{"en":"antenna","cn":"天线","line":"An antenna receives radio signals."},{"en":"cable","cn":"电缆","line":"This cable connects the two devices."},{"en":"screen","cn":"显示屏","line":"The screen shows a station map."},{"en":"switch","cn":"开关","line":"The red switch is part of the model."}]},{"name":"铁路工程","place":"测绘实训场","title":"讲解一条新线路","en":"RAIL ENGINEERING","anchor":"铁工","desc":"和伙伴核对线路图，为参观者指出沿线设施。","questions":[{"stem":"Does this bridge cross the river?","opts":["Yes, it does.","Yes, it has.","Yes, we are."],"key":0,"why":"Does 引导一般疑问句，主语换成 it。","skill":"oral"},{"stem":"The train goes ___ a tunnel.","opts":["through","between","during"],"key":0,"why":"穿过内部空间用 through。","skill":"grammar"},{"stem":"A tour begins at 9:40 and lasts 25 minutes. When does it end?","opts":["10:05","9:55","10:15"],"key":0,"why":"40 加 25 为 65 分钟，需向小时进位。","skill":"reading"},{"stem":"The map ___ by our team last week.","opts":["was drawn","drew","is drawing"],"key":0,"why":"地图被绘制，last week 提示一般过去时。","skill":"grammar"},{"stem":"The proposed line bypasses the city center. What does it do?","opts":["Goes around the center","Stops in the center","Ends at the city hall"],"key":0,"why":"bypass 作动词表示绕过。","skill":"reading"},{"stem":"The route was revised to reduce its impact ___ nearby villages.","opts":["on","for","with"],"key":0,"why":"impact on 表示对某事物的影响。","skill":"grammar"},{"stem":"The shorter alignment would save time but entail considerable excavation. What is the concern?","opts":["Extensive digging would be required.","The route would be longer.","The survey would become unnecessary."],"key":0,"why":"entail 指必然涉及，excavation 指挖掘。","skill":"reading"},{"stem":"Only after comparing both maps ___ the discrepancy in scale.","opts":["did we notice","we noticed","had we notice"],"key":0,"why":"Only 加时间状语置于句首，主句用部分倒装。","skill":"grammar"}],"words":[{"en":"bridge","cn":"桥梁","line":"The bridge crosses the Liujiang River."},{"en":"tunnel","cn":"隧道","line":"The train goes through a tunnel."},{"en":"rail","cn":"钢轨","line":"A steel rail supports the wheels."},{"en":"sleeper","cn":"轨枕","line":"A sleeper holds the rails in place."},{"en":"tripod","cn":"三脚架","line":"The instrument sits on a tripod."},{"en":"map","cn":"地图","line":"Mark the bridge on the map."}]},{"name":"汽车与新能源","place":"绿色交通展厅","title":"介绍绿色出行","en":"CLEAN ENERGY","anchor":"储能技术","desc":"在校园开放日解释展品用途，比较绿色出行方案。","questions":[{"stem":"What does a battery store?","opts":["Energy.","Tickets.","Passengers."],"key":0,"why":"store 作动词时表示储存。","skill":"oral"},{"stem":"This is ___ electric car.","opts":["an","a","two"],"key":0,"why":"electric 以元音音素开头。","skill":"grammar"},{"stem":"The charging area is open from 8 a.m. to 6 p.m. How long is it open?","opts":["Ten hours","Eight hours","Six hours"],"key":0,"why":"把 6 p.m. 换成 18 点再相减。","skill":"reading"},{"stem":"The panel is used ___ electricity.","opts":["to produce","produce","produced"],"key":0,"why":"be used to do 表示被用来做某事。","skill":"grammar"},{"stem":"The car can travel up to 400 km on a single charge. What does the figure indicate?","opts":["Its maximum range per charge","Its average speed","Its charging time"],"key":0,"why":"up to 表示上限，range 在此指续航里程。","skill":"reading"},{"stem":"The team aims to reduce energy ___ without affecting performance.","opts":["consumption","consume","consuming it"],"key":0,"why":"energy consumption 是名词搭配，意为能耗。","skill":"grammar"},{"stem":"A lower purchase price does not necessarily translate into lower lifetime costs. What is implied?","opts":["Long-term expenses also matter.","Price alone determines total cost.","Maintenance is always free."],"key":0,"why":"not necessarily 表示未必，区分购置成本与全周期成本。","skill":"reading"},{"stem":"The benefits of storage become particularly ___ when supply fluctuates.","opts":["apparent","irrelevant","negligible"],"key":0,"why":"供给波动时，储能的优势更为明显。","skill":"grammar"}],"words":[{"en":"battery","cn":"电池","line":"The battery stores energy."},{"en":"charger","cn":"充电器","line":"This charger is for an electric car."},{"en":"solar panel","cn":"太阳能板","line":"The solar panel produces electricity."},{"en":"electric car","cn":"电动汽车","line":"This electric car runs on battery power."},{"en":"plug","cn":"插头","line":"The plug is next to the charger."},{"en":"wind turbine","cn":"风力发电机","line":"A wind turbine turns wind into electricity."}]},{"name":"智能制造","place":"智能制造工坊","title":"协作完成展台布置","en":"SMART FACTORY","anchor":"机电","desc":"与搭档清点展具并用英语交接任务。","questions":[{"stem":"Where are the tools?","opts":["In the toolbox.","At seven.","Three boxes."],"key":0,"why":"Where 问位置，in 表示在里面。","skill":"oral"},{"stem":"The robot arm ___ a box.","opts":["lifts","lift","lifting"],"key":0,"why":"主语 arm 是单数。","skill":"grammar"},{"stem":"Please put the boxes on the belt before noon. What is the deadline?","opts":["12:00 p.m.","12:00 a.m.","6:00 p.m."],"key":0,"why":"noon 是中午，midnight 是午夜。","skill":"reading"},{"stem":"The students finished ___ the control panel.","opts":["labeling","to label","label"],"key":0,"why":"finish 后用动名词。","skill":"grammar"},{"stem":"The demonstration has been put off until Friday. What happened?","opts":["It was postponed.","It was canceled.","It finished early."],"key":0,"why":"put off 表示推迟，活动仍计划举行。","skill":"reading"},{"stem":"Each gear must be checked ___ before the show.","opts":["carefully","careful","care"],"key":0,"why":"修饰 checked 用副词。","skill":"grammar"},{"stem":"Automation has shifted the focus from repetitive handling to process supervision. What is the new emphasis?","opts":["Monitoring the process","Repeating manual tasks","Removing every operator"],"key":0,"why":"from A to B 指出变化方向，supervision 表示监督。","skill":"reading"},{"stem":"The gains in output were partly offset by higher maintenance costs. What does offset mean?","opts":["Counterbalanced","Multiplied","Recorded"],"key":0,"why":"更高的维护成本抵消了部分产出收益。","skill":"reading"}],"words":[{"en":"robot arm","cn":"机械臂","line":"The robot arm lifts a small box."},{"en":"gear","cn":"齿轮","line":"A gear has teeth around its edge."},{"en":"motor","cn":"电动机","line":"The motor drives the fan."},{"en":"control panel","cn":"控制面板","line":"The control panel has three buttons."},{"en":"conveyor belt","cn":"传送带","line":"The conveyor belt moves boxes."},{"en":"toolbox","cn":"工具箱","line":"Our tools are in the toolbox."}]},{"name":"人工智能","place":"智能巡检体验馆","title":"解说无人机影像","en":"SMART INSPECTION","anchor":"无人机","desc":"看懂图像采集设备，向来访同学解释技术与隐私。","questions":[{"stem":"What can take photos from the air?","opts":["A drone.","A keyboard.","A headset."],"key":0,"why":"from the air 指从空中。","skill":"oral"},{"stem":"There ___ a camera on the desk.","opts":["is","are","am"],"key":0,"why":"there be 后为单数 a camera。","skill":"grammar"},{"stem":"Please save the image before you close the file. What should you do first?","opts":["Save the image","Close the file","Print a report"],"key":0,"why":"before 表明动作先后。","skill":"reading"},{"stem":"We use a keyboard ___ file names.","opts":["to type","typed","type"],"key":0,"why":"不定式说明使用键盘的目的。","skill":"grammar"},{"stem":"Access to the photos requires permission. What must you obtain first?","opts":["Approval","A new camera","A printed copy"],"key":0,"why":"permission 与 approval 在此均指许可。","skill":"reading"},{"stem":"The sensor is capable of ___ movement.","opts":["detecting","detect","detected"],"key":0,"why":"of 是介词，后接动名词。","skill":"grammar"},{"stem":"The system flags unusual patterns, leaving the final judgment to a human reviewer. What is its role?","opts":["Assisting human assessment","Replacing human judgment","Certifying all results"],"key":0,"why":"现在分词短语说明最终判断仍由人作出。","skill":"reading"},{"stem":"A larger dataset may improve accuracy, provided that it is ___.","opts":["representative of real conditions","unrelated to the task","entirely duplicated"],"key":0,"why":"provided that 引出条件，数据要能代表实际情况。","skill":"grammar"}],"words":[{"en":"drone","cn":"无人机","line":"A drone takes photos from the air."},{"en":"camera","cn":"相机","line":"The camera records an image."},{"en":"sensor","cn":"传感器","line":"The sensor detects movement."},{"en":"chip","cn":"芯片","line":"The chip processes data."},{"en":"keyboard","cn":"键盘","line":"Type the file name on the keyboard."},{"en":"headset","cn":"耳麦","line":"Use a headset for the online meeting."}]},{"name":"酒店服务","place":"实训酒店前台","title":"接待外地访客","en":"HOSPITALITY","anchor":"酒店","desc":"听懂入住需求，向客人说明房间和服务信息。","questions":[{"stem":"May I help you with your bag?","opts":["Yes, please.","At six.","Room 302."],"key":0,"why":"接受帮助可说 Yes, please。","skill":"oral"},{"stem":"Your room is ___ the fifth floor.","opts":["on","at","under"],"key":0,"why":"在某一楼层用 on。","skill":"grammar"},{"stem":"Breakfast ends at 9:30. Which time is too late?","opts":["9:45","9:00","8:50"],"key":0,"why":"too late 表示已过截止时间。","skill":"reading"},{"stem":"Would you mind ___ the form?","opts":["filling in","fill in","to fill in"],"key":0,"why":"mind 后接动名词，fill in 表示填写。","skill":"grammar"},{"stem":"A complimentary shuttle runs every half hour. What does complimentary mean here?","opts":["Free of charge","Fully booked","For staff only"],"key":0,"why":"服务语境中 complimentary 表示免费的。","skill":"reading"},{"stem":"Please let us know in advance ___ you need a late arrival arrangement.","opts":["if","unless","despite"],"key":0,"why":"如果有需要就提前告知，用 if 引导条件从句。","skill":"grammar"},{"stem":"Late checkout is subject to availability and cannot be guaranteed. What should the guest understand?","opts":["It depends on whether a room is available.","It is automatically included.","It is prohibited in every case."],"key":0,"why":"subject to 表示取决于，cannot be guaranteed 表示无法保证。","skill":"reading"},{"stem":"The clerk acknowledged the inconvenience without making a commitment beyond her authority. What did she do?","opts":["Recognized the problem without overpromising","Denied there was any problem","Guaranteed immediate compensation"],"key":0,"why":"acknowledge 表示承认，注意 without 对后半句的限制。","skill":"reading"}],"words":[{"en":"key card","cn":"房卡","line":"Use this key card to open your door."},{"en":"reception desk","cn":"前台","line":"The reception desk is on your left."},{"en":"suitcase","cn":"旅行箱","line":"May I help you with your suitcase?"},{"en":"elevator","cn":"电梯","line":"Take the elevator to the fifth floor."},{"en":"towel","cn":"毛巾","line":"Extra towels are in the bathroom."},{"en":"room service","cn":"客房送餐服务","line":"Room service ends at ten tonight."}]}]
 const zones=['启航区','B 级区','四级区','六级区']
@@ -177,6 +336,7 @@ document.body.append(host)
 const shadow=host.attachShadow({mode:'open'})
 shadow.innerHTML="<style>:host{--ink:#13383e;--muted:#547075;--teal:#006b61;--line:#dce7e4;--paper:#f5f8f6;font:15px/1.52 \"Microsoft YaHei UI\",\"PingFang SC\",Arial,sans-serif;color:var(--ink);display:none;position:fixed;inset:0;z-index:4000;background:var(--paper);text-align:left}\n*{box-sizing:border-box}button,select,input{color:inherit;font:inherit}button,a{border:0;padding:0;background:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,box-shadow .15s,transform .15s;font-weight:650}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f58b40;outline-offset:2px}button:disabled{cursor:default}button:disabled:not(.won,.option){opacity:.52}button:active:not(:disabled){transform:scale(.98)}h1,h2,h3,p{margin:0}h1,h2,h3,.question,.option,p{overflow-wrap:anywhere}h1{font-size:clamp(24px,2.75vw,40px);line-height:1.3;font-weight:800;letter-spacing:-.04em}h2{font-size:24px;line-height:1.45;letter-spacing:-.025em}h3{font-size:18px;line-height:1.55}small{display:flex;align-items:center;gap:6px;letter-spacing:.09em;font-size:12px;color:#24736e;font-weight:750;line-height:1.5}p{color:var(--muted);line-height:1.7;margin:6px 0}svg{flex-shrink:0}strong,.link,a{color:var(--teal)}\nmain{height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-padding:88px 0 72px}.max{width:min(1190px,93%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}.bar,.between,.heading,.brand,nav,.buttons,.account,.loc span{display:flex;align-items:center;gap:12px}.bar,.between,.heading{justify-content:space-between}.bar{min-height:78px}.brand{font-size:20px;gap:10px;line-height:1.28}.brand i,.x,.week i,.option i,.zones i{font-style:normal;display:inline-flex;align-items:center;justify-content:center}.brand i{width:45px;height:45px;border-radius:15px 15px 15px 4px;background:var(--teal);color:white}.brand small{font:700 10px/1.8 Arial;letter-spacing:.1em}.nav{font-size:15px;color:var(--muted);padding:12px 17px;border-radius:26px;white-space:nowrap}.nav.on,.nav:hover{background:#e4f4ef;color:#006257}.new{width:7px;height:7px;border-radius:50%;background:#fb7341}\n.main{padding-top:24px;padding-bottom:110px}.loc{margin-bottom:15px;font-size:14px;color:var(--muted)}.heading{margin:27px 0 14px}.heading small{font-family:Arial,\"Microsoft YaHei\",sans-serif;font-size:11px;letter-spacing:.14em}.primary,.light,.x,.tag,select{border-radius:13px;padding:11px 18px;line-height:1.5}.primary{color:white;background:var(--teal);box-shadow:0 5px 12px #00745d1a}.primary:hover:not(:disabled){background:#024d47}.light,.x,select{color:var(--ink);background:white;border:1px solid #d7e5e0}.x{height:41px;width:41px;padding:0;border-radius:50%}.light:hover,.x:hover{background:#effaf6}.tag{background:#e3f4ee;color:#06675c;border-radius:18px;font-size:13px;padding:8px 13px}.link{padding:5px 0;font-size:14px}.link:hover{text-decoration:underline}.buttons{flex-wrap:wrap}.center{justify-content:center}.box,.mini,.scene,.zones button,.pair{border:1px solid var(--line);background:white;border-radius:21px;box-shadow:0 4px 13px #163a351f,0 1px 2px #163a3506;box-shadow:0 4px 12px #143b3505}.box{padding:22px 25px}.heroRow,.split{display:grid;grid-template-columns:minmax(0,2.28fr) minmax(315px,1fr);gap:20px}.split{grid-template-columns:1.6fr 1fr;margin-top:20px}.split .heading{margin-top:2px}.hero{border-radius:24px;background:linear-gradient(120deg,#dbf7ed 3%,#d5f2eb 38%,#b4e3ed);position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;min-height:275px}.panorama{position:absolute;right:-2%;bottom:-1%;width:81%;height:103%;z-index:-2}.hero:before{content:\"\";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#d5f2eb 26%,#d5f2ebc9 37%,transparent 57%)}.heroCopy{padding:32px 4.5%;width:100%}.heroCopy small{color:#135955;font-size:12px}.heroCopy i{width:9px;height:9px;border-radius:50%;background:#f4783e;box-shadow:0 0 0 4px #f5784422;margin-right:5px}.heroCopy h1{margin:16px 0 7px;color:#083d40;font-size:clamp(26px,2.48vw,36px)}.heroCopy p{color:#295659}.heroCopy .buttons{margin-top:27px}.heroCopy .primary{background:#104746;padding:13px 23px}.ticket{border:1px solid #e0e8dd;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(155deg,#fff,#fffdf6);gap:10px}.ticket strong{font-size:12px;color:#965421;border-radius:10px;background:#fff0d6;padding:5px 10px}.stat b{font:700 44px/1.3 Arial;color:#074d49;letter-spacing:-.05em}.stat span{margin-left:16px;color:var(--muted);font-size:13px}.week{display:flex;justify-content:space-between;gap:3px}.week>div{display:grid;gap:5px;text-align:center;font-size:12px;color:#547675}.week i{width:31px;height:31px;background:#f0f5f2;border-radius:50%;font-weight:bold}.week i.marked{background:var(--teal);color:#fff}.week i.today{background:#fff7e2;box-shadow:inset 0 0 0 1px #ebb96f;color:#974519}.tear{border-bottom:1.5px dashed #d2dfdb;margin:6px -16px 0}.ticket .between span{font-size:13px;color:var(--muted)}\n.zones,.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.zones button{display:flex;align-items:flex-start;flex-direction:column;gap:3px;padding:21px 18px 20px 22px;position:relative;text-align:left;border-radius:17px}.zones b{font-size:19px}.zones span,.mini span{font-size:13px;color:var(--muted);font-weight:400}.zones i{position:absolute;top:18px;right:16px;font:700 12px Arial;border-radius:10px;width:29px;height:29px;color:#346757;background:#e5f1dd}.zones button:nth-child(2) i{background:#ceeee8}.zones button:nth-child(3) i{background:#e5ebff;color:#425c98}.zones button:nth-child(4) i{background:#ffeadc;color:#ac572a}.zones button.active{border-color:#10736b;background:#e9f7f2;box-shadow:inset 0 0 0 1px #10736b}.zones button.active i{background:var(--teal);color:white}.strip,.gallery,.wordList,.pairs{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.mini{display:flex;flex-direction:column;gap:1px;padding:8px 8px 13px;border-radius:17px;min-width:0;overflow:hidden}.mini b{font:700 18px/1.25 Arial;margin-top:9px;overflow-wrap:anywhere;max-width:100%}.picture{display:block;width:100%;border-radius:12px;max-height:178px}.mini .picture{height:110px}.gallery{grid-template-columns:repeat(4,1fr);gap:17px}.scene{display:block;padding:12px;text-align:left}.scene div{padding:13px 8px 4px}.scene h3{margin-top:4px}.scene p{font-weight:400;font-size:14px}.scene.chosen,.mini.chosen{border:2px solid #147769}.mini:hover,.scene:hover,.zones button:hover{transform:translateY(-2px);box-shadow:0 5px 12px #17443812}.right{align-self:end}.smart{background:linear-gradient(120deg,#103945,#195758);color:white;border:none;min-height:208px;display:grid;align-content:center;gap:6px}.smart .between{flex-wrap:wrap}.smart small,.smart .link{color:#a6e8de}.smart p{color:#ecfaf5;margin:2px 0}.smart h3{font-size:21px;margin-top:9px}.smart .tag{background:#ffdfa3;color:#443510}.smart .link{justify-content:flex-start}.assign{margin-top:18px;background:#fff3da}.assign small,.assign h3{color:#814d19}.notice,.info,.context,.why{background:#e1f5ec;color:#13544e;margin:0 0 14px;padding:11px 16px;border-radius:12px;font-size:14px}.notice,.incorrect{background:#ffefd8;color:#773c1b}.info{line-height:1.6}.lex{display:grid;grid-template-columns:1fr 1.5fr;align-items:center;gap:4%}.lex .picture{height:270px;max-height:280px}.lex h1{margin-top:12px;font-family:Arial}.lex .english{font-size:20px;color:var(--ink);margin:14px 0}.lex .buttons{margin-bottom:15px}.wordList{grid-template-columns:repeat(6,1fr);margin:20px 0}\n.smallMain{max-width:790px;margin:auto}.pairs{grid-template-columns:repeat(4,1fr);margin:17px auto}.pair{position:relative;height:120px;overflow:hidden;font:700 18px Arial;background:linear-gradient(130deg,#10424b,#176864);color:#b9f3d9}.pair small{position:absolute;top:10px;left:12px;color:#a9d9d4}.pair.flipped,.pair.won{background:white;color:var(--ink)}.pair.won{background:#e1f6ed;box-shadow:inset 0 0 0 2px #34968a}.pair .picture{height:94%;width:96%}.pair.won:after{content:\"✓\";position:absolute;right:4px;top:3px;font:bold 15px Arial;color:var(--teal)}\n.track{display:flex;gap:6px;margin-bottom:16px}.track i{background:#dae7e3;height:7px;border-radius:5px;flex:1}.track .right{background:#11877d}.track .wrong{background:#eb8348}.track .now{background:#e6b357}.quiz{padding:24px 34px}.quiz .picture,.mistake .picture{width:min(100%,280px);margin:10px auto 16px;height:155px}.question{margin:13px 0 22px;font-size:clamp(20px,2vw,25px);line-height:1.5}.option{display:flex;text-align:left;justify-content:flex-start;width:100%;gap:12px;margin-bottom:11px;border-radius:14px;padding:13px 16px;font-size:17px;border:1.5px solid #d6e3df;background:#fafcfa}.option i{border-radius:9px;width:30px;height:30px;background:#e5eeeb;font:bold 15px Arial;flex-shrink:0}.option:not(:disabled):hover,.yes{color:#066358;border-color:#309286;background:#e2f7ee}.option.no{color:#85461c;background:#fff1dd;border-color:#f8c38c}.quiz>.between:last-child{margin-top:18px}.context{display:flex;gap:8px;margin-top:16px}.finish{text-align:center;padding:40px}.finish small{justify-content:center;margin-bottom:12px}.finish .buttons{margin-top:15px}.score{font:800 52px Arial;color:var(--teal);margin:18px}.score span{font-size:22px}.mistake,.mail,.create,.draft,.finish{margin:18px auto}.mail h2,.draft h2{margin-top:10px}.mail button{margin-top:12px}.metric b{font-size:30px;letter-spacing:-.03em}.barline{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:14px}.barline i{height:9px;background:#e7efed;flex:1;border-radius:10px;overflow:hidden}.barline i span{display:block;background:#0e8a81;height:100%;border-radius:10px}.event{border-bottom:1px solid var(--line);padding:12px 0}.event:last-child{border:none}.event p{margin:0}.event b{white-space:nowrap}.create input{border:1px solid var(--line);border-radius:12px;width:100%;padding:13px}ol{padding-left:20px}li{margin:17px 0;line-height:1.7}footer{margin:30px auto;text-align:center;font-size:12px;color:#58736d}.loading{text-align:center;margin:80px auto}\n@media(max-width:1050px){.heroRow,.split{grid-template-columns:minmax(0,1.65fr) minmax(288px,1fr);gap:12px}.heroCopy{padding:23px}.heroCopy h1{font-size:26px}.heroCopy .buttons{margin-top:17px}.panorama{width:86%}.hero{align-items:flex-start;min-height:290px}.hero:before{background:linear-gradient(115deg,#d5f2eb 26%,#d5f2eb87 53%,transparent 64%)}.box{padding:17px}.nav{padding:11px}.zones button{padding:17px}.gallery{grid-template-columns:repeat(3,1fr)}.wordList{grid-template-columns:repeat(3,1fr)}}\n@media(max-width:830px){.max{width:94%}.bar{flex-wrap:wrap;gap:7px;padding:10px 0;min-height:0}nav{order:3;width:100%;justify-content:space-between;gap:3px}.nav{font-size:14px;padding:8px 11px;gap:4px}.zones,.gallery,.metrics{grid-template-columns:1fr 1fr;gap:9px}.heroRow,.split{grid-template-columns:1fr}.hero{align-items:center;min-height:244px}.panorama{width:70%}.heroCopy h1{font-size:28px}.heroCopy{padding:21px}.ticket{gap:4px}.stat b{font-size:29px}.week{margin:5px 0}.week>div{display:flex;align-items:center}.tear{margin-top:6px}.brand{font-size:17px}.brand i{width:38px;height:38px;border-radius:10px}.teachname{display:none}.main{padding-top:13px}.heading{margin:19px 0 12px}main{scroll-padding-top:123px}.lex{grid-template-columns:1fr 1.3fr}.lex .picture{height:190px}.pair{height:104px}.zone{padding:13px}}\n@media(max-width:590px){.max{width:calc(100% - 26px)}.account{gap:6px}.bar{padding:9px 0}.brand{gap:6px;font-size:16px}.brand small{font-size:8px}.light,.primary,select{font-size:14px;padding:10px 13px;gap:4px}.account .light{font-size:12px;padding:8px 11px}.x{width:34px;height:34px}.nav{font-size:13px;padding:8px 6px}.nav svg{width:16px}.loc{font-size:12px;gap:4px;flex-wrap:wrap}.loc span{gap:4px}.link{font-size:13px}.hero{align-items:flex-start;min-height:300px;background:linear-gradient(#d5f2eb,#c3e9e5)}.heroCopy{padding:20px}.heroCopy h1{margin:8px 0 5px;font-size:26px}.heroCopy p{font-size:13px;margin:0}.heroCopy small{font-size:10px}.heroCopy .buttons{margin-top:14px;gap:7px}.heroCopy .primary{padding:10px 16px}.panorama{height:62%;width:109%;right:0}.hero:before{background:linear-gradient(180deg,#d5f2eb 24%,#d5f2eb80 46%,transparent 64%)}.ticket .between strong,.ticket .between small{font-size:11px}.ticket{position:relative;padding:13px 16px}.ticket .stat{font-size:12px}.week>div{display:grid;gap:3px}.week i{height:26px;width:26px}.week{margin:2px 0}.ticket .stat b{font-size:22px}.tear{margin:4px -7px 0}.box{border-radius:15px}.zones button{padding:12px 11px;gap:4px;border-radius:14px}.zones span{font-size:11px}.zones b{font-size:16px}.zones i{right:10px;top:9px;width:23px;height:23px}.heading small{font-size:10px}h2{font-size:20px}.info,.notice{font-size:12px;padding:8px 11px}.heading .link{font-size:12px}.strip,.gallery,.wordList,.pairs{gap:7px}.mini{padding:5px 4px 10px;border-radius:13px}.mini .picture{height:78px}.mini b{font-size:15px}.scene{padding:7px;border-radius:13px}.scene p{font-size:12px;line-height:1.5}.scene div{padding:9px 4px}.scene h3{font-size:16px}.scene small{font-size:10px}.scene .picture{height:105px}.lex{grid-template-columns:1fr;gap:15px}.lex .picture{height:148px}.lex .english{font-size:17px;margin:8px 0}.lex p{font-size:13px}.lex .buttons,.buttons{gap:7px}.account .light svg,.option .yes svg{display:none}.pairs{grid-template-columns:repeat(3,1fr)}.pair{font-size:14px;height:82px;border-radius:13px}.pair small{top:6px;left:6px;font-size:10px}.quiz,.metric,.smart,.finish{padding:16px}.question{font-size:19px}.option{font-size:15px;padding:10px}.quiz .picture{height:125px}.quiz .between,.create .between{flex-wrap:wrap;gap:6px}.metric b{font-size:25px}.between .primary{white-space:nowrap}.assign{flex-wrap:wrap}.event{font-size:13px}.create .primary{width:100%}.metric p{font-size:13px}.split{margin-top:12px}.nav{flex:1}.nav:last-child{flex:1.15}.nav:first-child{flex:1.15}.nav svg{flex-shrink:1}.smart h3{font-size:18px}.ticket .between span{font-size:12px}}\n@media(max-width:380px){.nav svg{display:none}.heroCopy h1{font-size:23px}.week i{width:24px;height:24px}.hero{min-height:284px}.loc .link{font-size:12px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}\n\n.evidence{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(100deg,#d9f3e9,#e8f5fa);margin-bottom:14px}.evidence h3{margin-top:6px}.trend{margin-top:17px}.plot{display:flex;align-items:end;gap:12px;justify-content:space-between;padding:10px 0 0}.plot div{display:grid;justify-items:center;gap:6px;flex:1}.plot i{min-width:65%;background:linear-gradient(#209988,#79cab1);border-radius:6px}.plot small{font:600 12px Arial,sans-serif;letter-spacing:0}.plot span{font-weight:bold}.stage{display:grid;grid-template-columns:2fr 1fr;gap:25px;text-align:center;align-items:center}.stage aside{background:#eaf5f1;padding:26px;border-radius:21px}.stage img{width:min(100%,320px);display:block;margin:15px auto}.stage .picture{height:min(40vh,380px);max-height:380px;margin:14px auto}.stage h1{font-size:clamp(32px,4vw,62px)}.stage>div p{font-size:clamp(17px,2vw,28px);margin:12px auto 19px}\n@media(max-width:760px){.evidence{display:grid}.plot{gap:3px}.plot small{font-size:10px}.stage{grid-template-columns:1fr}.stage .picture{height:210px}.stage aside{padding:12px}.stage img{width:185px}.loc .buttons{flex-wrap:wrap}.loc .link{white-space:nowrap}.loc .light{font-size:12px;padding:6px 10px}}\n.picture{display:grid!important;place-items:center;overflow:hidden;background:#edf3f1;height:150px}\n.picture>span{display:block;aspect-ratio:1;height:100%;max-width:100%;max-height:100%;background-size:400% 300%;transform:scale(1.015)}\n.pair .picture>span,.mini .picture>span{width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;min-width:0}\n.mini .picture,.pair .picture{container-type:size}\n.mini .picture>span,.pair .picture>span{width:min(100cqh,100cqw)}\n.hero .photo89{position:absolute;right:0;top:50%;transform:translateY(-50%);width:max(64%,305px);z-index:-2}\n.hero:before{background:linear-gradient(95deg,#e2f1ed 34%,#e2f1ede8 45%,transparent 78%)}\n.ribbon89{background:#103a43;border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 26px;color:#b7dbd8;font-size:13px;margin:0 0 20px;flex-wrap:wrap}\n.ribbon89 b{display:block;color:white;font-size:21px;line-height:1.45}\n.ribbon89 small{color:#b3e6de}.sun89{background:#ffdc91;color:#342819;border-radius:12px;padding:12px 19px;font-weight:700}\n.tabs89{margin-bottom:24px}.tabs89 button{min-width:120px}\n.filters89{display:grid;gap:14px;grid-template-columns:1.1fr 1.8fr 1.25fr 1.1fr}\n.filters89 label,.editor89 label,.form89 label{color:#375955;font-size:14px;font-weight:600;display:grid;gap:6px;min-width:0}\n.filters89 select,.form89 select,.form89 input,.box input[type=search],textarea{font:inherit;font-size:15px;color:#123839;border:1px solid #c8d9d5;background:#f9fbfa;border-radius:10px;padding:11px;width:100%;min-width:0}\ntextarea{resize:vertical;line-height:1.65;font-weight:400;margin:8px 0}\n.form89,.strategy89,.editor89,details.box,.box+.box:not(.metric){margin:16px 0}\n.form89 input[type=file]{margin-bottom:2px}.item89{padding:13px;border-bottom:1px solid #dde8e5}\nsummary{cursor:pointer;font-weight:700}\n.strategy89,.split89{display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:center}\n.strategy89 aside,.preview89 aside{overflow:hidden;border-radius:12px}\n.editor89{scroll-margin-top:90px}.split89{grid-template-columns:1.3fr 1fr;margin:18px 0}\n.preview89{container-type:inline-size;display:flex;align-items:center;justify-content:space-between;padding:5%;border-radius:15px;gap:6%;aspect-ratio:16/9;overflow:hidden;margin-bottom:13px;background:#103651;color:#fff}\n.preview89>div{flex:1;min-width:0}.preview89 aside{width:39%;order:2}.preview89 small{font-size:1.9cqw;letter-spacing:.06em;color:inherit}.preview89 b{display:block;font-size:4.4cqw;margin:1.8cqw 0}.preview89 p{color:inherit;font-size:2.8cqw;white-space:pre-line;line-height:1.42;overflow-wrap:anywhere}\n.preview89.th1{background:linear-gradient(90deg,#155846 34%,#f2f8f4 34%);color:#155846}.preview89.th1 aside{order:0;width:29%}\n.preview89.th2{background:linear-gradient(180deg,#8b3f26 25%,#fff4e8 25%);color:#52311e;position:relative;padding-top:18%}.preview89.th2 small{display:none}.preview89.th2 b{position:absolute;top:3%;left:5%;color:white}.preview89.th2 p{background:white;padding:2cqw}\n@media(max-width:760px){.ribbon89{padding:15px;gap:12px;display:grid;grid-template-columns:repeat(3,1fr);font-size:12px}.ribbon89>div:first-child{grid-column:span 2}.ribbon89 b{font-size:17px}.ribbon89 button{font-size:13px;padding:10px}.filters89{grid-template-columns:1fr 1fr}.strategy89,.split89{grid-template-columns:1fr}.strategy89 aside{width:142px}.tabs89 button{min-width:0;font-size:13px;padding:9px}.form89,.editor89{padding:14px}.hero .photo89{width:100%;right:0;top:0;transform:none}.hero:before{background:linear-gradient(165deg,#e2f1ed 5%,#e2f1ede8 25%,transparent 72%)}.lex .picture>span{height:100%}}\n\n\n#me89{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 16px;background:#dceee7;border-radius:12px;margin-bottom:12px;color:#124e47;font-size:14px}#me89 a{color:#124e47;font-weight:700;margin-left:auto}#me89 small{font-size:12px;color:#3c6257}</style><main role=\"dialog\" aria-modal=\"true\" aria-label=\"柳铁英语实训站\"></main>"
 const app=shadow.querySelector('main'),el=s=>shadow.querySelector(s)
+const station91=document.createElement('style');station91.textContent=".phaseRail91{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;margin:18px 0 0;padding:0;background:transparent;isolation:isolate}\n.phaseRail91:before,.phaseRail91:after{content:\"\";position:absolute;left:8%;right:8%;height:2px;top:22px;background:#b4d3d8;z-index:-1}\n.phaseRail91:after{background:linear-gradient(90deg,transparent 35%,#03947f 47%,#f5b96b 54%,transparent 65%);background-size:300% 100%;animation:run91 6s linear infinite}\n.phaseRail91 button,.desk .hall69 .phaseRail91 button{white-space:normal;background:transparent;display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;padding:5px 0 12px;border:0;border-bottom:3px solid transparent;color:#617583;cursor:pointer;border-radius:0;line-height:1.45;transition:color .25s}\n.phaseRail91 button b{font-size:17px;letter-spacing:.04em}\n.phaseRail91 button i{display:grid;place-items:center;width:36px;height:36px;background:#e4f0f2;color:#356979;font:600 14px/1 Arial;border-radius:50%;border:3px solid #f7fbfb;box-shadow:0 0 0 1px #bcd7d8;transition:transform .25s}\n.phaseRail91 button:hover i{transform:translateY(-3px)}\n.phaseRail91 button[aria-pressed=true],.desk .hall69 .phaseRail91 button[aria-pressed=true]{color:#07635d;border-color:#09887b}\n.phaseRail91 button[aria-pressed=true] i{background:#046f67;color:white;box-shadow:0 0 0 1px #299e92,0 0 0 6px #27988812}\n.phaseRail91 button span{margin-left:10px;font-size:14px;font-weight:500;letter-spacing:0}\n@keyframes run91{from{background-position:100% 0}to{background-position:0 0}}\n@keyframes step91{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}\n@keyframes glow91{0%,100%{box-shadow:0 0 0 3px #3dc6a33a}50%{box-shadow:0 0 0 7px #3dc6a306}}\n@media(max-width:630px){.phaseRail91{gap:4px}.phaseRail91 button span{display:block;margin:0;padding:2px 0;font-size:12px}.phaseRail91 button b{font-size:15px}.phaseRail91 button,.desk .hall69 .phaseRail91 button{gap:6px;padding-bottom:6px}}\n@media(prefers-reduced-motion:reduce){.phaseRail91:after,.phaseRail91 *,.t91 *,.student91 *,.rail91 *,.ribbon89 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}\n:host{--paper:#f4f8f9;--ink:#123649;--line:#dbe7ea;--muted:#496575}\nheader{box-shadow:0 3px 16px #163c5106}header .brand>i{background:linear-gradient(145deg,#0d7d73,#103a51)}\n.ribbon89{background:linear-gradient(110deg,#0b3045,#10515b);box-shadow:0 9px 25px -15px #103d50ab;border-radius:16px}\n.ribbon89 b{font-variant-numeric:tabular-nums}\n#me89{border-left:3px solid #108677}\n.student91 .phaseRail91{display:grid;position:relative;inset:auto;width:auto;box-shadow:none;border:0;z-index:0;grid-template-columns:repeat(3,minmax(0,1fr));background:transparent;flex:none;border-bottom:1px solid #d6e6ea}\n.student91 .loc{padding:0;margin:15px 0}\n.student91 .hero{background:linear-gradient(90deg,#092739fa 1%,#0a3043cf 36%,transparent 93%),linear-gradient(0deg,#08263780,transparent 44%),url(/july-speaking-lab/yingqi/liujiang91.webp) 62% 57% / cover;box-shadow:0 11px 25px -16px #142f40b0;border-radius:21px}\n.student91 .heroCopy{animation:step91 .4s both;padding:26px 4.6%;max-width:100%}\n.student91 .heroCopy h1{font-size:clamp(26px,2.45vw,34px);color:white;margin:10px 0 6px}\n.student91 .heroCopy small{color:#a1efdd;letter-spacing:.12em}\n.student91 .heroCopy small i{background:#92f4d8;animation:glow91 2.4s infinite}\n.student91 .heroCopy p{color:#fff;margin:4px 0;font-size:15px;text-shadow:0 1px 3px #061f30a0}\n.student91 .heroCopy .buttons{margin-top:21px;gap:8px}\n.student91 .heroCopy button{font-size:14px;padding:10px 16px;border-radius:10px}\n.student91 .heroCopy .primary{background:#85efd5;color:#07363b}\n.student91 .heroCopy .light{background:#092c3ec2;color:white;border:1px solid #f0fffe87;backdrop-filter:blur(6px)}\n.student91 .ticket{border-color:#b9ddd8;background:linear-gradient(140deg,#f8fffc,#e3f3ef)}\n.student91 .hint91{font-size:13px;color:#526d79;margin:12px 0}\n.student91 .zone,.student91 .mini,.student91 .hero button,.tabs89 button{transition:box-shadow .22s,transform .22s}\n.student91 .zone:hover,.student91 .mini:hover,.student91 .hero button:hover,.tabs89 button:hover{transform:translateY(-2px);box-shadow:0 7px 19px #0924371c}\n.tabs89 button.primary{background:#103f50;color:white}.tabs89 .light{background:#e8f1f3}\n@media(max-width:650px){.student91 .hero{min-height:257px;background-position:65% 53%}.student91 .heroCopy{padding:22px 16px}.student91 .heroCopy h1{font-size:24px}.student91 .heroCopy p{font-size:14px}.student91 .heroCopy button{font-size:13px;padding:9px 11px}.student91 .loc{font-size:12px;gap:6px}.student91 .loc button{font-size:13px}.student91 .phaseRail91{padding:0}.student91 .heroCopy .buttons{margin-top:16px}.ribbon89{padding:14px 16px;gap:10px;margin-bottom:10px}}\n\n.student91 .hero:before{display:none}\n@media(max-width:640px){.student91 .hero{background-image:linear-gradient(105deg,#082538f5,#09273999 53%,#06162533),linear-gradient(0deg,#041d32b5,transparent 70%),url(/july-speaking-lab/yingqi/liujiang91.webp)}.student91 .heroCopy p{max-width:90%;text-shadow:0 1px 4px #011d2d}.student91 .heroCopy .light{background:#092f4599}}\n.student91 .phaseRail91 button{width:auto}.student91 .heroCopy{filter:none}";shadow.append(station91)
 const icon=(name,n=19)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+({
 train:'M4 15V6Q4 2 9 2H15Q20 2 20 6V15Q20 18 17 18H7Q4 18 4 15ZM4 10H20M12 3V10M8 14H8.1M16 14H16.1M8 18L4 22M16 18L20 22M7 21H17',
 home:'M3 11L12 3L21 11V21H15V14H9V21H3Z',
@@ -240,7 +400,8 @@ const newTask=()=>!teacher&&[data.notice,data.card].some(x=>x&&!data.completed[x
 function init(){
  if(opened88)return
  work=initial89?.k||'design';idea=''
- pick89=initial89?.i??(teacher?bank.find(x=>x.lesson===teacherAPI.history?.().l)?.i:undefined)??7
+ const ctx91=teacher&&teacherAPI.history?.(),match91=ctx91&&bank[[42,0,24,18,28,45,7,52,55,29,48,10,26,56][ctx91.t]]
+ pick89=initial89?.i??(teacher?(match91?.lesson===Number(ctx91.l)?match91.i:bank.find(x=>x.lesson===Number(ctx91.l))?.i):undefined)??7
  reset89();adopted89.clear();source89=[];current89=0
  returnFocus=document.activeElement
  opened88=true;host.style.display='block'
@@ -251,6 +412,7 @@ function init(){
 }
 function leave(){
  if(!opened88)return
+ closeDeck91()
  courseSummary89=null;personal89='';opened88=false;host.style.display='none';app.innerHTML='';qid++;busy='';msg='';quiz=round=review=pending=null
  document.body.style.overflow=prevOverflow;chatRoot.classList.remove('atStation')
  if(viewURL.get('view')==='rail'){const u=new URL(location.href);u.searchParams.delete('view');history.replaceState(null,'',u)}
@@ -269,7 +431,7 @@ async function call(kwargs){
 }
 const warn=e=>e.status?e.message:'网络繁忙，请稍后重试。'
 async function load(first){
- const epoch=++qid;idea=''
+ const epoch=++qid;idea=initial89?.brief91||''
  token=identity();c=teacher?teacherAPI.read().c:''
  data=empty();info='';msg='';auth=false;busy='home';tab='home';quiz=round=review=pending=null
  full()
@@ -285,7 +447,7 @@ async function load(first){
  if(teacher&&!auth&&!info)info='请先登录教师工作台。'
  route=data.rec?.route??data.route??1;zone=data.rec?.zone??1
  if(!teacher&&first&&viewURL.has('scene')&&routes[+viewURL.get('scene')]){route=+viewURL.get('scene');if(zones[+viewURL.get('zone')])zone=+viewURL.get('zone')}
- if(!teacher&&initial89)tab='self';initial89=null;focusWord=data.rec?.start||0;busy='';full()
+ if(teacher&&auth&&initial89?.project91){initial89=null;busy='';return project()}if(!teacher&&initial89)tab='self';initial89=null;focusWord=data.rec?.start||0;busy='';full()
  if(!teacher&&tab==='home'&&auth&&(data.count>0||data.rec.why.startsWith('根据以往'))&&(!data.card||data.card.day!==data.today))suggest(true)
 }
 function navTo(k){msg='';tab=k;full()}
@@ -313,13 +475,30 @@ function suggestPanel(){
  (fresh?button('ai',routes[a.route].name+'　·　'+zones[a.zone]+'　3 题 '+icon('go'),'link'):'')+
  (auth?'':'<small>登录后按个人错题生成加练</small>')+'</section>'
 }
+let phaseS91=0
+app.addEventListener('click',e=>{
+ const node=e.target.closest('[data-sphase91]')
+ if(!node||teacher||tab!=='home'||busy==='home')return
+ phaseS91=Number(node.dataset.sphase91)
+ full(true);el('#phaseS91-'+phaseS91)?.focus({preventScroll:true})
+})
 function home(){
  const r=res(),notice=data.notice
- return (auth?summary89():'')+stats89()+'<div class="between loc"><span>'+icon('pin',17)+'柳州铁道职业技术学院　/　'+esc(data.major||'专业英语')+'</span>'+button('scene',icon('map',17)+'换场景　'+pad(route+1)+' / 08','link')+'</div><div class="heroRow"><section class="hero">'+landscape()+'<div class="heroCopy"><small><i></i> 任务 '+pad(route+1)+'　 /　'+r.en+'</small><h1>'+r.title+'</h1><p>'+r.place+'　·　'+zones[zone]+'　·　5 题</p><div class="buttons">'+button('base','开始闯关 '+icon('go'),'primary')+button('words','先看图词','light')+'</div></div></section>'+ticket88()+'</div>'+
- heading('CHOOSE YOUR LEVEL','选择学习区',button('atlas','知识与思政图谱 '+icon('arrow',14),'link'))+rowZone()+
+ const phases=[
+ ['课前','预习图词','先听一遍，再把图和词配成对。','翻牌只作热身，完成闯关会更新个人练习记录。',button('words','听音看图词 '+icon('go'),'primary')+button('match','翻牌配对','light')+button('base','开始闯关','light')],
+ ['课中','跟班练习',notice?'接收老师发来的练习，做完查看解析。':'和同伴练一句专业英语，再试试 5 道情境题。','随堂初测与复测请扫老师投屏的二维码，个人闯关另记。',(notice?button('class',data.completed[notice.id]?'回顾班级任务':'进入班级任务 →','primary'):button('base','情境闯关 →','primary'))+button('inbox','看消息','light')+button('words','查词','light')],
+ ['课后','复习加练','查看待复习词，挑一个薄弱点再练。','成长足迹记录答对比例和待复习词，课程成绩单独查看。',button('growth','我的成长足迹 →','primary')+button('self','按知识点练','light')+(auth?button('recommend',busy==='ai'?'正在出题…':'DeepSeek 加练','light',busy==='ai'?'disabled':''):'')]
+ ],stage=phases[phaseS91]
+ return (auth?summary89():'')+stats89()+'<section class="student91">'+
+ '<nav class="phaseRail91" aria-label="学习阶段">'+phases.map(([k,v],i)=>'<button id="phaseS91-'+i+'" data-sphase91="'+i+'" aria-pressed="'+(i===phaseS91)+'"><i>0'+(i+1)+'</i><b>'+k+'<span>'+v+'</span></b></button>').join('')+'</nav>'+
+ '<div class="between loc"><span>'+icon('pin',17)+'柳州铁道职业技术学院　/　'+esc(data.major||'专业英语')+'</span>'+button('scene',icon('map',17)+'换场景　'+pad(route+1)+' / 08','link')+'</div>'+
+ '<div class="heroRow"><section class="hero"><div class="heroCopy"><small><i></i> '+pad(route+1)+'　 /　'+esc(r.en)+'</small><h1>'+esc(r.title)+'</h1><p>'+esc(r.place)+'　·　'+zones[zone]+'　·　5 题</p><p>'+stage[2]+'</p><div class="buttons">'+stage[4]+'</div></div></section>'+ticket88()+'</div>'+
+ '<div class="hint91">'+stage[3]+'</div>'+
  (notice?'<div class="box assign between"><div><small>本班教师任务　·　'+zones[notice.zone]+'</small><h3>'+esc(notice.title)+'</h3></div>'+button('class',data.completed[notice.id]?'已完成 · 回顾':'接收任务 →','primary')+'</div>':'')+
- '<div class="split"><section>'+heading('WORD LAB','专业图词',button('match',icon('game')+' 翻牌配对','link'))+'<div class="strip">'+r.words.slice(0,3).map((w,i)=>button('word:'+i,picture(route,i)+'<b>'+w.en+'</b><span>'+w.cn+'</span>','mini')).join('')+'</div></section><div class="right">'+suggestPanel()+'</div></div>'
+ heading('CHOOSE YOUR LEVEL','选择学习区',button('atlas','知识与思政图谱 '+icon('arrow',14),'link'))+rowZone()+
+ '<div class="split"><section>'+heading('WORD LAB','专业图词',button('match',icon('game')+' 翻牌配对','link'))+'<div class="strip">'+r.words.slice(0,3).map((w,i)=>button('word:'+i,picture(route,i)+'<b>'+w.en+'</b><span>'+w.cn+'</span>','mini')).join('')+'</div></section><div class="right">'+suggestPanel()+'</div></div></section>'
 }
+
 function scenes(){
  return heading('FIELD TRIPS','选一个专业场景',button('home','返回','light'))+'<div class="gallery">'+routes.map((r,i)=>button('route:'+i,picture(i,0)+'<div><small>0'+(i+1)+'　'+r.name+(i===data.route&&auth?' · 本专业':'')+'</small><h3>'+r.place+'</h3><p>'+r.desc+'</p></div>',route===i?'scene chosen':'scene')).join('')+'</div>'
 }
@@ -543,7 +722,7 @@ async function run89(mode,id){
  if(qid!==epoch||identity()!==token)return
  if(mode==='recommend'){data.card=r.card;busy='';return start('ai')}
  if(mode==='reuse'){data.draft=r.draft;msg='已取用题组，请检查后再推送。'}
- if(mode==='design'){lesson89=r;slide89=0}
+ if(mode==='design'){lesson89=prepareDeck91(r);slide89=0}
  if(mode==='ppt'){review89=r;slide89=0}
  }catch(e){if(epoch===qid)msg=warn(e)}
  finally{if(qid===epoch){busy='';full(!msg);if(!msg)el('.editor89')?.scrollIntoView({block:'start'})}}
@@ -576,48 +755,201 @@ function ppt89(){
  if(window.yqPPT52)return Promise.resolve(window.yqPPT52)
  return loadPpt89??=new Promise((ok,bad)=>{let s=document.createElement('script');s.src=base+'yingqi/rail-pptx-52.js?v=52.1';s.onload=()=>ok(window.yqPPT52);s.onerror=()=>{loadPpt89=null;bad(Error('课件组件未加载，请刷新。'))};document.head.append(s)})
 }
-let media89
-function sceneIndex89(i){return [0,1,2,3,4,5][i%6]}
-async function export89(slides,style,title){
- const lib=await ppt89(),ppt=new lib.PptxGenJS()
- ppt.layout='LAYOUT_WIDE';ppt.author='柳州铁道职业技术学院 · 公共英语';ppt.title=title
- const [,ink,paper,tint]=themes89[style]
- if(!media89){
- const img=new Image();img.src=base+'yingqi/pix4.webp';await img.decode()
- const art=new Image();art.src=base+'assets/yq-classroom-v1.webp';await art.decode()
+let media89,frame91=null,return91
+const stages91=[
+ ['任务导入','START','Find the problem.',2,0],
+ ['观察示范','NOTICE','Listen for the key words.',3,1],
+ ['易错辨析','CHECK','Choose and explain.',3,2],
+ ['同伴实训','PAIR WORK','Switch roles and try again.',5,3],
+ ['离堂检测','EXIT TICKET','Use it in a new situation.',2,4]
+]
+function stage91(i,count){return count===5?stages91[i]:['课堂活动','IN CLASS','Think. Share. Reflect.',2,i%6]}
+function prepareDeck91(pack){
+ if(pack.slides.length!==5)return pack
+ const slide=pack.slides[4],p=bank[pick89]
+ if(!pack.slides.some(x=>x.check)&&p){
+ const key=(p.i+1)%3,opts=[p.b,p.c];opts.splice(key,0,p.key)
+ slide.check={stem:p.q,opts,key,why:p.rule}
+ }
+ return pack
+}
+async function photos91(){
+ if(media89)return media89
+ const img=new Image();img.src=base+'yingqi/pix4.webp'
+ const art=new Image();art.src=base+'assets/yq-classroom-v1.webp'
+ await Promise.all([img.decode(),art.decode()])
  media89=Array.from({length:6},(_,n)=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=504
  if(n===1)canvas.getContext('2d').drawImage(art,(art.naturalWidth-art.naturalHeight)*.81,0,art.naturalHeight,art.naturalHeight,0,0,504,504)
  else canvas.getContext('2d').drawImage(img,n%2*512+4,Math.floor(n/2)*512+4,504,504,0,0,504,504)
- return canvas.toDataURL('image/jpeg',.94)})
+ return canvas.toDataURL('image/jpeg',.93)})
+ return media89
+}
+const cleanTitle91=title=>'柳铁英语_'+(String(title||'').replace(/[^一-龥a-zA-Z0-9]/g,'').slice(0,22)||'课堂活动')
+function own91(s){return String(s??'').trim()}
+function checkOK91(slide){
+ const a=slide.check
+ return !!(a&&Number.isInteger(a.key)&&a.key>=0&&a.key<3&&a.opts?.length===3&&a.opts.every(v=>own91(v))&&new Set(a.opts.map(x=>own91(x).toLowerCase())).size===3&&own91(a.stem)&&own91(a.why))
+}
+function page91(slide,i,count){
+ const [phase,kicker,cue,time,pic]=stage91(i,count)
+ const q={phase,kicker,cue,time,photo:slide.photo??pic,title:own91(slide.title),body:own91(slide.body),hint:own91(slide.hint),model:own91(slide.model)}
+ if(slide.check&&!slide.hideCheck&&checkOK91(slide))q.check={stem:slide.check.stem,opts:slide.check.opts.slice(),key:slide.check.key,why:slide.check.why}
+ return q
+}
+function warning91(slides){
+ if(slides.some(x=>!own91(x.title)||!own91(x.body)))return '请补全标题和学生投屏内容。'
+ if(slides.some(x=>x.check&&!x.hideCheck&&!checkOK91(x)))return '请补全互动题、三个不同的选项、答案与解析，或关闭本页互动题。'
+ return ''
+}
+function closeDeck91(){
+ if(!frame91)return
+ if(document.fullscreenElement===frame91)document.exitFullscreen?.().catch(()=>{})
+ frame91.remove();frame91=null;return91?.focus()
+}
+if(teacher)window.addEventListener('message',e=>{
+ if(!frame91||e.source!==frame91.contentWindow)return
+ if(e.data==='lesson91-close')closeDeck91()
+ if(e.data==='lesson91-size'){
+ if(document.fullscreenElement===frame91)document.exitFullscreen?.().catch(()=>{})
+ else frame91.requestFullscreen?.().catch(()=>{})
  }
- for(const [i,q] of slides.entries()){
- const slide=ppt.addSlide(),rect=(x,y,w,h,color)=>slide.addShape(ppt.ShapeType.rect,{x,y,w,h,fill:{color},line:{transparency:100}})
- const text=(value,x,y,w,h,fontSize,color,bold=false,align='left')=>slide.addText(value,{x,y,w,h,fontFace:'Microsoft YaHei',fontSize,margin:0,valign:'middle',paraSpaceAfter:5,fit:'shrink',color,bold,align})
- const photo=(x,y,d)=>slide.addImage({data:media89[sceneIndex89(i)],x,y,w:d,h:d})
- slide.background={color:style===0?ink:paper}
- const tag='LIUZHOU     /     RAIL ENGLISH     +     '+pad(i+1)
- if(style===0){
- photo(7.75,1.05,5.1);text(tag,.69,.58,7,.45,13,tint,true)
- text(q.title,.69,1.35,6.68,1.62,32,'FFFFFF',true);text(q.body,.69,3.13,6.65,3.37,23,'FFFFFF')
- }else if(style===1){
- rect(0,0,4.72,7.5,ink);photo(.37,1.56,3.98)
- text(tag,.39,.56,4,.52,12,tint,true);text(q.title,5.28,.88,7.38,1.55,31,ink,true);rect(5.28,2.73,1.18,.08,ink)
- text(q.body,5.28,3.12,7.36,3.35,23,'163D33')
+})
+async function present91(slides,theme,download){
+ const epoch=qid,deck=slides.map((x,i)=>page91(x,i,slides.length))
+ const image=await photos91()
+ if(epoch!==qid||!opened88||identity()!==token)return
+ const pictures=Object.fromEntries(deck.map(x=>[x.photo,image[x.photo]]))
+ const safe=JSON.stringify({slides:deck,theme,pictures}).replace(/</g,'\\u003c')
+ const html="<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'\">\n<title>英启未来 · 课堂放映</title>\n<style>\n*{box-sizing:border-box}body{margin:0;background:#f0f5f5;color:#122e39;font-family:\"Segoe UI\",\"Microsoft Yahei\",sans-serif;--ink:#103749;--mint:#86e0d5;--light:#d6efed;--warm:#ffd690}\nbody.jade{--ink:#174f44;--mint:#d0eb96;--light:#ebf4de;background:#f2f5ed}\nbody.clay{--ink:#823b2c;--mint:#ffe2b0;--light:#fbe6d4;background:#fcf4e8}\n#room{height:100dvh;max-width:1850px;padding:clamp(14px,2.1vw,36px) 3.2vw;margin:auto;display:flex;flex-direction:column;gap:2vh}\nheader,footer,nav,.bar,.reveal{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer,.bar{justify-content:space-between}\nheader{font-weight:700;color:var(--ink)}.kicker{font:700 14px/1.3 Arial;letter-spacing:.14em}.rail{display:flex;align-items:center;position:relative;flex:1;max-width:650px;margin:0 28px;gap:10px}\n.rail button{flex:1;background:#cad7d7;height:9px;min-height:0;padding:0;position:relative}.rail button.past{background:var(--ink)}.rail button.now{background:var(--ink);box-shadow:0 0 0 4px #fff}.rail button.now:after{content:'';height:14px;width:14px;display:block;position:absolute;top:50%;right:1px;transform:translateY(-50%);background:var(--warm);border:3px solid var(--ink);border-radius:50%}\nbutton{color:var(--ink);background:white;font:inherit;font-weight:650;font-size:clamp(15px,1.18vw,22px);min-height:44px;text-align:left;border:none;padding:10px 17px;border-radius:13px;cursor:pointer;transition:box-shadow .18s,transform .18s}\nbutton:hover:not([disabled]){box-shadow:0 5px 18px #102e3821;transform:translateY(-1px)}\nbutton:focus-visible{outline:3px solid #c27010;outline-offset:3px}button:disabled{opacity:.42;cursor:default}\nbutton.active,button.next{background:var(--ink);color:#fff}button[class=active]{box-shadow:0 0 0 3px var(--mint)}\nmain{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);overflow:auto;min-height:0;flex:1;background:white;border-radius:26px;box-shadow:0 14px 44px #173f4014}\nmain section{min-width:0;display:flex;flex-direction:column;justify-content:safe center;padding:clamp(22px,3.4vw,60px)}\naside{min-height:100%;background:var(--ink);position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:11%;gap:24px;color:#fff}\naside img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px}\naside p{font-size:clamp(14px,1.45vw,24px);line-height:1.5;margin:0;color:var(--mint);align-self:flex-start;font-weight:700}\naside b{display:block;font:600 .8em Arial;letter-spacing:.12em;color:#fff;margin-bottom:10px}\n.jade aside{order:-1}.jade main{grid-template-columns:minmax(230px,1fr) minmax(0,1.9fr)}.clay main{border-top:10px solid var(--ink)}\n.phase{color:var(--ink);font-weight:700;letter-spacing:.09em;font-size:clamp(14px,1.25vw,23px)}h1{font:700 clamp(30px,3.45vw,70px)/1.11 Georgia,\"Microsoft YaHei\",serif;color:var(--ink);letter-spacing:-.015em;margin:1.7vh 0 2.5vh}h1,.body,.response,.quiz,button{overflow-wrap:anywhere;white-space:pre-line}\n.body{font-size:clamp(21px,2.05vw,42px);line-height:1.45;margin:0}\n.response{font-size:clamp(19px,1.68vw,32px);line-height:1.48;padding:18px 22px;margin-top:20px;background:var(--light);border-left:6px solid var(--ink);border-radius:0 16px 16px 0}\n.response:empty{display:none}.response b{font-size:.8em;display:block;letter-spacing:.06em;margin-bottom:8px;color:var(--ink)}\n.quiz{font-size:clamp(19px,1.6vw,30px);margin:2.1vh 0 0}.answers{margin-top:12px;display:flex;gap:9px;flex-wrap:wrap}.answers button{background:#f2f6f6;font-size:clamp(16px,1.45vw,28px);display:flex;align-items:center;gap:12px;flex:1 1 auto}.answers em{font:700 .72em Arial;background:#fff;border-radius:8px;padding:6px}\n.answers .yes{background:#c7efdb;color:#085435}.answers .no{background:#ffe6d4;color:#803928}\nfooter{font-size:14px;color:#4e6266}.muted{font-size:13px;color:#49636c}.panel{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.reveal{margin-top:22px}\n.reveal button{background:var(--light)}.reveal .active{background:var(--ink)}[hidden]{display:none!important}\n@keyframes rise{from{opacity:0;transform:translateY(9px)}}@media(prefers-reduced-motion:no-preference){main section,aside img,.response:not(:empty){animation:rise .3s ease-out}}\n@media(min-width:761px) and (max-height:790px){main section{padding:2vw 2.8vw}.body{font-size:clamp(20px,1.85vw,31px)}h1{font-size:clamp(29px,3.1vw,48px);margin:10px 0}.reveal{margin-top:12px}.response{padding:12px 15px;margin-top:10px}#room{gap:12px}aside{padding:8%}}\n@media(max-width:760px){#room{padding:12px;gap:13px}header .kicker{display:none}.rail{margin:0;gap:6px}header nav{gap:5px}main,.jade main{display:block}aside{min-height:0;flex-direction:row;justify-content:flex-start;gap:14px;padding:16px}aside p{align-self:center}aside img{width:72px}.body{font-size:21px}h1{font-size:30px}main section{padding:22px}button{font-size:15px;padding:10px 12px}footer{gap:8px}.muted{font-size:12px}footer nav{gap:8px}#timer{padding:9px}.answers button{flex:1 1 100%}}\n</style></head><body><div id=\"room\"><header><span class=\"kicker\">LRVTC　 /　 ENGLISH</span><div class=\"rail\" id=\"progress\"></div><nav><button id=\"timer\" title=\"开始或暂停\">计时</button><button id=\"screen\">全屏</button><button id=\"exit\">退出</button></nav></header>\n<main id=\"slide\"></main>\n<footer><div class=\"muted\">柳州铁道职业技术学院　·　课堂演示，作答不入成绩</div><nav><button id=\"back\">← 上一页</button><button id=\"again\">重置本页</button><button id=\"next\" class=\"next\">下一页 →</button></nav></footer>\n</div><script id=\"resource\" type=\"application/json\">__DATA__</script><script>(()=>{\nconst $=id=>document.getElementById(id)\nconst {slides,theme,pictures}=JSON.parse($('resource').textContent)\nconst esc=v=>String(v??'').replace(/[&<>\"']/g,x=>'&#'+x.charCodeAt(0)+';')\nconst pad=n=>('0'+n).slice(-2),btn=(k,s,c='')=>'<button data-key=\"'+k+'\" class=\"'+c+'\">'+s+'</button>'\nlet at=0,left=0,end=0,mode='',pick=-1\nconst active=()=>slides[at], inParent=window.parent!==window\ndocument.body.className=['navy','jade','clay'][theme]\nfunction render(){\n const q=active()\n pick=-1;mode='';left=(q.time||2)*60;end=0;tick()\n $('progress').innerHTML=slides.map((_,i)=>'<button class=\"'+(i===at?'now':i<at?'past':'')+'\" data-key=\"page'+i+'\" aria-label=\"第'+(i+1)+'页\"></button>').join('')\n $('slide').innerHTML='<section><div class=\"phase\">'+pad(at+1)+'　/　'+pad(slides.length)+'　　 '+esc(q.phase)+'</div><h1>'+esc(q.title)+'</h1><p class=\"body\">'+esc(q.body)+'</p>'+(q.check?'<div class=\"quiz\"><strong>'+esc(q.check.stem)+'</strong><div class=\"answers\">'+q.check.opts.map((x,i)=>btn('opt'+i,'<em>'+('ABC'[i])+'</em>'+esc(x))).join('')+'</div></div>':'')+\n '<div class=\"reveal\">'+(q.hint?btn('hint','给提示'):'')+(q.model?btn('model','看示范'):'')+(q.check?btn('answer','看解析'):'')+'</div><div id=\"reveal\" class=\"response\" role=\"status\"></div></section>'+\n '<aside><img src=\"'+pictures[q.photo]+'\" alt=\"课堂情境配图\"><p><b>'+esc(q.kicker)+'</b>'+esc(q.cue)+'</p></aside>'\n $('back').disabled=at===0\n $('next').textContent=at===slides.length-1?'回到开头 ↻':'下一页 →'\n $('slide').scrollTop=0\n}\nfunction explain(kind){\n const q=active(),check=q.check\n const el=$('reveal')\n const same=mode===kind\n mode=same?'':kind\n for(const b of document.querySelectorAll('.reveal button')){\n const on=b.dataset.key===mode;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))\n }\n for(const [i,b] of [...document.querySelectorAll('.answers button')].entries()){\n b.className=(mode==='answer'&&i===check.key||i===pick&&pick===check.key)?'yes':i===pick?'no':''\n b.setAttribute('aria-pressed',String(i===pick))\n }\n if(!mode){el.textContent='';return}\n const label={hint:'句架提示',model:'示范回应',answer:check?'参考答案 '+('ABC'[check.key])+'　'+check.opts[check.key]:'',correct:'✓ 答对了',retry:'再试一次'}\n const text=mode==='retry'?(q.hint||'留意情境给出的信息，再选一次。'):mode==='answer'||mode==='correct'?check.why:q[mode]\n el.innerHTML='<b>'+esc(label[mode])+'</b>'+esc(text)\n el.scrollIntoView({block:'nearest'})\n}\nfunction tick(){\n if(end){left=Math.max(0,Math.ceil((end-Date.now())/1000));if(!left)end=0}\n $('timer').textContent=(end?'暂停 ':left?'▶ ':'到时 ')+pad(Math.floor(left/60))+':'+pad(left%60)\n}\nfunction close(){if(inParent)window.parent.postMessage('lesson91-close','*');else if(document.fullscreenElement)document.exitFullscreen()}\nfunction move(n){at=Math.min(slides.length-1,Math.max(0,n));render()}\nfunction act(k){\n if(k==='timer'){if(end){tick();end=0}else{if(!left)left=(active().time||2)*60;end=Date.now()+left*1000}tick()}\n if(k==='screen'){if(inParent)return window.parent.postMessage('lesson91-size','*')\n if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}\n if(k==='exit')close()\n if(k==='back')move(at-1)\n if(k==='next')move((at+1)%slides.length)\n if(k==='again')render()\n if(k.startsWith('page'))move(+k.slice(4))\n if(k.startsWith('opt')){pick=+k.slice(3);mode='';explain(active().check.key===pick?'correct':'retry')}\n if(['hint','model','answer'].includes(k))explain(k)\n}\ndocument.addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(b.dataset.key||b.id)})\ndocument.addEventListener('keydown',e=>{\n if(e.key==='Escape')return close()\n if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();move(at+1)}\n if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();move(at-1)}\n if(/^[123]$/.test(e.key)&&active().check)act('opt'+(+e.key-1))\n})\n$('exit').hidden=!inParent\n$('screen').hidden=!inParent&&!document.fullscreenEnabled\ndocument.addEventListener('fullscreenchange',()=>{$('screen').textContent=document.fullscreenElement?'退出全屏':'全屏'})\nrender();setInterval(tick,400)\n})()\n</script></body></html>\n".replace('__DATA__',()=>safe)
+ if(download){
+ const a=document.createElement('a');a.download=cleanTitle91(deck[0].title)+'_互动课件.html'
+ const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}))
+ a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);return
+ }
+ closeDeck91()
+ return91=shadow.activeElement
+ const f=document.createElement('iframe')
+ f.setAttribute('sandbox','allow-scripts')
+ f.title='课堂互动课件';f.style.cssText='position:fixed;inset:0;z-index:2147483647;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:#fff'
+ f.srcdoc=html;frame91=f;document.body.append(f);f.focus()
+}
+function autoFit91(content,w,h,preferred,bold){
+ const ctx=document.createElement('canvas').getContext('2d')
+ for(let size=preferred;size>=12;size--){
+ ctx.font=(bold?'700 ':'400 ')+size+'px "Microsoft YaHei",Arial'
+ let lines=1,x=0
+ for(const tok of content.match(/\n|[a-zA-Z0-9’'-]+|./gu)||[]){
+ if(tok==='\n'){lines++;x=0;continue}
+ const tw=ctx.measureText(tok).width
+ if(x+tw>w*68){lines++;x=0}
+ x+=tw
+ }
+ if(lines*size*1.48<h*71)return size
+ }
+ return 12
+}
+async function export89(slides,style,title){
+ const lib=await ppt89(),ppt=new lib.PptxGenJS()
+ ppt.layout='LAYOUT_WIDE';ppt.author='柳州铁道职业技术学院 · 公共英语';ppt.title=title
+ const [label,ink,paper,tint]=themes89[style],dark='132F39',mute='45626C'
+ const pictures=await photos91()
+ for(const [i,item] of slides.entries()){
+ const q=page91(item,i,slides.length),s=ppt.addSlide(),count=slides.length
+ const rect=(x,y,w,h,color)=>s.addShape(ppt.ShapeType.rect,{x,y,w,h,fill:{color},line:{transparency:100}})
+ const tx=(v,x,y,w,h,fontSize,color,bold=false,align='left',face='Microsoft YaHei')=>{
+ if(!v)return
+ s.addText(String(v),{x,y,w,h,fontFace:face,fontSize:autoFit91(String(v),w,h,fontSize,bold),margin:0,valign:'middle',paraSpaceAfter:0,fit:'shrink',color,bold,align,breakLine:false})
+ }
+ const photo=(x,y,d)=>s.addImage({data:pictures[q.photo],x,y,w:d,h:d})
+ const countText=pad(i+1)+'  /  '+pad(count),labelText='LRVTC     /     PUBLIC ENGLISH'
+ const onLeft=style===1,lead=i===0&&!q.check,screen=style===0&&lead
+ s.background={color:screen?ink:paper}
+ const top=screen?tint:ink,font=screen?'FFFFFF':dark
+ const accent=style===0?'0D837E':style===1?'438364':'B64D28'
+ if(style===2)rect(0,0,13.333,.12,ink)
+ tx(labelText,.65,.27,5.4,.37,12,top,true)
+ tx(countText,11,.26,1.63,.39,15,top,true,'right')
+ if(count<=15)for(let j=0;j<count;j++)rect(7+j*3.2/count,.42,3.2/count-.055,.065,j<=i?top:(screen?'436371':'CBD8D4'))
+ else rect(7,.42,3.2*(i+1)/count,.065,top)
+ const ph=pad(i+1)+'   '+q.kicker+'     /     '+q.phase
+ if(q.check){
+ tx(ph,.65,.88,8,.39,14,accent,true)
+ tx(q.title,.65,1.43,11.9,.78,31,ink,true)
+ tx(q.body,.65,2.27,11.95,1.0,20,dark)
+ tx(q.check.stem,.65,3.42,11.93,1.03,25,dark,true)
+ q.check.opts.forEach((opt,j)=>{
+ const x=.65+4.08*j
+ rect(x,4.73,3.84,1.66,'FFFFFF')
+ rect(x,4.73,3.84,.05,accent)
+ tx('ABC'[j],x+.16,4.82,.57,.4,15,accent,true)
+ tx(opt,x+.16,5.22,3.52,1,20,dark,true)
+ })
  }else{
- rect(0,0,13.34,1.96,ink);text(q.title,.64,.22,12.1,1.52,31,'FFFFFF',true)
- rect(.6,2.44,7.6,4.2,'FFFFFF');text(q.body,.95,2.58,6.99,3.86,22,'52311E');photo(8.68,2.44,4.2)
- text(tag,.66,6.77,5,.43,11,ink,true)
+ const photoLeft=onLeft||(i===3&&style!==1)
+ const side=photoLeft?.65:7.95,dx=photoLeft?5.8:.65,w=photoLeft?6.95:6.9
+ if(lead){
+ rect(side-.08,1,4.85,5.4,screen?'24515C':ink)
+ photo(side,1.1,4.65)
+ tx(q.cue,side+.14,5.78,4.4,.55,15,screen?tint:'FFFFFF',true)
+ tx(ph,dx,1.22,w,.44,14,top,true)
+ tx(q.title,dx,1.94,w,1.76,38,font,true,'left',style===2?'Georgia':'Microsoft YaHei')
+ tx(q.body,dx,3.96,w,2.37,23,font)
+ }else{
+ rect(side-.03,1.04,4.74,5.35,ink)
+ photo(side+.10,1.17,4.47)
+ tx(q.cue,side+.16,5.74,4.39,.56,14,tint,true)
+ tx(ph,dx,1.08,w,.44,14,accent,true)
+ tx(q.title,dx,1.62,w,1.3,32,ink,true)
+ rect(dx,3.2,w,3.15,'FFFFFF')
+ rect(dx,3.2,.075,3.15,accent)
+ tx(q.body,dx+.24,3.35,w-.45,2.82,23,dark)
  }
- text('柳州铁道职业技术学院    /    公共英语     ·     模拟情境',6,6.88,6.78,.32,11,style===0?tint:ink,false,'right')
- slide.addNotes(q.notes)
  }
- await ppt.writeFile({fileName:'柳铁英语_'+title.replace(/[^一-龥a-zA-Z0-9]/g,'').slice(0,22)+'_'+themes89[style][0]+'.pptx'})
+ rect(.65,6.78,12.03,.016,screen?'648486':'CBD8D4')
+ tx('柳州铁道职业技术学院    /    公共英语     ·     模拟情境',.65,6.89,8,.36,12,screen?tint:mute)
+ tx(q.time+' MIN     /     '+q.kicker,9.25,6.89,3.42,.36,12,screen?tint:ink,true,'right')
+ s.addNotes([own91(item.notes),q.hint?'基础支架　'+q.hint:'',q.model?'参考表达　'+q.model:'',q.check?'参考答案　'+'ABC'[q.check.key]+'　'+q.check.opts[q.check.key]+'。'+q.check.why:''].filter(Boolean).join('\n'))
+ }
+ return ppt.writeFile({fileName:cleanTitle91(title)+'_'+label+'.pptx'})
 }
 if(teacher)window.deck89=export89
+
+const classStyles91=".editor89 .steps91{padding:14px 0 2px}.editor89 .steps91 button{flex:1 1 auto;font-size:14px}\n.editor89 .preview89{border:1px solid #d3dfdc;box-shadow:0 8px 22px #21405714}\n.editor89 .preview89>div{max-height:100%;overflow:auto}\n.editor89 .preview89.th2>div{overflow:visible}\n.editor89 .preview89.th2 p{max-height:28cqw;overflow:auto}\n.editor89 .buttons.actions91{padding-top:18px}\n.editor89 .edit91{padding:16px 18px;background:#f1f6f4;border-radius:14px}\n.editor89 .controls91{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px}\n.editor89 select{font:inherit;background:white;color:#123b39;border-radius:10px;padding:10px 12px;margin-bottom:8px;border:1px solid #cddedb}\n.editor89 label.scene91{margin-top:14px;display:flex;align-items:center;gap:14px}\n.editor89 label.scene91 select{margin:0;flex:1}\n.editor89 .split89{align-items:start}.editor89 textarea{margin:4px 0 8px}\n@media(max-width:700px){.editor89 .controls91{grid-template-columns:1fr}.editor89 .steps91{display:grid;grid-template-columns:1fr 1fr;gap:6px}.editor89 .steps91 button{font-size:13px}.editor89 .actions91 button{width:100%}}\n"
 function editor89(pack){
- const slide=pack.slides[slide89]
- const read=(key,title,rows)=>'<label>'+title+'<textarea data-prop="'+key+'" rows="'+rows+'">'+esc(slide[key])+'</textarea></label>'
- return '<section class="box editor89"><small>DEEPSEEK　/　备课建议</small><h3>'+esc(pack.advice)+'</h3><p><b>课堂点子　</b>'+esc(pack.idea)+'</p><div class="buttons">'+pack.slides.map((x,i)=>button('slide89:'+i,'第 '+(i+1)+' 页',slide89===i?'primary':'light')).join('')+'</div><div class="split89"><div><div class="preview89 th'+style89+'"><aside>'+scene89(sceneIndex89(slide89))+'</aside><div><small>RAIL ENGLISH　/　'+pad(slide89+1)+'</small><b>'+esc(slide.title)+'</b><p>'+esc(slide.body)+'</p></div></div><div class="buttons">'+themes89.map(([v],i)=>button('style89:'+i,v,i===style89?'primary':'light')).join('')+'</div></div><div>'+read('title','标题',1)+read('body','学生投屏内容',4)+read('notes','教师备注 · 不投屏',4)+'</div></div><div class="buttons">'+button('out89','导出可编辑 PPTX','primary')+(work==='ppt'?button('adopt89','采用这一页改写','light'):'')+'</div><p>情境图为 AI 仿真，正文可编辑。请核对内容和版式后使用。</p></section>'
+ const slide=pack.slides[slide89],q=page91(slide,slide89,pack.slides.length)
+ const read=(key,title,rows,value=slide[key])=>'<label>'+title+'<textarea data-prop="'+key+'" rows="'+rows+'">'+esc(value)+'</textarea></label>'
+ const a=slide.check
+ const fields=a&&!slide.hideCheck?read('stem','提问',2,a.stem)+a.opts.map((v,i)=>read('opt'+i,'选项 '+('ABC'[i]),1,v)).join('')+'<label>正确答案<select data-prop="answer">'+a.opts.map((v,i)=>'<option value="'+i+'" '+(i===a.key?'selected':'')+'>'+('ABC'[i])+'</option>').join('')+'</select></label>'+read('why','解析',2,a.why)+button('toggle91','移除互动题','light'):button('toggle91','添加三选一互动题','light')
+ return '<section class="box editor89"><style>'+classStyles91+'</style><small>DEEPSEEK　/　备课建议</small><h3>'+esc(pack.advice)+'</h3><p><b>课堂点子　</b>'+esc(pack.idea)+'</p><div class="buttons steps91">'+pack.slides.map((x,i)=>button('slide89:'+i,pad(i+1)+'　'+stage91(i,pack.slides.length)[0],slide89===i?'primary':'light')).join('')+'</div><div class="split89"><div><div class="preview89 th'+style89+'"><aside>'+scene89(q.photo)+'</aside><div><small>'+esc(q.kicker)+'　/　'+pad(slide89+1)+'</small><b>'+esc(slide.title)+'</b><p>'+esc(slide.body)+'</p></div></div><div class="buttons themes91">'+themes89.map(([v],i)=>button('style89:'+i,v,i===style89?'primary':'light')).join('')+'</div><label class="scene91">情境配图<select data-prop="photo">'+['柳江列车','手绘课堂','站内服务','协作实训','文化交流','时间规划'].map((x,i)=>'<option value="'+i+'" '+(q.photo===i?'selected':'')+'>'+x+'</option>').join('')+'</select></label></div><div>'+read('title','标题',1)+read('body','学生投屏内容',3)+read('notes','教师备注 · 仅写入 PPTX 备注',3)+'</div></div>'+
+ '<details class="edit91"><summary>互动设置　·　'+(q.check?'已含选择题，核对答案和解析':'添加课堂提问')+'</summary><div class="controls91"><div>'+read('hint','点按揭示 · 基础提示',2)+read('model','点按揭示 · 示范回应',3)+'</div><div>'+fields+'</div></div></details>'+
+ '<div class="buttons actions91">'+button('play91','▷ 课堂放映','primary')+button('html91','下载互动课件 HTML','light')+button('out89','导出可编辑 PPTX','light')+(work==='ppt'?button('adopt89','采用这一页改写','light'):'')+'</div><p>放映时可计时、揭示提示、选答看解析。互动 HTML 支持离线打开，包含答案，课堂演示不计成绩。导出前请核对题目和模拟配图。</p></section>'
+}
+function updateDeck91(k,v){
+ const slide=pack89().slides[slide89]
+ if(k==='photo'){slide.photo=+v;el('.preview89 aside').innerHTML=scene89(+v);return}
+ if(k==='answer'){slide.check.key=+v;return}
+ if(k==='why'||k==='stem'){slide.check[k]=v;return}
+ if(/^opt[012]$/.test(k)){slide.check.opts[+k[3]]=v;return}
+ if(!['title','body','hint','model','notes'].includes(k))return
+ slide[k]=v
+ if(k==='title'||k==='body')el('.preview89 '+(k==='title'?'b':'p')).textContent=v
+}
+function actionsDeck91(a){
+ if(!teacher||!['play91','html91','toggle91','adopt89','out89','bundle89'].includes(a))return false
+ if(a==='toggle91'){
+ const slide=pack89().slides[slide89]
+ if(!slide.check){slide.check={stem:'',opts:['','',''],key:0,why:''};slide.hideCheck=false}
+ else slide.hideCheck=!slide.hideCheck
+ full(true);el('.edit91').open=true;el('.edit91').scrollIntoView({block:'nearest'});return true
+ }
+ const deck=a==='bundle89'?Array.from(adopted89.values()):a==='adopt89'?[review89.slides[0]]:pack89().slides
+ const note=warning91(deck)
+ if(note){msg=note;full();return true}
+ if(a==='play91'||a==='html91'){
+ present91(deck,style89,a==='html91').catch(()=>{msg='无法读取情境图，请检查网络后重试。';full()})
+ return true
+ }
+ return false
 }
 let adopted89=new Map()
 function uploadView89(){
@@ -653,6 +985,7 @@ async function import89(file){
 }
 function pack89(){return work==='ppt'?review89:lesson89}
 function ui89(a,k,i){
+ if(actionsDeck91(a))return
  if(a==='self'){exam89=null;return navTo('self')}
  if(a==='pane'){work=k;msg='';slide89=0;idea='';full()}
  if(a==='try89'){exam89=i;full(true)}
@@ -662,7 +995,7 @@ function ui89(a,k,i){
  if(a==='reuse89')run89('reuse',data.library[i].id)
  if(a==='slide89'){slide89=i;full(true)}
  if(a==='style89'){style89=i;full(true)}
- if(a==='adopt89'){adopted89.set(current89,{...review89.slides[0]});msg='已采用第 '+(current89+1)+' 页，可切换页码继续。';full()}
+ if(a==='adopt89'){adopted89.set(current89,structuredClone(review89.slides[0]));msg='已采用第 '+(current89+1)+' 页，可切换页码继续。';full()}
  if(a==='drop89'){adopted89.delete(current89);msg='已撤销本页。';full(true)}
  if(a==='out89'||a==='bundle89'){
  const slides=a==='out89'?pack89().slides:Array.from(adopted89.keys()).sort((a,b)=>a-b).map(k=>adopted89.get(k))
@@ -684,7 +1017,7 @@ app.addEventListener('change',e=>{
 app.addEventListener('input',e=>{
  const v=e.target.value,k=e.target.dataset.prop
  if(e.target.id==='original89'){source89[current89]=v;if(review89){review89=null;el('.editor89')?.remove()}}
- if(k){pack89().slides[slide89][k]=v;if(k!=='notes')el('.preview89 '+(k==='title'?'b':'p')).textContent=v}
+ if(k)updateDeck91(k,v)
  if(e.target.id==='find89')shadow.querySelectorAll('.item89').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(v.trim().toLowerCase()))
 })
 
@@ -774,9 +1107,9 @@ app.addEventListener('click',e=>{
  if(a==='changeClass'){leave();teacherAPI.home?.()}
  if(['draft','publish','withdraw'].includes(a))send(a)
 })
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened88&&!opened){e.stopImmediatePropagation();leave()}},true)
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened88&&!opened){e.stopImmediatePropagation();if(frame91)closeDeck91();else leave()}},true)
 setInterval(()=>{if(opened88&&(token!==identity()||teacher&&teacherAPI.read().c!==c))leave()},800)
-if(teacher){teacherAPI.mount?.(k=>{if(k&&['design','lib','ppt','report'].includes(k))initial89={k};init()})}
+if(teacher){teacherAPI.mount?.(k=>{if(k==='board'){initial89={k:'report',project91:true};return init()}if(k&&['design','lib','ppt','report'].includes(k))initial89={k};init()})}
 else if(viewURL.get('view')==='rail')init()
 return {init,leave,openPoint}
 }
