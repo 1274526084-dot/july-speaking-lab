@@ -1407,7 +1407,13 @@ async function boot(){
  guideCourse()
  new MutationObserver(()=>{if(tab===8)syncCourse()}).observe(rootNode,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-pressed']})
  rootNode.addEventListener('change',e=>{if(tab===8&&e.target.matches('.tt-controls select')&&allowedClasses().includes(e.target.value)){one=e.target.value;remember()}})
- document.body.classList.add('desk-ready');window.dispatchEvent(new Event('desk-loaded'))
+ document.body.classList.add('desk-ready');window.yqAtlas?.install({
+ token:staffToken,
+ read:()=>({c:one,l,onMap:tab===12,t:selected69,...([12,13].includes(tab)?railWidget?.ctx87():{}),...(tab===3?{hide:!!$('#displayQr')?.open}:{})}),
+ plan:async (x,prompt)=>{selected69=x.t;l=x.lesson;remember();handoff78={c:one,topic:x.t,text:prompt};await routeFrom69('prep69')}
+})
+
+ window.dispatchEvent(new Event('desk-loaded'))
 }
 function classic(){
  if(!leave())return
@@ -1985,10 +1991,38 @@ function detail(){
  tool('growth','知识关联 · 学习变化与复盘 →','path56')+'<div class="highlight"><b>课前诊断 · '+majors[cls].name+'</b><p>'+lessonSignal().label+' · '+hints68[topic]+'</p><div class="example">'+example()+'</div></div>'+
  map82()+topicDetail()+'<div class="bottom"><button class="main wide" data-a="prepare">用这个知识点备课 <span>→</span></button><small>可选教法、用已有 PPT 或生成新课件</small></div>'
 }
+function mount87(){
+ const stage=$('#stage'),old=stage.querySelector('.split'),slot=document.createElement('div')
+ old.before(slot)
+ const choose=x=>{topic=x.t;mobileGroup=t()[0];fold.delete(mobileGroup);setChoice()}
+ window.yqAtlas.attach(slot,{
+  t:topic,choose,
+  old:visible=>{
+   if(visible){
+    const prev=old.querySelector('.detail')
+    if(prev)prev.innerHTML=detail()
+    const chart=old.querySelector('.mapdraw')
+    if(chart)chart.outerHTML=diagram()
+   }
+   old.style.display=visible?'':'none'
+   stage.lastElementChild.style.display=visible?'':'none'
+  },
+  evidence:x=>{
+   const k=({'一般将来时被动':1,'起止时间表达':5,'报名与联系人':8,'日期与时段':4})[x.name]
+   const d=dataset.classes[c().c]?.fields?.[k]
+   if(d&&d.n>=5)return '本班海报首稿 · '+d.name+'项有 '+d.lost+' / '+d.n+' 组未满分'
+   const task=dataset.bins.filter(b=>b.c===c().c&&b.l===x.lesson&&b.n>=5&&Number.isFinite(b.mean)).sort((a,b)=>b.n-a.n)[0]
+   return task?'关联任务「'+task.title+'」均分 '+Number(task.mean.toFixed(1))+'，仅供备课参考。':'该知识点暂无独立成绩，可先做一次课堂诊断。'
+  },
+  plan:(x,prompt)=>{choose(x);handoff82={c:c().c,topic,prompt};go('plan')}
+ })
+}
+
 function showMap(){
  $('#stage').innerHTML='<div class="top"><div><div class="eyebrow">公共英语 Ⅰ　/　2026–2027 学年第一学期</div><h1>班级能力图谱</h1></div><div class="ctl">'+selectClass()+'<button class="ghost" data-a="import">导入 PPTX / 图片</button><button class="ghost" data-a="sync">同步学情</button></div></div>'+
  '<div class="split"><section class="atlas"><div class="row mapHead"><b>学期知识树</b><div class="legend"><span>有记录</span><span>当前选中</span></div></div>'+diagram()+'<div class="smallMap">'+units.map((x,u)=>'<button class="branch" data-a="unit-'+u+'">'+x[0]+'　'+x[1]+'<span>'+(u===mobileGroup?'−':'＋')+'</span></button>'+(mobileGroup===u?'<div class="kids">'+topics.map((v,k)=>v[0]!==u?'':'<button data-a="leaf-'+k+'" class="'+(k===topic?'on':'')+'">'+v[1]+'</button>').join('')+'</div>':'')).join('')+'</div><div class="foot"><span>点单元展开分支，点知识点看学情</span><span>LIUZHOU　/　RAIL ENGLISH</span></div></section><aside class="paper detail">'+detail()+'</aside></div>'+
  courseTools()+'<div class="miniFoot">'+esc(dataset.sync)+'　·　橙点建议复看，灰点待积累。点知识点后可展开任务来源。</div>'
+ if(window.yqAtlas)mount87()
 }
 
 function material(){
@@ -3068,7 +3102,7 @@ listener('click',async e=>{
 })
 
 
- return {open,summary68}
+ return {open,summary68,ctx87:()=>({t:topic,method:style,hide:!!$('#screen')?.open})}
 }
 
 boot().catch(e=>{
