@@ -37,21 +37,21 @@ body:has(#start89){background:#f4f6f5!important;margin:0}body:has(#start89) #roo
 <header class="top89"><div class="logo89">英启未来<span>柳州铁道职业技术学院 · 公共英语</span></div><nav><a href="../">平台首页 ↗</a></nav></header>
 <section class="head89"><div class="copy89"><small>LIUZHOU　/　RAIL ENGLISH</small><h1>从课堂任务到学习变化</h1><p>课前看学情，课中做任务，课后对照改进。</p><div class="roles89"><a href="../archive/?view=rail">体验实训 →</a><a href="../archive/?view=atlas">知识图谱 →</a></div></div><div class="scape89"></div></section>
 <div class="line89"><h2><i class="light89"></i>本学期课堂数据</h2><nav><span id="time89" role="status">正在核对云端记录…</span><button id="fresh89">刷新</button></nav></div>
-<div class="grid89"><article>课程覆盖班级<b>—</b></article><article>参与人数<b>—</b></article><article>全课提交次数<b>—</b></article><article>第 14 课口语提交<b>—</b></article></div>
+<div class="grid89"><article>课程覆盖班级<b>—</b></article><article>参与人数<b>—</b></article><article>全平台提交次数<b>—</b></article><article>第 14 课口语提交<b>—</b></article></div>
 <div class="well89"><h3 id="vt89">第 14 课　职业英语口语</h3><div id="voice89"></div></div>
 <div class="flow89"><article><strong>01　课前</strong><h3>从失分点选教学任务</h3><p>对照不同班级的海报首稿，选择内容完整、被动语态或时间表达。按知识点准备示范。</p></article><article><strong>02　课中</strong><h3>让学生开口说</h3><p>用列车模型展创设讲解情境，从图词辨认过渡到双人对话。</p><a href="../archive/?view=rail&scene=0&zone=1">体验机车实训 →</a></article><article><strong>03　课后</strong><h3>看同组改写变化</h3><p id="pair89">正在读取可比记录…</p></article></div><details id="case89"><summary>展开第 8 课 · 看三班差异，试做一题</summary><div id="embed89"></div></details><details><summary>查看各课提交次数</summary><p id="all89"></p></details>
-<footer><span>按同班同名去重，提交次数含重练及待核记录。页面可见时每分钟查询，配图为 AI 仿真。</span><a href="./review.html">更多课堂案例 ↗</a></footer>
+<footer><span>按同班同名去重，提交次数含重练及待核记录。页面可见时每分钟查询，配图为 AI 仿真与课堂插画。</span><a href="./review.html">更多课堂案例 ↗</a></footer>
 </div>
 <script>
 (()=>{
 const $=s=>document.querySelector('#start89 '+s),fmt=n=>Number.isFinite(n)?n.toLocaleString('zh-CN'):'—'
 let lock=false,stamp=''
-async function sync(){
+async function sync(quick=false){
  if(lock||document.hidden||!$('#fresh89'))return
  lock=true;$('#fresh89').disabled=true
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),42000)
  try{
- const r=await fetch('https://cloudbase-d3gxxe4l88c3d5907-1431364187.ap-shanghai.app.tcloudbase.com/learningArchiveApi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'englishStudio',op:'outcomes'}),signal:ctrl.signal}),d=(await r.json()).payload
+ const r=await fetch('https://cloudbase-d3gxxe4l88c3d5907-1431364187.ap-shanghai.app.tcloudbase.com/learningArchiveApi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'englishStudio',op:'outcomes',quick:quick===true}),signal:ctrl.signal}),d=(await r.json()).payload
  if(!r.ok||!Number.isFinite(d?.sub))throw Error()
  const v=d.voice89
  document.querySelectorAll('#start89 .grid89 b').forEach((e,i)=>e.textContent=fmt([d.classes,d.n,d.sub,v?.sub][i]))
@@ -59,8 +59,8 @@ async function sync(){
  $('#vt89').textContent='第 14 课　职业英语口语 · '+fmt(v.n)+' 人参与'
  $('#voice89').innerHTML=v.items.map((x,i)=>'<div><span>'+['健身职业跟读','艺术职业跟读','教师素养跟读','职业规划跟读','职业选择对话'][i]+'</span><b>'+fmt(x.sub)+' 次 · '+fmt(x.n)+' 人</b><i><em style="width:'+Math.min(100,x.n/Math.max(1,v.n)*100)+'%"></em></i></div>').join('')
  }
- stamp=d.synced?new Date(d.synced).toLocaleString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'}):''
- $('#time89').textContent=(d.stale||!stamp||Date.now()-d.synced>120000?'上次统计 ':'云端同步 ')+stamp+'　·　最近提交 '+d.latest
+ if(quick===true&&(!d.synced||d.stale||Date.now()-d.synced>60000))setTimeout(()=>sync(false),30);stamp=d.synced?new Date(d.synced).toLocaleString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'}):''
+ $('#time89').textContent=(d.stale||!stamp||Date.now()-d.synced>60000?'上次统计 ':'云端同步 ')+stamp+'　·　最近提交 '+d.latest
  if($('#pair89')){
  const v=d.change
  $('#pair89').textContent=v?.n?'第 8 课海报写作中，'+fmt(v.n)+' 组可比记录的正文达到 4 分及以上，从首稿 '+fmt(v.before)+' 组到末稿 '+fmt(v.after)+' 组。':'暂无足够的可比写作记录。'
@@ -69,7 +69,7 @@ async function sync(){
  }catch{$('#time89').textContent=stamp?'更新未成功，保留 '+stamp+' 的统计':'暂未连接云端，点击刷新重试'}
  finally{clearTimeout(timer);lock=false;$('#fresh89').disabled=false}
 }
-$('#fresh89').onclick=sync;sync();setInterval(sync,60000);document.addEventListener('visibilitychange',sync)
+$('#fresh89').onclick=()=>sync(false);sync(true);setInterval(()=>sync(false),60000);document.addEventListener('visibilitychange',()=>sync(true))
 })()
 </script></section>
 <template id="old89">&lt;!doctype html>
