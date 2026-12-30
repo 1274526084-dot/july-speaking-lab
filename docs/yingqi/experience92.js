@@ -1,0 +1,130 @@
+(()=>{
+'use strict'
+if(window.railSounds92||window.top!==window.self)return
+const src='/july-speaking-lab/yingqi/',page=location.pathname,student=page.includes('/archive/'),teacher=page.includes('/workbench/'),login=page.includes('/login/'),review=page.endsWith('/show.html')
+if(!teacher&&!student&&!document.getElementById('start89'))return
+const motion=matchMedia('(prefers-reduced-motion: reduce)'),sleepKey='yingqi.audio92',floating=document.createElement('div'),seen='yingqi.intro92.'+(student?'student':teacher?'teacher':review?'review':'home')
+let pref=false,played=false,music,locked=false,blocked=false,focusUntil=0,muting=false,timer,broken=false
+const root=floating.attachShadow({mode:'open'})
+floating.id='railFX92';document.body.append(floating)
+function get(s,k){try{return s.getItem(k)}catch{return null}}
+function set(s,k,v){try{s.setItem(k,v)}catch{}}
+pref=get(localStorage,sleepKey)==='on'
+const css=`
+:host{all:initial}*{box-sizing:border-box}button{font:600 13px "Microsoft YaHei UI",Arial,sans-serif;cursor:pointer}
+.intro{pointer-events:none;position:fixed;inset:0;isolation:isolate;z-index:2147483636;background:#071e31;display:grid;place-items:center;color:white;font-family:Arial,"Microsoft YaHei UI",sans-serif;animation:lift 1.85s cubic-bezier(.6,.05,.25,1) both;overflow:hidden}
+.intro:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,#04192df0,#071e3166),url(${src}liujiang91.webp) 67% 55% /cover;opacity:.72}
+.ticket{width:min(80vw,760px);text-align:left}.motto{font-weight:600;font-size:clamp(10px,1.4vw,13px);letter-spacing:.22em;color:#97f0da;animation:fade .42s both}
+.welcome{font-size:clamp(31px,5.4vw,68px);line-height:1.4;letter-spacing:.01em;font-weight:700;margin:14px auto 28px;animation:fade .42s .12s both}
+.stripe{height:3px;position:relative;background:#ffffff38}
+.stripe:before{content:"";display:block;background:linear-gradient(90deg,#61babb,#8fffe0 76%,#ffe0a0);height:100%;transform-origin:left;animation:drive 1.14s .1s both}
+.stripe:after{content:"";position:absolute;left:0;top:-3px;background:white;box-shadow:0 0 16px 4px #fff1c5;border-radius:100%;width:9px;height:9px;animation:carry 1.14s .1s both}
+.cities{display:flex;justify-content:space-between;font-size:13px;padding-top:16px;letter-spacing:.1em;color:#e1f5f6}
+.cities span{animation:fade .36s both}.cities span:nth-child(2){animation-delay:.3s}.cities span:last-child{animation-delay:.6s}
+.ripple{pointer-events:none;position:fixed;z-index:2147483645;border-radius:50%;background:#61c9b644;box-shadow:0 0 0 1px #f5d89f;width:50px;height:50px;margin:-25px 0 0 -25px;animation:ring .43s ease-out both}
+@keyframes fade{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:none}}@keyframes drive{from{transform:scaleX(0)}to{transform:none}}
+@keyframes carry{to{left:99%}}@keyframes ring{from{transform:scale(.18);opacity:1}to{transform:scale(1.45);opacity:0}}
+@keyframes lift{0%,66%{opacity:1;clip-path:inset(0)}100%{opacity:0;clip-path:inset(0 0 100% 0)}}
+@media(prefers-reduced-motion:reduce){.intro,.ripple{display:none}}
+`
+root.innerHTML='<style>'+css+'</style>'
+function intro(){
+ if(motion.matches)return
+ const box=document.createElement('section')
+ box.className='intro';box.setAttribute('aria-hidden','true')
+ box.innerHTML='<div class="ticket"><div class="motto">LIUZHOU　 /　 RAIL ENGLISH</div><div class="welcome">'+(student?'今天，练一句新英语。':teacher?'老师好，准备出发。':review?'从课堂，看见成长。':'欢迎登上英启未来')+'</div><div class="stripe"></div><div class="cities"><span>柳州 · 课前</span><span>课中实践</span><span>课后成长</span></div></div>'
+ root.querySelector('.intro')?.remove();root.append(box);setTimeout(()=>box.remove(),1900)
+}
+function cancelIntro(){root.querySelector('.intro')?.remove()}
+const widgets=new Set(),hold=new Set()
+const standby=document.createElement('button')
+standby.type='button';standby.textContent='Ⅱ 关闭音乐';standby.hidden=true
+standby.style.cssText='position:fixed;left:14px;bottom:14px;background:#103e4c;color:white;padding:8px 14px;border:1px solid #9adbd3;z-index:20001;border-radius:30px;box-shadow:0 3px 12px #09244322'
+standby.onclick=()=>{pref=false;blocked=broken=false;music?.pause();set(localStorage,sleepKey,'off');clearInterval(timer);timer=0;show()}
+root.append(standby)
+const visible92=()=>{
+ standby.hidden=!pref||!played||muting||Array.from(widgets).some(w=>{let b=w.getBoundingClientRect();return b.height>0&&b.width>0})
+}
+function show(){
+ visible92()
+ for(const w of widgets){
+  const b=w.shadowRoot.querySelector('.listen'),t=pref?(broken?'重试音乐':blocked?'继续音乐':muting?'音乐暂歇':played?'音乐开':'载入中'):'音乐'
+  b.dataset.play=String(!!(pref&&played&&!muting&&!blocked));b.setAttribute('aria-pressed',String(pref&&!blocked));b.querySelector('span').textContent=t
+  b.title=muting?'课堂放映、听说和答题时暂歇，返回后自动恢复':pref&&!blocked?'关闭背景音乐':'播放背景音乐'
+  b.setAttribute('aria-label',b.title)
+ }
+}
+function play(){
+ if(!pref||muting||locked||(music&&!music.paused)||document.hidden)return
+ if(!music){music=new Audio();music.src=src+'liujiang92.mp3';music.loop=true;music.preload='none';music.volume=.31
+ music.addEventListener('playing',()=>{played=true;blocked=broken=false;show()})
+ music.addEventListener('pause',()=>{played=false;show()})}
+ locked=true
+ music.play().catch(e=>{if(e.name!=='AbortError'){blocked=true;broken=e.name!=='NotAllowedError'}}).finally(()=>{locked=false;show()})
+}
+function focus(){
+ hold.forEach(el=>{if(!el.isConnected||el.ended||el.paused)hold.delete(el)})
+ const silent=hold.size>0||document.hidden||performance.now()<focusUntil||!!window.speechSynthesis?.speaking||!!document.querySelector('iframe[srcdoc]')||!!document.fullscreenElement||!!window.railQuiet92
+ if(silent!==muting){muting=silent;show()}
+ visible92()
+ if(!pref||muting){if(music&&!music.paused)music.pause()}else if(!blocked)play()
+}
+function toggle(){
+ pref=broken||blocked||!pref;blocked=broken=false
+ set(localStorage,sleepKey,pref?'on':'off')
+ if(!pref)music?.pause()
+ if(!pref){clearInterval(timer);timer=0}else start()
+ focus();show()
+}
+function start(){if(!timer)timer=setInterval(focus,300);focus()}
+function listenEvents(node){
+ node.addEventListener('play',e=>{if(e.target!==music&&e.target?.tagName&&['AUDIO','VIDEO'].includes(e.target.tagName)){hold.add(e.target);focus()}},true)
+}
+listenEvents(document)
+customElements.define('rail-sound92',class extends HTMLElement{
+ connectedCallback(){
+ if(!this.shadowRoot){
+ const panel=this.attachShadow({mode:'open'})
+ panel.innerHTML=`<style>:host{display:inline-flex;align-items:center;vertical-align:middle;gap:5px;position:relative;flex:none}button{padding:8px 12px;margin:0;display:inline-flex;align-items:center;gap:8px;background:#fcffff;color:#184f55;border:1px solid #b9d5d8;border-radius:100px;font:600 13px "Microsoft YaHei UI",Arial;cursor:pointer;white-space:nowrap;min-height:35px}button:hover{background:#d8f4ee}button:active{transform:scale(.95)}b{display:flex;gap:2px;align-items:center;height:15px}i{background:#15766c;width:2.5px;height:7px;border-radius:2px}i:nth-child(2){height:14px;animation-delay:-.5s!important}i:nth-child(3){height:10px;animation-delay:-.25s!important}i:last-child{height:6px;animation-delay:-.6s!important}button[data-play=true]{background:#103e4c;color:white}button[data-play=true] i{animation:sound .71s infinite alternate ease-in-out;background:#80e9cf}.replay{padding:8px 11px;font-size:13px}@keyframes sound{to{height:4px}}@media(max-width:690px){button{padding:7px 10px;min-height:33px;font-size:12px}.replay{display:none}}@media(prefers-reduced-motion:reduce){i{animation:none!important}.replay{display:none}}</style><button type="button" class="listen"><b aria-hidden="true"><i></i><i></i><i></i><i></i></b><span>音乐</span></button>`+(this.hasAttribute('replay')?'<button type="button" class="replay" title="重播开场动画" aria-label="重播开场动画">↻ 开场</button>':'')
+ panel.querySelector('.listen').onclick=toggle
+ const replay=panel.querySelector('.replay');if(replay)replay.onclick=intro
+ }
+ widgets.add(this);show()
+ }
+ disconnectedCallback(){ widgets.delete(this) }
+})
+function attach(){
+ const nav=document.querySelector('#start89 .top89 nav')
+ if(nav&&!nav.querySelector('rail-sound92'))nav.insertAdjacentHTML('afterbegin','<rail-sound92 replay></rail-sound92>')
+ const head=document.querySelector('.welcome91')
+ if(login&&head&&!head.querySelector('rail-sound92'))head.insertAdjacentHTML('beforeend','<rail-sound92 style="margin-top:14px"></rail-sound92>')
+ if(student){
+  let tries=0
+  const watch=setInterval(()=>{
+   const n=document.querySelector('.archive-rail-heading')
+   if(n&&!n.querySelector('rail-sound92'))n.insertAdjacentHTML('beforeend','<rail-sound92 style="margin-top:10px"></rail-sound92>')
+   if(n||++tries>35)clearInterval(watch)
+  },300)
+ }
+}
+window.railSounds92={listen:listenEvents,quiet(v){window.railQuiet92=Boolean(v);focus()},intro}
+document.addEventListener('visibilitychange',focus)
+addEventListener('storage',e=>{if(e.key===sleepKey){pref=e.newValue==='on';if(pref)start();else music?.pause();show()}})
+document.addEventListener('pointerdown',cancelIntro,true)
+document.addEventListener('keydown',cancelIntro,true)
+document.addEventListener('click',e=>{
+ const path=e.composedPath(),b=path.find(x=>x.matches?.('button,a,summary,[role="button"]'))
+ if(!b)return
+ if(b===standby||path.some(x=>x.localName==='rail-sound92'))return
+ if(!motion.matches&&e.detail){
+ const n=document.createElement('div');n.className='ripple';n.style.left=e.clientX+'px';n.style.top=e.clientY+'px';root.append(n);setTimeout(()=>n.remove(),455)
+ if(!b.disabled&&b.animate&&b.getAnimations&&!b.getAnimations().length)b.animate([{scale:'.964'},{scale:'1'}],{duration:210,easing:'ease-out'})
+ }
+ if(/录音|听音|播放|听一遍|发音|朗读|跟读|麦克风|听示范/.test((b.textContent||'')+' '+(b.title||'')+' '+(b.getAttribute('aria-label')||''))||/speak|listen|audio|voice|read|play91/.test(b.dataset.j||''))focusUntil=performance.now()+4800
+ if(pref){if(!broken)blocked=false;focus()}
+},true)
+attach()
+if(pref)start()
+const active=true
+if(active&&!get(sessionStorage,seen)&&!document.querySelector('iframe[srcdoc]')){set(sessionStorage,seen,'1');intro()}
+})()

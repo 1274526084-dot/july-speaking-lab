@@ -55,6 +55,7 @@ async function oneCall73(op,values={},filename=''){
 // Local analysis only. The server's filtered db is the exclusive source.
 ;(()=>{
  const skins="#compare91{--ink:#0d2745;--sub:#516981;--jade:#0a7168;--a:#48dfbf;--b:#ffcc75;--line:#d9e4eb;width:min(1000px,96vw);max-width:none;height:93dvh;max-height:96dvh;overflow:auto;overscroll-behavior:contain;background:#eef4f8;margin:auto;padding:0;border:0;border-radius:20px;color:var(--ink);font:14px/1.55 \"Microsoft YaHei\",system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 26px 100px #03142855}\n#compare91::backdrop{background:rgba(2,19,39,.68);backdrop-filter:blur(5px)}\n#compare91 *{box-sizing:border-box;min-width:0}\n#compare91 :is(h2,h3,h4,p){margin:0;color:inherit;line-height:1.45;letter-spacing:normal}\n#compare91 button,#compare91 select{font:inherit;color:inherit;border:1px solid var(--line);background:white;cursor:pointer;border-radius:10px;min-height:40px;padding:8px 13px;font-weight:600;text-align:center;box-shadow:none;width:auto}\n#compare91 button:hover{filter:brightness(.95)}\n#compare91 :focus-visible{outline:3px solid #f29c28;outline-offset:2px}\n#compare91 small,#compare91 .fine{font-size:12px;color:var(--sub);line-height:1.65}\n#compare91 .fine{margin-top:6px}\n#compare91 :is(.head91,.title91,.filt91,.legend91,.taskopt,.end91,.changes,.tip91){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}\n#compare91 .head91{background:#0b2643;color:white;position:sticky;top:0;z-index:2;padding:12px 26px}\n#compare91 .head91 h2{font-size:23px}\n#compare91 .head91 small{font-size:10px;letter-spacing:.15em;color:#89e2d6}\n#compare91 .head91 button{background:#ffffff12;color:#fff;border-color:#ffffff52;margin-left:7px}\n#compare91 .pad91{padding:20px;display:grid;gap:14px}\n#compare91 .filt91 label{flex:1;display:flex;align-items:center;gap:10px}\n#compare91 .filt91 label span{font-weight:bold;flex:none}\n#compare91 select{flex:1;text-align:left;text-overflow:ellipsis;max-width:100%}\n#compare91 section{background:#fff;border:1px solid var(--line);padding:20px;border-radius:16px;margin:0;overflow:hidden}\n#compare91 .title91{margin-bottom:12px}\n#compare91 .title91 h3{font-size:17px}\n#compare91 .title91 h3 span{color:var(--jade);margin-right:12px;font-family:Consolas,monospace}\n#compare91 .term91{background:radial-gradient(circle at 85% 0,#16596400,#102c48 75%),linear-gradient(126deg,#0f2642,#135264);color:#fff;border:0}\n#compare91 .term91 small,#compare91 .term91 .title91 h3 span{color:#cae3ef}\n#compare91 .tag91{display:inline-grid;place-items:center;width:23px;height:23px;font-size:13px;font-weight:800;color:#09233e;border-radius:7px;background:var(--a)}\n#compare91 .tag91.B{background:var(--b)}\n#compare91 .legend91{justify-content:start;column-gap:25px}\n#compare91 .legend91 b{color:var(--a);font-size:22px}\n#compare91 .legend91 span:last-child b{color:var(--b)}\n#compare91 .graph91{display:flex;align-items:end;gap:4px;overflow:auto;scrollbar-width:thin;padding:6px 0;background:repeating-linear-gradient(0deg,transparent 0 24px,#ffffff12 24px 25px)}\n#compare91 .graph91 button{flex:1;min-width:32px;display:grid;justify-items:center;gap:4px;background:none;padding:6px 0 2px;color:#cfdfed;border:1px solid transparent;border-radius:9px;font-size:12px}\n#compare91 .graph91 button:hover,#compare91 .graph91 button[aria-pressed=true]{background:#ffffff21;color:white;border-color:#ffffff73}\n#compare91 .duo91{height:75px;width:100%;display:flex;align-items:end;justify-content:center;gap:3px}\n#compare91 .duo91 i{width:min(29%,19px);border-radius:4px 4px 0 0;display:block;transform-origin:bottom;background:var(--a)}\n#compare91 .duo91 i.B{background:var(--b)}\n#compare91 .tip91{font-size:14px;margin:3px 0 6px;color:#ffe1ac}\n#compare91 .taskopt label{display:flex;align-items:center;gap:8px;flex:1}\n#compare91 .changes{justify-content:start;gap:5px}\n#compare91 .changes button{font-size:13px;padding:7px 10px}\n#compare91 .changes button[aria-pressed=true],#compare91 .cta91{background:var(--jade);border-color:var(--jade);color:#fff}\n#compare91 .barset{display:grid;grid-template-columns:1fr minmax(156px,20%);gap:20px;margin:16px 0}\n#compare91 .delta{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#f1f7fa;border-radius:12px;padding:10px}\n#compare91 .delta strong{font-size:20px}\n#compare91 .barrow{display:grid;grid-template-columns:minmax(148px,30%) 1fr 65px;gap:8px;align-items:center;padding:7px 0}\n#compare91 .barrow b{text-align:right;font-size:20px}\n#compare91 .rail{display:block;background:#ebf1f4;height:12px;border-radius:12px;overflow:hidden}\n#compare91 .rail i{display:block;height:100%;background:#079683;transform-origin:left;border-radius:12px}\n#compare91 .B .rail i{background:#e39930}\n#compare91 .fields91,#compare91 .two91{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}\n#compare91 .fields91 button{text-align:left}\n#compare91 .fields91 button[aria-pressed=true]{border-color:#168779;background:#edfaf7}\n#compare91 .fields91 button div{display:grid;grid-template-columns:12px 1fr 53px;gap:5px;align-items:center;font-size:12px;margin-top:3px}\n#compare91 .fields91 strong{text-align:right}\n#compare91 .fields91 .rail{height:7px}\n#compare91 .two91{grid-template-columns:repeat(2,1fr)}\n#compare91 .practice91{display:flex;flex-direction:column;align-items:start;gap:8px;background:#f2f9f8;padding:15px;border-radius:13px}\n#compare91 .practice91.B{background:#fff8ee}\n#compare91 .practice91 details{max-width:100%;overflow-wrap:anywhere}\n#compare91 .practice91 summary{cursor:pointer;color:var(--jade);font-weight:600}\n#compare91 .practice91 details p{padding:8px 0;color:var(--sub)}\n#compare91 .practice91 .signal91{font-weight:bold}\n#compare91 .practice91 .cta91{margin-top:auto}\n#compare91 .end91{justify-content:start}\n#compare91 textarea{width:100%;height:135px}\n@keyframes c91reveal{from{transform:scaleY(.08);opacity:.6}}\n@keyframes c91wide{from{transform:scaleX(.08);opacity:.6}}\n@media(prefers-reduced-motion:no-preference){#compare91 .duo91 i{animation:c91reveal .38s ease-out}#compare91 .rail i{animation:c91wide .38s ease-out}}\n@media(max-width:680px){\n#compare91{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}\n#compare91 .pad91{padding:10px;gap:10px;grid-template-columns:100%}\n#compare91 .head91{padding:11px 12px}\n#compare91 .head91 small{display:none}\n#compare91 .filt91 label,#compare91 .taskopt label{flex-basis:100%}\n#compare91 .filt91 small br{display:none}\n#compare91 .filt91 small br+*{margin-left:6px}\n#compare91 section{padding:14px}\n#compare91 .barset,#compare91 .two91{grid-template-columns:1fr;gap:8px}\n#compare91 .barrow{grid-template-columns:1fr 62px;gap:4px}\n#compare91 .barrow .rail{grid-row:2;grid-column:1/-1}\n#compare91 .delta{flex-direction:row;gap:12px}\n#compare91 .fields91{grid-template-columns:1fr 1fr}\n#compare91 .fields91 button{padding:8px;font-size:13px}\n#compare91 .graph91{gap:1px}\n#compare91 .graph91 button{min-width:24px}\n#compare91 .changes button{padding:6px}\n}\n"
+ const extra92="#compare91 .switch92{display:flex;align-items:center;background:#12314a;padding:5px 24px 12px;gap:6px}\n#compare91 .switch92 button{border:0;background:#21435e;color:#e0f4ff;padding:7px 17px;min-height:36px}\n#compare91 .switch92 button[aria-pressed=true]{background:#9af0da;color:#0e3440}\n#compare91 .switch92 small{color:#acd4dd;margin-left:auto}\n#compare91 .head91{background:linear-gradient(105deg,#0b223c,#12314a)}\n#compare91 .pick92{gap:5px}#compare91 .pick92 button{flex:1;font-size:14px}\n#compare91 .growthTitle92{display:flex;align-items:center;justify-content:space-between;gap:14px}\n#compare91 .growthTitle92 select{max-width:260px}\n#compare91 button.strict92{font-size:12px;padding:6px 10px;flex:none}\n#compare91 .pulse92{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:25px 30px}\n#compare91 .pulse92 small{font-size:13px;color:#c3e2e6}\n#compare91 .jump92{font:600 40px/1.3 Arial;color:#9ff3df;margin:6px 0}\n#compare91 .jump92 small{margin-left:6px}\n#compare91 .gmeasure92{display:grid;grid-template-columns:auto 1fr 68px;align-items:center;gap:15px;color:#e5f7ff;margin:11px 0}\n#compare91 .gmeasure92 b{order:2;font-size:17px;text-align:right}\n#compare91 .gmeasure92 div{background:#ffffff1b;height:11px;border-radius:16px;overflow:hidden}\n#compare91 .gmeasure92 i{display:block;background:#8eb8ce;height:100%;transform-origin:left;border-radius:16px}\n#compare91 .gmeasure92+.gmeasure92 i{background:#48dfbf}\n#compare91 .ring92{border-left:1px solid #ffffff29;padding-left:24px}\n#compare91 .ringInner92{display:grid;grid-template-columns:minmax(100px,38%) 1fr;gap:16px;align-items:center;margin-top:12px}\n#compare91 .ringInner92>div:first-child{position:relative;max-width:143px}\n#compare91 .ringInner92 svg{display:block;width:100%;transform:rotate(-90deg)}\n#compare91 .ringInner92>div>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}\n#compare91 .ringInner92>div>div b{font:700 30px/1.2 Arial}\n#compare91 .ringInner92 button{display:flex;border:1px solid transparent;color:#ebfcff;background:none;justify-content:space-between;align-items:center;gap:6px;width:100%;padding:8px;font-size:13px;margin-top:2px}\n#compare91 .ringInner92 button[aria-pressed=true]{background:#ffffff14;border-color:#ffffff60}\n#compare91 .ringInner92 button b{margin-left:auto;font-size:16px}\n#compare91 .ringInner92 button span{color:#bddee4;text-align:right;width:54px;font-size:12px}\n#compare91 .ringInner92 i{width:9px;height:9px;border-radius:50%}\n#compare91 .matrix92{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:stretch}\n#compare91 .matrix92 b{display:flex;align-items:center;font-size:13px;color:#365773;padding:5px;justify-content:center;text-align:center}\n#compare91 .matrix92 button{border:2px solid transparent;background:var(--block);font-size:16px;transition:background .2s}\n#compare91 .matrix92 button[aria-pressed=true]{border-color:#146c68}\n#compare91 .matrix92 button:disabled{opacity:.52;cursor:default}\n#compare91 .matrixTip92,#compare91 .cue92{margin:15px 0 10px;padding:13px 15px;background:#e8f5f1;color:#185557;border-radius:10px}\n#compare91 .skills92{display:grid;gap:6px}\n#compare91 .skills92 button{display:grid;grid-template-columns:95px 90px minmax(0,1fr) 130px;gap:14px;align-items:center;text-align:left;padding:13px}\n#compare91 .skills92 span{color:#4e7083;font-size:13px}\n#compare91 .skills92 strong{text-align:right}\n#compare91 .skills92 small{grid-column:3/-1;text-align:right}\n#compare91 .skills92 button[aria-pressed=true]{border-color:#269c93;background:#edf8f6}\n#compare91 .scale92{background:linear-gradient(90deg,#dde9ef,#d3e5e8);position:relative;height:5px;border-radius:4px}\n#compare91 .scale92 i{position:absolute;background:#20a68c;height:5px}\n#compare91 .scale92 b,#compare91 .scale92 em{position:absolute;top:50%;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;border:2px solid #3d768c;background:white}\n#compare91 .scale92 em{background:#0e8377;border-color:#f3fffd;width:13px;height:13px}\n#compare91 .flow92{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px auto 16px}\n#compare91 .flow92 article{background:#f3f8f9;border-radius:13px;padding:16px;line-height:1.7}\n#compare91 .flow92 i{font:700 15px Arial;color:#087369;display:inline-block;margin-right:8px}\n#compare91 .flow92 p{margin-top:8px;line-height:1.7;color:#3d5664}\n#compare91 .empty92 p{margin-top:8px;color:#54708a}\n@keyframes sweep92{from{transform:rotate(-90deg) scale(.85);opacity:.2}}\n@keyframes appear92{from{transform:translateY(6px);opacity:.55}}\n@media(prefers-reduced-motion:no-preference){#compare91 .pulse92 svg{animation:sweep92 .6s both}#compare91 .gmeasure92 i{animation:c91wide .68s both}#compare91 .pulse92,#compare91 .matrixTip92,#compare91 .cue92,#compare91 .flow92 article,#compare91 .practice91,#compare91[open]{animation:appear92 .3s both}#compare91 button{transition:color .18s,background-color .18s,border-color .18s}#compare91 button:active{transform:scale(.985)}}\n@media(max-width:820px){#compare91 .pulse92{grid-template-columns:1fr;gap:16px;padding:18px}#compare91 .ring92{border:0;border-top:1px solid #ffffff24;padding:14px 0 0}#compare91 .ringInner92{grid-template-columns:29% auto;gap:12px}#compare91 .ringInner92>div:first-child{max-width:118px}#compare91 .ringInner92>div>div b{font-size:22px}#compare91 .ringInner92>div>div small{font-size:11px}#compare91 .flow92{grid-template-columns:1fr}#compare91 .ringInner92 button{font-size:12px;padding:5px}#compare91 .ringInner92 button b{font-size:14px}}\n@media(max-width:640px){#compare91 .switch92{padding:0 12px 12px}#compare91 .switch92 button{flex:1;font-size:13px}#compare91 .switch92 small{display:none}#compare91 .skills92 button{grid-template-columns:1fr 75px 98px;padding:10px;gap:8px;font-size:12px}#compare91 .skills92 span{font-size:11px}#compare91 .skills92 .scale92{grid-column:1/-1;margin:3px;grid-row:2}#compare91 .growthTitle92{align-items:start;flex-wrap:wrap;gap:8px}#compare91 .growthTitle92 h3{font-size:16px}#compare91 .matrix92{gap:3px}#compare91 .matrix92 b{font-size:11px;padding:0}#compare91 .matrix92 button{font-size:13px;padding:4px 2px}#compare91 .pulse92{padding:14px}#compare91 .jump92{font-size:32px}#compare91 .pick92 button{font-size:13px}#compare91 .ringInner92 button span{width:45px}}\n@media(max-width:365px){#compare91 .ringInner92 button{gap:3px}#compare91 .ringInner92>div>div small{display:none}}\n\n#compare91 button.raise92{display:grid;gap:6px;text-align:left;padding:13px 17px;background:linear-gradient(125deg,#f6fafc,#eaf6f4)}#compare91 .raise92 b{font-size:21px;color:#057263;font-variant-numeric:tabular-nums}#compare91 .ringInner92 button:disabled{opacity:.65;cursor:default}#compare91 .advice92:focus{outline:none}"
  const tactics=[
  [55,'访客看完海报，能直接去哪里、几点到？两人互相圈出仍需追问的信息。'],
  [7,'把 We will display the models. 改成以 The models 开头的句子，圈出 will be displayed。'],
@@ -87,7 +88,7 @@ async function oneCall73(op,values={},filename=''){
  if(!db||active?.open)return
  const dlg=document.createElement('dialog')
  active=dlg;dlg.id='compare91';dlg.setAttribute('aria-label','班级差异分析')
- const style=document.createElement('style');style.textContent=skins;scope.append(style,dlg)
+ const style=document.createElement('style');style.textContent=skins+extra92;scope.append(style,dlg)
  const startCode=db.staff?.code
  let a=one,b='',n=+l,task='',field=-1,metric='score',summary='',selection=[],briefs=[],loading=false
  const groups=()=>[...new Set([...(db.assigned||[]),...Object.keys(db.classes||{})])].filter(c=>c&&!/测试|演示/.test(c))
@@ -148,9 +149,139 @@ async function oneCall73(op,values={},filename=''){
  let signal=high?f.name+'未满分 '+f.lost+' / '+f.n+' 组':d?'重点题首答有误 '+d.lost+' / '+d.n+' 组':r?'末次均分 '+val(score(r))+'，提交 '+r.sub+' 次':'本课暂无同任务对照'
  let text=high?tactics[field]?.[1]:d?'先请学生说出第一次选择的理由，指出题干中的关键线索，再换一个场景验证。':r?.a==='lesson14-talk'?'补全 I would choose … because …，让搭档追问一个实际经历。':fallback[n]||'先用一题收集全班作答，展示两种解法，再分组练习。'
  if((high&&f.lost===0)||(!high&&!d&&score(r)>=85))text='把例子迁移到另一个专业场景，由同伴出题并说明判断依据。'
+ text=splitTip92(high?f:null,r,d)+text
  const prompt='第'+n+'课。'+signal+'。'+text+' 设计一个三分钟活动，给出英语示范、分层支架和离堂检测。'
  briefs.push({c,i:point,prompt,summary:c+'　'+signal+'。建议 '+text})
  return '<div class="practice91 '+key+'"><b>'+tag(key,c)+'</b><p class="signal91">'+esc(signal)+'</p>'+(d&&!high?'<details><summary>看首答错题</summary><p>'+esc(d.prompt)+'</p></details>':'')+'<p>'+esc(text)+'</p>'+(point!=null?ctrl('prepare-'+(briefs.length-1),'带入 DeepSeek 备课 ↗','cta91'):'')+'</div>'
+ }
+
+
+ let learn92=trigger.hasAttribute('data-growth92'),view92='',skill92=-1,round92=-1,cell92=-1,group92=0,strict92=false
+ const modeBar92=()=>'<div class="switch92">'+[['compare','两班诊断'],['grow','进步追踪']].map(([k,t])=>ctrl('view-'+k,t,'','aria-pressed="'+(learn92===(k==='grow'))+'"')).join('')+'<small>'+(learn92?'同一组　/　看前后变化':'同一任务　/　看班级差异')+'</small></div>'
+ const names92=['听力','口语与跟读','阅读','写作','词汇','语法']
+ const method92=[
+ [10,38,'先听旅客的第一句话，只记录需要什么服务。','将站台和车次做干扰项，请同桌复述需求。','换一段广播，再选一次正确回应。'],
+ [14,88,'听职业介绍，标记岗位名称和理由。','套用 I would choose … because … 说两句，再由搭档追问。','换成新岗位，独立录音并回听重音。'],
+ [12,32,'圈出通知的人物、时间和地点。','给每个推断找一句原文证据，排除过度推断。','换成临时改签通知，再独立定位一处变化。'],
+ [8,55,'用展览海报预判访客最关心的三件事。','一人当访客、一人做讲解员，缺什么信息就补写哪一句。','换活动写邀请，复查地点、时间、报名方式。'],
+ [6,18,'看行程安排，找出 put off 后面的宾语。','用 it 替换名词并复述 We put it off until Friday.','换成另一项安排，独立完成一问一答。'],
+ [8,7,'先找出动作承受者和时间词。','把 We will display the models. 改为 The models will be displayed.','换一个主语和动词，检查 be 和过去分词。']]
+ const upText92=['提高','持平','下降']
+ const good92=(r,m=100)=>r&&Number.isInteger(r.n)&&r.n>=5&&[r.first,r.last].every(x=>validNum(x)&&x<=m)&&[r.up,r.same,r.down].every(x=>Number.isInteger(x)&&x>=0)&&r.up+r.same+r.down===r.n
+ function bySkill92(tc){
+ return names92.map((title,i)=>{
+ const raw=tc.term75?.skills?.[i],v=strict92?raw?.clear:raw,n=v?.paired
+ const r={title,n,first:v?.first/n,last:v?.last/n,up:v?.up,same:v?.same,down:v?.down,pending:strict92?0:raw?.pending||0,attempts:raw?.attempts||0,lessons:raw?.lessons||[]}
+ return {...r,ok:!!good92(r)}
+ })
+ }
+ function poster92(tc){
+ const items=(tc.ids||[]).filter(x=>x.changed&&!x.mixed&&!x.alerts?.length&&[x.first,x.last].every(y=>validNum(y)&&y<=5))
+ const count=f=>items.filter(f).length,n=items.length,first=count(x=>x.first>=4),last=count(x=>x.last>=4)
+ const r={n,items,first:first/n*100,last:last/n*100,up:count(x=>x.last>x.first),down:count(x=>x.last<x.first),same:count(x=>x.last===x.first),countFirst:first,countLast:last}
+ return {...r,ok:!!good92(r)}
+ }
+ function pairRoom92(x){
+ const t=x?.summary68||{},r={n:t.n,first:100*t.before/t.n,last:100*t.after/t.n,up:t.up,down:t.down,same:t.n-t.up-t.down,countFirst:t.before,countLast:t.after}
+ return {...r,ok:!!good92(r)}
+ }
+ function scale92(x,y){return '<div class="scale92"><i style="left:'+Math.min(x,y)+'%;width:'+Math.abs(y-x)+'%"></i><b style="left:'+x+'%"></b><em style="left:'+y+'%"></em></div>'}
+ function scene92(r,kind){
+ const room=kind==='room',writing=kind==='writing',unit=kind==='skill'?' 分':'%',diff=+(r.last-r.first).toFixed(1),delta=(diff>0?'+':'')+diff
+ const labels=room?['初测','复测']:writing?['首稿','末稿']:['首次','末次']
+ const title=room?'同设备答对比例':writing?'正文达标比例 · 4 分及以上':'同任务首末次均分 · 百分制'
+ const split=[r.up,r.same,r.down],tags=room?['错转对','正误未变','对转错']:upText92
+ const colors=['#48dfbf','#81a6c0','#ffbf68']
+ const ring=split.map((v,i)=>'<circle cx="63" cy="63" r="52" pathLength="100" fill="none" stroke="'+colors[i]+'" stroke-width="12" stroke-dasharray="'+v*100/r.n+' 100" stroke-dashoffset="'+(-split.slice(0,i).reduce((a,b)=>a+b,0)*100/r.n)+'" />').join('')
+ const measure=[r.first,r.last].map((s,i)=>'<div class="gmeasure92"><span>'+labels[i]+'</span><b>'+s.toFixed(1)+unit+'</b><div><i style="width:'+s+'%"></i></div></div>').join('')
+ return '<section class="term91 pulse92"><div><small>'+title+'</small><div class="jump92">'+delta+'<small>'+(kind==='skill'?' 分':' 个百分点')+'</small></div>'+measure+'<small>'+(kind==='skill'?'同组任务配对 '+r.n+' 组次':labels[0]+' '+r.countFirst+' / '+r.n+' 组　·　'+labels[1]+' '+r.countLast+' / '+r.n+' 组')+'</small></div><div class="ring92"><small>'+(room?'答题变化':'得分变化')+'　·　点选看教学建议</small><div class="ringInner92"><div><svg viewBox="0 0 126 126" aria-hidden="true">'+ring+'</svg><div><b>'+r.n+'</b><small>配对'+(kind==='skill'?'组次':'组数')+'</small></div></div><div>'+split.map((z,i)=>ctrl('group-'+i,'<i style="background:'+colors[i]+'"></i>'+tags[i]+'<b>'+z+'</b><span>'+ratio(z,r.n)+'</span>','','aria-pressed="'+(i===group92)+'" '+(z?'':'disabled'))).join('')+'</div></div></div></section>'
+ }
+ function mapScore92(r){
+ const levels=['3 分以下','3 至不足 4 分','4 至 5 分'],rank=x=>x<3?0:x<4?1:2
+ const cells=Array(9).fill(0)
+ r.items.forEach(x=>cells[rank(x.first)*3+rank(x.last)]++)
+ if(cell92<0||!cells[cell92])cell92=cells.indexOf(Math.max(...cells))
+ const i=Math.floor(cell92/3),j=cell92%3
+ const rows=levels.map((t,i)=>'<b>'+t+'</b>'+levels.map((u,j)=>{
+ const q=i*3+j,v=cells[q],ink=i===j?'72,109,141':i>j?'231,158,50':'1,140,123'
+ return ctrl('matrix-'+q,v+' 组','','aria-label="首稿 '+t+'，末稿 '+u+'，'+v+' 组" aria-pressed="'+(q===cell92)+'" style="--block:rgba('+ink+','+(.05+.38*v/Math.max(...cells))+')" '+(v?'':'disabled'))
+ }).join('')).join('')
+ return '<section>'+top('02','正文分数流向','首稿看行 · 末稿看列 · 满分 5 分')+'<div class="matrix92"><b>首稿 ↓　末稿 →</b>'+levels.map(t=>'<b>'+t+'</b>').join('')+rows+'</div><p class="matrixTip92">首稿 '+levels[i]+' → 末稿 '+levels[j]+'，共 '+cells[cell92]+' 组。'+(j===2?'请同伴检查海报能否直接用于报名，再换题写作。':j===1?'用两句将来时被动补充展出内容与时间，再核对信息完整性。':'先从主办方、时间、地点三张词卡拼成一条完整的通知。')+'</p><p class="fine">按同班同名归组，比较有正文修改的首末稿，排除跨身份会话与评分异常。分档相同也可能有分数变化。</p></section>'
+ }
+ function skillRows92(items){
+ return '<section>'+top('02','六项能力 · 同任务配对','本学期全部课次 · 空心为首次，实心为末次')+'<div class="skills92">'+items.map((r,i)=>ctrl('skill-'+i,'<b>'+r.title+'</b>'+(r.ok?'<span>'+r.n+' 组次</span>'+scale92(r.first,r.last)+'<strong>'+val(r.first)+' → '+val(r.last)+'</strong>':'<span>'+fmt(r.attempts)+' 次提交</span><small>暂缺 5 组有效配对</small>'),'','aria-pressed="'+(i===skill92)+'"')).join('')+'</div><p class="fine">按同班、同名、同课、同任务配对。每项取首次与末次分数，排除身份未能关联或评分异常的记录。一个学生可有多项任务，不等同于人数。</p></section>'
+ }
+ function guide92(r,mode,subject,skill){
+ const room=mode==='room',writing=mode==='writing'
+ const counts=[r.up,r.same,r.down]
+ if(!counts[group92])group92=counts.indexOf(Math.max(...counts))
+ const section=mode==='skill'?method92[skill]:writing?method92[3]:[subject,focusByLesson[subject],'查看初测中的干扰项，定位学生误解。',fallback[subject]||'同桌对照题干，说出支持答案的证据。','保留知识点更换场景，做一次独立检测。']
+ const name=(room?['错转对','正误未变','对转错']:upText92)[group92],signal=name+' '+counts[group92]+(mode==='skill'?' 组次':' 组')
+ const grow=['请提高组解释改对的依据，撤掉提示再试。','请持平组先区分已掌握和仍偏弱两种情况，再选任务。','请下降组先对照两次作答，找出漏读或误解的条件。'][group92]
+ const next=room?['让改对组说出排除错误选项的理由。','先区分两次都对与两次都错，再调整提示。','先检查新题场景是否改变了答案条件。'][group92]:grow
+ const route=[['课前 · 找证据',section[2]],['课中 · 练一轮',section[3]],['课后 · 再验证',section[4]]]
+ const suggestion=route.map(([t,v],i)=>'<article><b><i>0'+(i+1)+'</i>'+t+'</b><p>'+esc(v)+'</p></article>').join('')
+ const prep='第'+section[0]+'课。'+signal+'。'+next+section[3]+' 请设计分层活动、英文示范和换题检测。'
+ briefs=section[1]!=null?[{c:a,i:section[1],lesson:section[0],prompt:prep,summary:signal+'。'+next+section.slice(2).join('')}]:[]
+ return '<section class="advice92" tabindex="-1">'+top('03','接下来怎么教','建议示例 · 可调整')+'<p class="cue92"><strong>'+signal+'</strong>　'+next+'</p><div class="flow92">'+suggestion+'</div>'+(briefs.length?ctrl('prepare-0','带到第 '+section[0]+' 课 · DeepSeek 备课 ↗','cta91'):'')+'</section>'
+ }
+ function see92(sel){
+ const box=dlg.querySelector(sel)
+ if(!box)return
+ const top=dlg.scrollTop+box.getBoundingClientRect().top-dlg.getBoundingClientRect().top-dlg.querySelector('.head91').offsetHeight-12
+ dlg.scrollTo({top:Math.max(0,top),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+ box.focus({preventScroll:true})
+ }
+ function splitTip92(f,r,d){
+ const loss=f&&f.n>=5?f.lost/f.n:d?.n>=5?d.lost/d.n:null
+ const mean=r?score(r):null
+ if(loss===null&&mean===null)return '先用一道诊断题确认起点。'
+ const stage=loss!==null?(loss>=.5?0:loss>=.25?1:2):(mean<70?0:mean<85?1:2)
+ return ['先示范，再给半句支架。','同伴互查，再独立回答。','撤掉句架，换情境复述。'][stage]
+ }
+ function pairShortcut92(){
+ if(n!==8||!a||!b)return ''
+ const links=[a,b].map((c,i)=>{
+ const r=poster92(db.classes[c]||{})
+ if(!r.ok)return ''
+ return ctrl('track-'+i,'<span>'+tag(i?'B':'A',c)+'</span><b>'+r.first.toFixed(1)+'% → '+r.last.toFixed(1)+'%　↗</b><small>'+r.n+' 组改稿配对 · 查看学生分布</small>','raise92')
+ }).join('')
+ return links?'<section>'+top('↗','课后变化 · 海报正文达标率','满分 5 分，4 分达标 · 可比改稿至少 5 组才展示')+'<div class="two91">'+links+'</div></section>':''
+ }
+ function drawGrowth92(reset){
+ const scroll=reset?0:dlg.scrollTop
+ const tc=db.classes[a]||{},poster=poster92(tc),skills=bySkill92(tc)
+ const rooms=(db.rooms||[]).filter(t=>t.c===a&&t.mode==='实课')
+ const rounds=rooms.map(pairRoom92)
+ if(round92<0||!rooms[round92]){
+ round92=rooms.findIndex((x,i)=>+x.l===n&&rounds[i].ok)
+ if(round92<0)round92=Math.max(0,rounds.findIndex(x=>x.ok))
+ }
+ const selected=rooms[round92]
+ if(!view92)view92=(poster.ok&&n===8)?'writing':rounds[round92]?.ok&&+selected.l===n?'room':skills.some(x=>x.ok&&x.lessons.includes(n))?'skill':poster.ok?'writing':skills.some(x=>x.ok)?'skill':rounds[round92]?.ok?'room':'skill'
+ if(skill92<0){
+ const preferred=skills.findIndex(x=>x.ok&&x.lessons.includes(n))
+ skill92=preferred>=0?preferred:Math.max(0,skills.findIndex(x=>x.ok))
+ }
+ const mode=view92,skillsMode=mode==='skill',writing=mode==='writing'
+ const r=writing?poster:skillsMode?skills[skill92]:rounds[round92]
+ const subject=writing?8:skillsMode?method92[skill92][0]:+selected?.l
+ const label=writing?'第 8 课 · 海报正文改写':skillsMode?'学期 · '+r.title:selected?lesson(subject)+' · 随堂初测与复测':'随堂初测与复测'
+ const head='<div class="head91"><div><small>LIUZHOU　 /　 LEARNING GROWTH</small><h2 id="head91">进步追踪</h2></div><div>'+ctrl('sync',loading?'更新中…':'同步','',loading?'disabled':'')+ctrl('close','关闭 ×')+'</div></div>'
+ const filt='<div class="filt91"><label><span>班级</span><select aria-label="追踪班级" data-filter91="grow">'+groups().map(c=>format(c,a)).join('')+'</select></label><small>'+esc(db.sync)+'</small></div>'
+ const tabs='<div class="changes pick92">'+[['writing','海报改写'],['skill','六项能力'],['room','课堂复测']].map(([k,v])=>ctrl('channel-'+k,v,'','aria-pressed="'+(mode===k)+'"')).join('')+'</div>'
+ const options=skillsMode?ctrl('strict',strict92?'已排除待核 · 恢复':'排除身份待核','strict92','aria-pressed="'+strict92+'"'):mode==='room'&&selected?'<select data-filter91="round" aria-label="选择实课轮次">'+rooms.map((v,i)=>'<option value="'+i+'" '+(i===round92?'selected':'')+'>'+lesson(v.l)+' · '+esc(v.created)+'</option>').join('')+'</select>':''
+ const detail=skillsMode?(r.ok?strict92?'已排除身份待核。':'含身份待核 '+r.pending+' 组次。':'')+'各技能可能涉及不同课次和任务。':writing?'得分提高和达到 4 分是两项不同指标。':'仅显示当前账号的近期实课，同一设备前后均作答才配对。'
+ const intro='<div class="growthTitle92"><div><h3>'+label+'</h3><small>'+detail+'</small></div>'+options+'</div>'
+ briefs=[]
+ if(r?.ok&&![r.up,r.same,r.down][group92])group92=[r.up,r.same,r.down].indexOf(Math.max(r.up,r.same,r.down))
+ const hero=r?.ok?scene92(r,mode):'<section class="empty92"><h3>'+(mode==='room'&&!selected?'尚无该班近期实课记录':'暂缺 5 组可比记录')+'</h3><p>'+(writing?'保留首稿，让学生修改后再次提交正文。':skillsMode?'同一任务再次提交后，可核对首末次表现。':'完成初测、讲评和复测后，同步已结束的实课。')+'可切换其他栏目或班级查看。</p></section>'
+ const chart=skillsMode?skillRows92(skills):writing?(r.ok?mapScore92(r):''):selected?'<section>'+top('02','本轮教学记录',esc(selected.created))+'<p>课次　'+lesson(subject)+'　·　'+(selected.step===3?'已结束':'进行中')+'</p><p>课堂安排　'+esc(selected.decision||'暂无记录')+'</p><p>教师备注　'+esc(selected.comment||'暂无记录')+'</p></section>':''
+ const guide=r?.ok?guide92(r,mode,subject,skill92):''
+ const note='本页按可比组统计，不能据此判断单一教学方法的效果。'
+ summary=[a+'　'+label+'　'+(db.sync||''),r?.ok?'配对 '+r.n+(skillsMode?' 组次，首末均分 ':writing?' 组，首末稿达标比例 ':' 组，初复测正确比例 ')+val(r.first)+(skillsMode?'':'%')+' → '+val(r.last)+(skillsMode?'':'%')+'。'+(mode==='room'?'错转对':'提高')+' '+r.up+'，'+(mode==='room'?'正误未变':'持平')+' '+r.same+'，'+(mode==='room'?'对转错':'下降')+' '+r.down+'。':'暂无足量配对。',detail,...briefs.map(x=>'教学建议　'+x.summary),note].join('\n')
+ dlg.innerHTML=head+modeBar92()+'<div class="pad91">'+filt+tabs+intro+hero+chart+guide+'<div class="end91">'+ctrl('copy','复制进步小结','cta91')+'<small>'+note+'</small><span role="status" id="note91"></span></div><textarea id="fallback91" hidden readonly aria-label="手动复制进步小结"></textarea></div>'
+ dlg.scrollTop=scroll
  }
 
 
@@ -160,6 +291,7 @@ async function oneCall73(op,values={},filename=''){
  if(!qq.length){dlg.innerHTML='<div class="head91">暂无可分析的授权班级。'+ctrl('close','关闭')+'</div>';return}
  if(!qq.includes(a))a=qq[0]
  if(!qq.includes(b)||b===a)b=chooseB()
+ if(learn92){drawGrowth92(reset);return}
  const scroll=reset?0:dlg.scrollTop,aa=list(a),bb=list(b)
  const days=[...new Set([...aa,...bb].map(x=>+x.l).concat(n>0?[n]:[]))].sort((x,y)=>x-y)
  if(!days.includes(n))n=days[0]||8
@@ -176,9 +308,9 @@ async function oneCall73(op,values={},filename=''){
  const tip=series.find(x=>x[0]===n)||[n,0,0]
  const compare=picked?compareRows(picked):'<section>'+top('02',lesson(n)+' · 暂无共同任务')+'<p>请选择两班都做过的任务，保留各班独立提交量。</p><div class="changes">'+common.map(k=>ctrl('unit-'+k,lesson(k))).join('')+'</div></section>'
  const head='<div class="head91"><div><small>LIUZHOU　 /　 TEACHING INSIGHTS</small><h2 id="head91">班级差异</h2></div><div>'+ctrl('sync',loading?'更新中…':'同步', '', loading?'disabled':'')+ctrl('close','关闭 ×')+'</div></div>'
- dlg.innerHTML=head+'<div class="pad91"><div class="filt91">'+who(a,'A',b)+who(b,'B',a)+'<small>'+esc(db.sync)+'<br>同课共同任务覆盖 '+common.length+' 课</small></div>'+
+ dlg.innerHTML=head+modeBar92()+'<div class="pad91"><div class="filt91">'+who(a,'A',b)+who(b,'B',a)+'<small>'+esc(db.sync)+'<br>同课共同任务覆盖 '+common.length+' 课</small></div>'+
  '<section class="term91">'+top('01','全学期提交分布','点击课次下钻 · 纵轴为提交次数')+'<div class="legend91"><span>'+tag('A',a)+'　<b>'+fmt(sum(aa))+'</b> 次</span><span>'+tag('B',b)+'　<b>'+fmt(sum(bb))+'</b> 次</span></div><div class="graph91">'+graph+'</div><div class="tip91">'+lesson(n)+'　A 班 '+tip[1]+' 次　/　B 班 '+tip[2]+' 次　·　'+selection.length+' 项共同任务</div><small>仅统计已归入课次的提交，含重练和身份待核记录。统计量受班级规模和任务安排影响。</small></section>'+
- compare+poster+'<section>'+top('03','教学记录','当前分班和账号行为分别统计')+'<div class="two91">'+teachers(a,'A')+(b?teachers(b,'B'):'')+'</div><p class="fine">发布记录按创建账号统计。班级有提交不能证明某位老师已授课。实课只显示本人账号近期可见的实课记录。</p></section>'+
+ compare+poster+pairShortcut92()+'<section>'+top('03','教学记录','当前分班和账号行为分别统计')+'<div class="two91">'+teachers(a,'A')+(b?teachers(b,'B'):'')+'</div><p class="fine">发布记录按创建账号统计。班级有提交不能证明某位老师已授课。实课只显示本人账号近期可见的实课记录。</p></section>'+
  '<section class="next91">'+top('04','分班教学建议','根据可见记录生成 · 待教师采用')+'<div class="two91">'+advice(a,picked?.[0],'A')+(b?advice(b,picked?.[1],'B'):'')+'</div></section>'+
  '<div class="end91">'+ctrl('copy','复制对比小结','cta91')+'<span role="status" id="note91"></span></div><textarea id="fallback91" hidden readonly aria-label="手动复制对比小结"></textarea></div>'
  summary=[lesson(n)+' · 班级差异　'+(db.sync||''),a+' 本课 '+tip[1]+' 次'+(b?'，'+b+' 本课 '+tip[2]+' 次':''),picked?picked[0].title+'，两班末次均分 '+picked.map(z=>val(score(z))+'（'+size(z)+' 组计分）').join(' / '):'暂无同任务成绩对照',...briefs.map(z=>z.summary),'按同班同名统计，含身份待核记录。计分不足 5 组不显示均分。教学建议待教师采用。'].join('\n')
@@ -186,6 +318,8 @@ async function oneCall73(op,values={},filename=''){
  }
  dlg.addEventListener('change',e=>{
  const key=e.target.dataset.filter91,val=e.target.value
+ if(key==='grow'){a=val;view92='';skill92=-1;round92=-1;cell92=-1;field=-1;task='';draw(true);return}
+ if(key==='round'){round92=+val;draw();return}
  if(key==='A'){a=val;if(a===b)b=chooseB()}
  if(key==='B')b=val
  task=key==='task'?keyFor(selection[+val][0]):''
@@ -197,6 +331,12 @@ async function oneCall73(op,values={},filename=''){
  const [k,v]=target.dataset.action91.split('-')
  if(k==='close')return dlg.close()
  if(!db||db.staff?.code!==startCode)return dlg.close()
+ if(k==='view'){learn92=v==='grow';if(learn92&&n===8)view92='writing';draw(true);return}
+ if(k==='channel'){view92=v;cell92=-1;draw();return} if(k==='track'){learn92=true;if(+v===1){[a,b]=[b,a]}view92='writing';cell92=-1;skill92=-1;round92=-1;group92=0;draw(true);return}
+ if(k==='skill'){skill92=+v;view92='skill';draw();see92('.growthTitle92');return}
+ if(k==='matrix'){cell92=+v;draw();dlg.querySelector('[data-action91="matrix-'+v+'"]')?.focus({preventScroll:true});return}
+ if(k==='group'){group92=+v;draw();see92('.advice92');return}
+ if(k==='strict'){strict92=!strict92;draw();return}
  if(k==='copy'){
   try{await navigator.clipboard.writeText(summary);dlg.querySelector('#note91').textContent='已复制对比小结'}
   catch{const text=dlg.querySelector('#fallback91');text.hidden=false;text.value=summary;text.focus();text.select()}
@@ -210,7 +350,7 @@ async function oneCall73(op,values={},filename=''){
  }
  if(k==='prepare'){
   const t=briefs[+v];if(!t||!groups().includes(t.c)||!leave())return
-  one=t.c;l=n;room=undefined;selected69=null;filterWeak=-1;review=one;remember();handed=true;dlg.close();document.body.style.overflow=overflow
+  one=t.c;l=t.lesson||n;room=undefined;selected69=null;filterWeak=-1;review=one;remember();handed=true;dlg.close();document.body.style.overflow=overflow
   if(tab===14)landing69()
   scope.host.dispatchEvent(new CustomEvent('comparison-design91',{detail:t}))
   return
@@ -226,7 +366,7 @@ async function oneCall73(op,values={},filename=''){
  dlg.addEventListener('close',()=>{style.remove();dlg.remove();if(!handed){document.body.style.overflow=overflow;if(trigger.isConnected)trigger.focus({preventScroll:true})}active=null},{once:true})
  draw(true);dlg.showModal();document.body.style.overflow='hidden'
  }
- scope.addEventListener('click',e=>{const trigger=e.target.closest('[data-compare91]');if(trigger)startCompare91(trigger)})
+ scope.addEventListener('click',e=>{const trigger=e.target.closest('[data-compare91],[data-growth92]');if(trigger)startCompare91(trigger)})
 })()
 
 function applyData(d){db=d;if(!allowedClasses().includes(one))one=allowedClasses()[0];if(!available(l).includes(two)||one===two)two=available(l).find(x=>x!==one)}
@@ -792,9 +932,16 @@ setInterval(async()=>{
  try{await syncDesk();if(tab===14&&$('#snapshot89'))$('#snapshot89').outerHTML=panel89()}catch{if($('#sync89'))$('#sync89').textContent='未能更新，保留上次统计'}finally{refresh89=false}
 },90000)
 let phaseT91=0
+ const desk92=document.createElement('style')
+ desk92.textContent=".desk .hall69.t91{max-width:1230px;color:#113649}\n.desk .t91 .banner91{border-radius:24px;background:linear-gradient(118deg,#0a2037,#0f4151);box-shadow:0 10px 28px -20px #132f4d96}\n.desk .t91 .banner91:before{width:55%;background:linear-gradient(90deg,#0d3044 0%,transparent 59%),linear-gradient(0deg,#072c3b75,transparent 40%),url(/july-speaking-lab/assets/yq-classroom-v1.webp) center 42% / cover}\n.desk .t91 .banner91:after{content:\"\";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at left bottom,#138b8055,transparent 53%)}\n.desk .t91 .banner91>div{padding:26px 3% 23px}\n.desk .t91 .banner91 h1{font-size:clamp(24px,2.3vw,35px);letter-spacing:.015em;margin:10px 0 16px}\n.desk .t91 .banner91 .eyebrow92{display:flex;align-items:center;flex-wrap:wrap;gap:15px}\n.desk .t91 .banner91 .eyebrow92 small{font-size:12px;letter-spacing:.11em;color:#aeefde}\n.desk .t91 #snapshot89{margin:15px 0;gap:10px;border-color:#dae6e9;box-shadow:0 6px 26px #0b405008}\n.desk .t91 #snapshot89 button{padding:9px 14px}.desk .t91 #snapshot89 [data-growth92]{background:#067368;color:#fff}\n.desk .t91 .launch91{border-radius:0 0 22px 22px;grid-template-columns:minmax(0,2fr) minmax(280px,1.02fr);gap:0;min-height:196px}\n.desk .t91 .launch91>div{padding:25px 30px}\n.desk .t91 .launch91 h2{font-size:clamp(22px,1.85vw,27px);letter-spacing:.01em;margin:9px 0 6px}\n.desk .t91 .launch91 p{line-height:1.7;font-size:15px}\n.desk .t91 .launch91 aside{position:relative;isolation:isolate;background:linear-gradient(125deg,#0b3247,#125560);gap:3px;padding-left:30px}\n.desk .t91 .launch91 aside b{font:600 13px \"Microsoft YaHei UI\",sans-serif;letter-spacing:.07em;color:#98efda}\n.desk .t91 .launch91 aside p{font-size:14px;color:white}\n.desk .t91 .launch91 aside b:nth-of-type(2){color:#ffdd9d;margin-top:6px}\n.desk .t91 .launch91 aside:after{content:\"\";width:55%;position:absolute;right:0;bottom:0;height:70%;z-index:-1;opacity:.13;background:repeating-radial-gradient(ellipse at 100% 130%,transparent 0 10px,#89cbd2 11px, transparent 12px 17px);mask-image:linear-gradient(150deg,transparent 12%,black)}\n.desk .t91 .links69{background:#fff;border:1px solid #dce9eb;border-radius:16px;padding:12px 18px}\n.desk .t91 .phaseRail91 button[aria-pressed=true]{background:linear-gradient(180deg,transparent,#d6f0eb59)}\n.desk .t91 .phaseRail91 button b{font-size:18px}.desk .t91 .phaseRail91 button i{background:#dbebf1;color:#346172}\n.desk .t91 .phaseRail91 button[aria-pressed=true] i{background:#103f50;color:#fff;animation:glow91 2.4s infinite}\n.desk .t91 .acts91{gap:8px}.desk .t91 .acts91 button{font-size:14px;border-radius:10px;transition:background .24s,box-shadow .25s}\n.desk .t91 .acts91 button:first-child{background:linear-gradient(120deg,#067368,#09685f);color:white}\n.desk .t91 .acts91 button[data-go=\"12\"]{background:#0d384d;color:white}\n.desk .t91 .acts91 button[data-rail88=\"resume\"]{background:#f9e8c5;color:#65461d}\n.desk .t91 .launch91[data-part92=\"2\"] aside{background:linear-gradient(120deg,#162f50,#335583)}\n.desk .t91 .launch91[data-part92=\"1\"] aside{background:linear-gradient(115deg,#113d48,#116c67)}\n.desk .t91 .topic91{font-size:14px;line-height:1.6;margin-top:13px;display:flex;align-items:center;gap:12px;color:#fff1c8}\n.desk .t91 .topic91:before{content:\"\";height:2px;width:26px;background:#fbd27b}\n.desk .t91 .resume92{display:flex;align-items:center;gap:10px;margin-top:10px;color:#39586b;font-size:13px}\n@media(max-width:820px){.desk .t91 .launch91{grid-template-columns:1fr}.desk .t91 .launch91>div,.desk .t91 .launch91 aside{padding:19px}.desk .t91 .launch91 aside{display:grid;gap:9px 14px;grid-template-columns:auto 1fr}.desk .t91 .launch91 aside b:nth-of-type(2),.desk .t91 .launch91 aside p{margin:0}.desk .t91 #snapshot89 nav{display:grid;grid-template-columns:1fr 1.38fr 1.38fr;width:100%;gap:5px}.desk .t91 #snapshot89 nav button{font-size:13px;padding-inline:4px}}\n@media(max-width:600px){.desk .t91 .phaseRail91 button b{font-size:16px}.desk .t91 .banner91>div{padding:20px 17px}.desk .t91 .banner91 .eyebrow92{gap:5px;justify-content:space-between}.desk .t91 .banner91 .eyebrow92 small{font-size:10px}.desk .t91 .launch91 h2{font-size:21px}.desk .t91 .launch91>div p{font-size:14px}.desk .t91 .acts91 button{flex-grow:1;font-size:13px;padding-inline:10px}.desk .t91 .launch91 aside{padding:16px}.desk .t91 .banner91:before{opacity:.4}.desk .t91 #snapshot89{padding:13px 17px}.desk .t91 .topic91{font-size:12px}.desk .t91 .resume92{align-items:flex-start;flex-direction:column}}\n"
+ scope.append(desk92)
+ const timeName92=()=>{const hour=new Date().getHours();return hour<6?'夜深了，辛苦了':hour<12?'上午好':hour<18?'下午好':'晚上好'}
+ let resumeT92=null
+ function resumeInfo92(){return resumeT92?.c===one&&resumeT92.lesson===Number(l)?resumeT92:null}
+ 
 function panel89(){
  const rows=currentRows(),sum=xs=>xs.reduce((a,r)=>a+(+r.sub||0),0),all=db.bins.filter(r=>r.c===one)
- return '<section id="snapshot89" aria-label="当前班级统计"><div><b><i></i>'+esc(one)+' · '+esc(lesson(l))+'</b><small id="sync89">'+esc(db.sync||'已读取')+' · 每 90 秒查询</small></div><div><b>'+fmt(sum(rows))+'</b>本课提交</div><div><b>'+fmt(sum(all))+'</b>本班全课提交</div><div><b>'+fmt(sum(all.filter(r=>+r.l===14)))+'</b>第 14 课口语提交</div><nav>'+go('update','刷新')+'<button data-compare91>班级差异 ↗</button></nav></section>'
+ return '<section id="snapshot89" aria-label="当前班级统计"><div><b><i></i>'+esc(one)+' · '+esc(lesson(l))+'</b><small id="sync89">'+esc(db.sync||'已读取')+' · 每 90 秒查询</small></div><div><b>'+fmt(sum(rows))+'</b>本课提交</div><div><b>'+fmt(sum(all))+'</b>本班全课提交</div><div><b>'+fmt(sum(all.filter(r=>+r.l===14)))+'</b>第 14 课口语提交</div><nav>'+go('update','刷新')+'<button data-compare91>班级差异 ↗</button><button data-growth92>进步追踪 ↗</button></nav></section>'
 }
 scope.addEventListener('click',e=>{
  const t=e.target.closest('[data-tphase91]')
@@ -803,20 +950,20 @@ scope.addEventListener('click',e=>{
  landing69();$('#phaseT91-'+phaseT91)?.focus({preventScroll:true})
 })
 function welcome91({options,choice,list,total,live,caption,lessons,field,name}){
- window.yqLesson91=Number(l)
+ window.yqLesson91=Number(l);const saved92=resumeInfo92()
  const rail=(k,n)=>'<button data-rail88="'+k+'">'+n+'</button>'
  const comp='<button data-compare91>对比两个班</button>'
  const steps=[
-  ['课前','准备课堂','从这节课的难点开始','结合班级记录选知识点，用 DeepSeek 生成教学设计和交互课件。','看专业图词、听示范，完成预习。','可参考历次提交、同题表现和易错点。',rail('design','AI 备课与课件 ↗')+rail('ppt','上传 PPT 点评')+rail('lib','AI 题库与推送')+go('prep69','课件工坊')],
-  ['课中','互动授课',live?'继续本班课堂':'投屏讲练，当堂检查','投屏专业图词或课堂题组，先请学生作答，再讲评、换题复测。','扫码参与初测，讨论后完成复测。','查看初测、复测与配对变化，随堂练习单独统计。',go(live||!options.length?3:'teach69',live?'返回进行中的课堂 ↗':'进入课堂 ↗')+rail('board','图词投屏')+rail('design','交互课件')+go(8,'正式任务')],
-  ['课后','分析与跟进','把班级差异带进下一课','选同一任务比较两个班，根据失分项调整讲解，审核后推送分层练习。','看个人记录，按薄弱点做 AI 加练。','正式任务、随堂练习与专业实训分开查看。',go('data69','本课反馈 ↗')+comp+rail('report','实训数据')+rail('lib','布置加练')+go(10,'教学成效')]
+  ['课前','准备课堂','为'+esc(one)+'备一节课','先选知识点，再让 DeepSeek 设计教学活动。可导出 Word 教案和互动 PPT，也能直接放映。','看专业图词、听示范，完成预习。','可参考历次提交、同题表现和易错点。',rail('design','制作交互 PPT 与教案 ↗')+go(12,'知识与思政图谱')+rail('ppt','上传 PPT 点评')+rail('lib','AI 题库与推送')],
+  ['课中','互动授课',live?'继续本班课堂':'投屏讲练，当堂检查','投屏专业图词或课堂题组，先请学生作答，再讲评、换题复测。','扫码参与初测，讨论后完成复测。','查看初测、复测与配对变化，随堂练习单独统计。',go(live||!options.length?3:'teach69',live?'返回进行中的课堂 ↗':'进入课堂 ↗')+rail('board','图词投屏')+(saved92?'':rail('design','制作交互课件'))+go(8,'正式任务')],
+  ['课后','分析与跟进','把班级差异带进下一课','选同一任务比较两个班，根据失分项调整讲解，审核后推送分层练习。','看个人记录，按薄弱点做 AI 加练。','正式任务、随堂练习与专业实训分开查看。','<button data-growth92>查看学生进步 ↗</button>'+go('data69','本课反馈')+comp+rail('report','实训数据')+rail('lib','布置加练')+go(10,'教学成效')]
  ],s=steps[phaseT91]
  return '<div class="hall69 t91"><style>'+".phaseRail91{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;margin:18px 0 0;padding:0;background:transparent;isolation:isolate}\n.phaseRail91:before,.phaseRail91:after{content:\"\";position:absolute;left:8%;right:8%;height:2px;top:22px;background:#b4d3d8;z-index:-1}\n.phaseRail91:after{background:linear-gradient(90deg,transparent 35%,#03947f 47%,#f5b96b 54%,transparent 65%);background-size:300% 100%;animation:run91 6s linear infinite}\n.phaseRail91 button,.desk .hall69 .phaseRail91 button{white-space:normal;background:transparent;display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;padding:5px 0 12px;border:0;border-bottom:3px solid transparent;color:#617583;cursor:pointer;border-radius:0;line-height:1.45;transition:color .25s}\n.phaseRail91 button b{font-size:17px;letter-spacing:.04em}\n.phaseRail91 button i{display:grid;place-items:center;width:36px;height:36px;background:#e4f0f2;color:#356979;font:600 14px/1 Arial;border-radius:50%;border:3px solid #f7fbfb;box-shadow:0 0 0 1px #bcd7d8;transition:transform .25s}\n.phaseRail91 button:hover i{transform:translateY(-3px)}\n.phaseRail91 button[aria-pressed=true],.desk .hall69 .phaseRail91 button[aria-pressed=true]{color:#07635d;border-color:#09887b}\n.phaseRail91 button[aria-pressed=true] i{background:#046f67;color:white;box-shadow:0 0 0 1px #299e92,0 0 0 6px #27988812}\n.phaseRail91 button span{margin-left:10px;font-size:14px;font-weight:500;letter-spacing:0}\n@keyframes run91{from{background-position:100% 0}to{background-position:0 0}}\n@keyframes step91{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}\n@keyframes glow91{0%,100%{box-shadow:0 0 0 3px #3dc6a33a}50%{box-shadow:0 0 0 7px #3dc6a306}}\n@media(max-width:630px){.phaseRail91{gap:4px}.phaseRail91 button span{display:block;margin:0;padding:2px 0;font-size:12px}.phaseRail91 button b{font-size:15px}.phaseRail91 button,.desk .hall69 .phaseRail91 button{gap:6px;padding-bottom:6px}}\n@media(prefers-reduced-motion:reduce){.phaseRail91:after,.phaseRail91 *,.t91 *,.student91 *,.rail91 *,.ribbon89 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}\n.desk .t91{--navy:#102f43;--teal:#056b64;font-family:\"Microsoft YaHei UI\",\"Pingfang SC\",sans-serif}\n.t91 .banner91{isolation:isolate;color:white;overflow:hidden;position:relative;border-radius:22px;background:#0b3445;box-shadow:0 11px 26px -15px #0d405368}\n.t91 .banner91:before{content:\"\";position:absolute;inset:0 0 0 auto;width:54%;z-index:-1;background:linear-gradient(90deg,#0b3445,transparent 65%),url(/july-speaking-lab/assets/yq-classroom-v1.webp) center 45%/cover}\n.t91 .banner91>div{padding:25px 3% 20px;max-width:72%;animation:step91 .5s both}\n.t91 .banner91 h1{color:white;font-size:clamp(24px,2.1vw,32px);letter-spacing:.03em;margin:6px 0 15px;line-height:1.45}\n.t91 .banner91 small{color:#a4e6db;letter-spacing:.14em;font-size:12px}\n.t91 .choose91{display:flex;gap:10px;flex-wrap:wrap}.t91 .choose91 label{display:grid;gap:4px;color:#cae2e5;font-size:12px;margin:0;min-width:0}\n.desk .t91 .choose91 select{color:#133448;font-size:15px;font-weight:600;max-width:100%;min-width:108px;border:1px solid #ffffffa3;background:white;border-radius:10px;padding:8px 12px;height:41px}\n.t91 .topic91{font-size:14px;margin-top:12px;color:#faddaa}\n.t91 #snapshot89{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;background:white;color:#546b76;border-radius:17px;border:1px solid #dce9ea;padding:16px 3%;margin:16px 0 8px;font-size:13px;box-shadow:0 4px 18px #163e4a06}\n.t91 #snapshot89 b{display:block;color:#113a4c;font:700 28px/1.22 Arial;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:4px}\n.t91 #snapshot89>div:first-child b{font-family:inherit;letter-spacing:0;font-size:17px;line-height:1.5}\n.t91 #snapshot89 i{display:inline-block;border-radius:50%;width:8px;height:8px;margin:0 10px 2px 4px;background:#00937d;animation:glow91 2.3s infinite}\n.t91 #snapshot89 small{display:block;font-size:12px;color:#617985;margin-top:5px}\n.t91 #snapshot89 nav,.t91 .acts91{display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.desk .t91 #snapshot89 button,.desk .t91 .acts91 button{color:#134953;background:#e7f1f2;padding:10px 15px;border:0;font-size:14px;font-weight:650;border-radius:10px;line-height:1.5;min-height:40px;transition:.2s}\n.desk .t91 #snapshot89 [data-compare91]{background:#103f50;color:white}\n.desk .t91 .acts91 button:first-child{background:var(--teal);color:#fff}\n.desk .t91 .acts91 button:hover,.desk .t91 #snapshot89 button:hover{box-shadow:0 6px 15px #052c4225;transform:translateY(-2px)}\n.t91 .launch91{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);align-items:stretch;border:1px solid #dce9ea;box-shadow:0 9px 26px #13364206;border-radius:0 0 18px 18px;overflow:hidden;background:white}\n.t91 .launch91>div,.t91 .launch91 aside{padding:22px 28px;animation:step91 .38s both}\n.t91 .launch91 aside{background:linear-gradient(120deg,#f2f8f9,#e8f4f2);display:grid;align-content:center;gap:4px}\n.t91 .launch91 aside b,.t91 .launch91 small{display:block;color:#056d62;font-size:13px;letter-spacing:.08em;font-weight:700}\n.t91 .launch91 small{font:700 11px Arial;letter-spacing:.16em}\n.t91 .launch91 h2{font-size:22px;color:var(--navy);margin:6px 0;line-height:1.45}\n.t91 .launch91 p{font-size:14px;line-height:1.66;color:#476171;margin:0 0 14px}\n.t91 .launch91 aside p{margin:0 0 6px}\n.t91 .launch91 aside p:last-child{margin:0}\n.desk .hall69.t91 .links69,.desk .hall69.t91 .links69>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px}\n.desk .hall69.t91 .links69{justify-content:space-between}.desk .hall69.t91 .links69 button:first-child{color:#06665e;background:#dff4ec}\n@media(max-width:900px){.t91 .launch91>div,.t91 .launch91 aside{padding:20px}.t91 .banner91>div{max-width:90%}.t91 #snapshot89 nav{width:100%}.t91 .banner91:before{opacity:.76}}\n@media(max-width:690px){.t91 .banner91>div{max-width:100%;padding:18px}.t91 .banner91:before{width:80%;opacity:.38}.t91 .choose91 label{flex:1 0 40%}.t91 .choose91 label:first-child{flex:1.5 0 50%}.desk .t91 .choose91 select{min-width:0;width:100%;padding:7px;font-size:14px}\n.t91 .launch91{grid-template-columns:1fr}.t91 .launch91 aside{grid-template-columns:auto 1fr;gap:7px 12px;padding:16px}.t91 .launch91 aside p{font-size:13px;margin:0}.t91 .launch91 aside b{line-height:1.7}.t91 #snapshot89{gap:10px;padding:14px;font-size:12px}.t91 #snapshot89 b{font-size:23px}.t91 #snapshot89>div:first-child{width:100%}.t91 #snapshot89 nav button{flex:1}.t91 .launch91 h2{font-size:19px}.t91 .acts91 button{flex-grow:1}}\n@media(max-width:400px){.t91 #snapshot89>div:nth-child(4){display:none}}\n"+'</style>'+
- '<section class="banner91"><div><small>柳州铁道职业技术学院　 /　公共英语 Ⅰ</small><h1>'+esc(name.charAt(0).toUpperCase()+name.slice(1))+' 老师，欢迎回来</h1><div class="choose91">'+field('班级','class69',pairs(allowedClasses()),one)+field('课次','lesson69',lessons.map(n=>[n,lesson(n)]),l)+(options.length>1?field('知识点','point69',options.map(x=>[x.k,x.title]),choice):'')+'</div><div class="topic91">'+esc(caption)+'</div></div></section>'+panel89()+
+ '<section class="banner91"><div><div class="eyebrow92"><small>柳州铁道职业技术学院　 /　公共英语 Ⅰ</small><rail-sound92></rail-sound92></div><h1>'+esc(name.charAt(0).toUpperCase()+name.slice(1))+' 老师，'+timeName92()+'</h1><div class="choose91">'+field('班级','class69',pairs(allowedClasses()),one)+field('课次','lesson69',lessons.map(n=>[n,lesson(n)]),l)+(options.length>1?field('知识点','point69',options.map(x=>[x.k,x.title]),choice):'')+'</div><div class="topic91">'+esc(caption)+'</div></div></section>'+panel89()+
  '<nav class="phaseRail91" aria-label="教学阶段">'+steps.map(([k,v],i)=>'<button id="phaseT91-'+i+'" data-tphase91="'+i+'" aria-pressed="'+(i===phaseT91)+'"><i>0'+(i+1)+'</i><b>'+k+'<span>'+v+'</span></b></button>').join('')+'</nav>'+
- '<section class="launch91"><div><small>'+['LESSON DESIGN','IN CLASS','FOLLOW-UP'][phaseT91]+'</small><h2>'+s[2]+'</h2><p>'+s[3]+'</p><div class="acts91">'+s[6]+'</div></div><aside><b>学生任务</b><p>'+s[4]+'</p><b>可看数据</b><p>'+s[5]+'</p></aside></section>'+
- '<section class="links69"><div>'+go(12,'知识与思政图谱')+go(0,'全课统计')+go(9,'能力画像')+go('faculty69','同课异构')+'<a href="'+path+'archive/teacher/?tab=scores">个人成绩 ↗</a></div><a target="_blank" rel="noopener" href="'+path+'yingqi/show.html">评审展示 ↗</a></section>'+
- '<details class="old69"><summary>更多工具与原工作台</summary>'+quick()+'<div class="more69">'+go(7,'本课反馈')+go(6,'原教学首页')+go(10,'教学成效')+go(11,'课堂验证')+rail('report','专业实训')+go(8,'课程任务')+'</div></details>'+
+ '<section class="launch91" data-part92="'+phaseT91+'"><div><small>'+['LESSON DESIGN','IN CLASS','FOLLOW-UP'][phaseT91]+'</small><h2>'+s[2]+'</h2><p>'+s[3]+'</p><div class="acts91">'+s[6]+'</div>'+(saved92?'<div class="resume92">本页最近课件 · '+esc(saved92.label)+rail('resume','继续编辑或放映 →')+'</div>':'')+'</div><aside><b>学生任务</b><p>'+s[4]+'</p><b>可看数据</b><p>'+s[5]+'</p></aside></section>'+
+ '<section class="links69"><div>'+go(12,'图谱工作流')+go(0,'全课统计')+go(9,'能力画像')+go('faculty69','同课异构')+'<a href="'+path+'archive/teacher/?tab=scores">个人成绩 ↗</a></div><a target="_blank" rel="noopener" href="'+path+'yingqi/show.html">评审展示 ↗</a></section>'+
+ '<details class="old69"><summary>更多工具与原工作台</summary>'+quick()+'<div class="more69">'+go(7,'本课反馈')+go(6,'原教学首页')+go(10,'教学成效')+go(11,'课堂验证')+go('prep69','课件工坊')+rail('report','专业实训')+go(8,'课程任务')+'</div></details>'+
  '<div class="status69"><span id="syncInfo">'+esc(db.sync||'')+'</span>'+go('update','同步学情')+'<a target="_blank" rel="noopener noreferrer" href="'+backupHref73+'">'+(location.origin===backup73?'返回主站':'备用入口 · 腾讯云测试域名')+' ↗</a></div></div>'
 }
 
@@ -1613,6 +1760,17 @@ async function boot(){
  rootNode.addEventListener('change',e=>{if(tab===8&&e.target.matches('.tt-controls select')&&allowedClasses().includes(e.target.value)){one=e.target.value;remember()}})
  document.body.classList.add('desk-ready');window.yqAtlas?.install({
  token:staffToken,
+ remember92(t){
+ if(!t||!Number.isInteger(t.lesson)||!Number.isInteger(t.point)||t.c!==one)return
+ resumeT92={c:one,lesson:t.lesson,point:t.point,label:t.label}
+ if(tab===14)landing69()
+ },
+ async feedback92(x){
+ if(x.c!==one||!allowedClasses().includes(one)||!Number.isInteger(x.lesson)||!Number.isInteger(x.topic))return
+ l=x.lesson;selected69=x.topic;phaseT91=2;remember()
+ await render(14)
+ const b=$('#snapshot89 [data-growth92]');if(b)b.click()
+ },
  mount:fn=>scope.addEventListener('click',e=>{const link=e.target.closest('[data-rail88]');if(link)fn(link.dataset.rail88)}),
  history:()=>({t:selected69,l,caption:topic69[selected69]?.[4]||'课堂任务',rows:currentRows().filter(r=>r.n>=5&&Number.isFinite(r.mean)).sort((a,b)=>a.mean-b.mean)}),home:async()=>{if(tab!==14)await render(14);$('#class69')?.focus()},
  read:()=>({c:one,l,onMap:tab===12,t:selected69,...([12,13].includes(tab)?railWidget?.ctx87():{}),...(tab===3?{hide:!!$('#displayQr')?.open}:{})}),

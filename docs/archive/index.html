@@ -91,6 +91,14 @@ window.yqGrowth=function(el,progress,student,request){
  const button=(action,label,cls='')=>'<button type="button" data-practice="'+action+'" class="'+cls+'">'+label+'</button>'
  const ok=x=>x.ok?'✓ 答对':'待巩固'
  const details=x=>'<p><b>'+levels[x.step%4]+' · '+ok(x)+'</b>　'+when(x.at)+'</p><div lang="en">'+esc(x.stem)+'</div>'+(x.material?'<p>'+esc(x.material)+'</p>':'')+'<p>你的选择　'+esc(x.chosen)+(x.ok?'':'<br>正确选项　'+esc(x.answer))+'</p><p>'+esc(x.reason)+'</p>'+(x.ok?'':x.hint?'<p class="pathNote">DeepSeek · '+esc(x.hint)+'</p>':button('why-'+x.step,'分析我的错因'))
+ function checkTrail92(){
+ if(!rec||!Array.isArray(rec.history))return ''
+ const base=Math.max(0,Math.floor((rec.step-(showLast?1:0))/4)*4)
+ return '<div class="checkpoint92" aria-label="本组练习进度">'+levels.map((v,i)=>{
+ const item=rec.history.find(h=>h.step===base+i),now=rec.step===base+i
+ return '<div class="'+(item?(item.ok?'good92':'revisit92'):now?'here92':'')+'"><i>'+(item?(item.ok?'✓':'↻'):i+1)+'</i><b>'+esc(v)+'</b><small>'+(item?(item.ok?'答对':'待巩固'):now?(rec.waiting?'等待复习':'当前任务'):'未开始')+'</small></div>'
+ }).join('')+'</div>'
+ }
  function paint(){
   const item=list.find(x=>x.topic===active)
   const menu=topics.map((t,i)=>{
@@ -108,7 +116,7 @@ window.yqGrowth=function(el,progress,student,request){
    if(!showLast&&rec.step%4===1&&active!=='listening')task+=q.ai?'<small>DeepSeek 生成的同类练习 · 仅作自测</small>':button('variant','让 AI 根据初测换一道同类题')
    task+='<p class="pathNote" role="status">'+(rec.fallback?'AI 暂未返回合适题目，可继续使用题库练习。':'')+'</p>'+(history.length?'<details><summary>我的复练记录 · 最近 '+history.length+' 题</summary>'+history.slice().reverse().map(x=>'<details><summary>'+when(x.at)+'　'+levels[x.step%4]+'　'+ok(x)+'</summary>'+details(x)+'</details>').join('')+'</details>':'')
   }
-  el.innerHTML='<section aria-label="个人成长路线"><div class="pathHeader"><div><small>ENGLISH　 /　 MY ROUTE</small><h2>我的成长路线</h2><p>先测一次，换题再练。明天回来，看看还记得吗？</p><a href="?view=rail" style="display:inline-block;margin:9px 9px 0 0;padding:7px 12px;border-radius:12px;color:#fff;background:#086958;font-weight:bold;text-decoration:none">柳铁英语实训站 ↗</a><a href="?view=atlas" style="display:inline-block;margin:9px 0;padding:7px 12px;border-radius:12px;color:#164941;background:#fff;font-weight:bold;text-decoration:none">知识图谱与课程思政 ↗</a></div><img class="yqPainting" src="/july-speaking-lab/assets/yq-river-campus-v1.webp" alt="" width="1881" height="836"></div><div class="pathBody"><div class="pathLinks">'+menu.slice(0,3).join('')+'<details '+(topics.indexOf(active)>=3?'open':'')+'><summary>全部练习</summary>'+menu.slice(3).join('')+'</details></div><div class="pathTask" tabindex="-1">'+(item?'<p class="pathFrom">依据　'+esc(item.title)+' · 最近 '+item.score+' 分</p>':'')+task+'</div></div><footer>同一已核验账号跨设备续练。每题记录第一次选择，仅作学习反馈，不改变正式成绩。</footer></section>'
+  el.innerHTML='<section aria-label="个人成长路线"><div class="pathHeader"><div><small>ENGLISH　 /　 MY ROUTE</small><h2>我的成长路线</h2><p>先测一次，换题再练。明天回来，看看还记得吗？</p><a href="?view=rail" style="display:inline-block;margin:9px 9px 0 0;padding:7px 12px;border-radius:12px;color:#fff;background:#086958;font-weight:bold;text-decoration:none">柳铁英语实训站 ↗</a><a href="?view=atlas" style="display:inline-block;margin:9px 0;padding:7px 12px;border-radius:12px;color:#164941;background:#fff;font-weight:bold;text-decoration:none">知识图谱与课程思政 ↗</a><rail-sound92></rail-sound92></div><img class="yqPainting" src="/july-speaking-lab/assets/yq-river-campus-v1.webp" alt="" width="1881" height="836"></div>'+checkTrail92()+'<div class="pathBody"><div class="pathLinks">'+menu.slice(0,3).join('')+'<details '+(topics.indexOf(active)>=3?'open':'')+'><summary>全部练习</summary>'+menu.slice(3).join('')+'</details></div><div class="pathTask" tabindex="-1">'+(item?'<p class="pathFrom">依据　'+esc(item.title)+' · 最近 '+item.score+' 分</p>':'')+task+'</div></div><footer>同一已核验账号跨设备续练。每题记录第一次选择，仅作学习反馈，不改变正式成绩。</footer></section>'
  }
  function refreshResult(){
   results=results.filter(x=>x.topic!==active)
@@ -119,7 +127,7 @@ window.yqGrowth=function(el,progress,student,request){
   busy=true
   try{
    if(action==='start'||action==='reload'){
-    results=(await request({mode:'list'})).routes
+    const summary92=await request({mode:'list'});results=Array.isArray(summary92?.routes)?summary92.routes:[]
     if(action==='start')active=results.find(x=>x.ready)?.topic||results.find(x=>x.step%4>0&&!x.due)?.topic||active
    }
    if(action==='next'){showLast=false;paint();return}
@@ -142,6 +150,7 @@ window.yqGrowth=function(el,progress,student,request){
    else{rec=null;paint()}
    rec=await request(answer?{mode:'answer',step:rec.step,ai:!!rec.question.ai,topic:active,choice:Number(action.slice(7))}:action==='variant'?{mode:'variant',step:rec.step,topic:active}:{mode:'read',topic:active})
    if(mounts.get(el)!==student)return
+   if(!rec||!Array.isArray(rec.history)||!Number.isInteger(rec.step)||(!rec.waiting&&!answer&&!rec.question?.opts)){rec=null;throw Error('暂时无法读取本组练习，请核对云端进度。')}
    showLast=answer
    refreshResult();paint()
   }catch(e){
@@ -155,7 +164,33 @@ window.yqGrowth=function(el,progress,student,request){
  run('start')
 }
 
-})()</script><script defer data-role="student" src="/july-speaking-lab/yingqi/atlas-v1.js?v=91.1"></script></head><body><div id="root"><main style="padding:60px 25px;text-align:center;font-family:Arial,'Microsoft YaHei',sans-serif;color:#285748"><h1>英语学习档案馆正在加载…</h1><p>如果较长时间没有显示，请在手机浏览器中重新打开。</p></main></div>  <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
+})()</script><script defer data-role="student" src="/july-speaking-lab/yingqi/atlas-v1.js?v=92.1"></script><style>#root>main .archive-rail-heading h1,.yqGrowth .pathHeader h2{font:720 clamp(25px,2.4vw,34px)/1.32 "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:.025em;color:white}
+#root>main .archive-rail-story,.yqGrowth .pathHeader{background:linear-gradient(120deg,#09243c,#104561 75%,#125953);border:0;color:white}
+#root>main .archive-rail-story .archive-rail-heading :is(span,p,b),#root>main .archive-rail-story .archive-rail-heading>div,.yqGrowth .pathHeader p{color:#e2f0f2}
+#root>main .archive-rail-ticket,.yqGrowth>section{border:1px solid #d7e4e9;border-radius:22px;box-shadow:0 12px 36px #09243d0b}
+#root>main .archive-rail-ticket input,#root>main .archive-rail-ticket select{border-radius:12px}
+#root>main .archive-rail-story .archive-rail-heading small,.yqGrowth .pathHeader small{color:#a9ebdc;letter-spacing:.15em}
+#root>main .archive-rail-story .archive-rail-route{border-radius:14px;background:#eff9f9;color:#154052;padding:12px}
+#root>main .archive-rail-story .archive-rail-route :is(div,p,b,span){color:inherit}
+.yqGrowth .pathHeader .yqPainting{mask-image:linear-gradient(90deg,transparent,#000 44%);width:54%}
+.yqGrowth .pathHeader a:first-of-type{background:#92efda!important;color:#073d3b!important}
+.yqGrowth .pathHeader h2{padding:6px 0}
+.yqGrowth .pathHeader p{margin:1px 0 9px}
+.yqGrowth .pathBody{padding:24px 28px}
+.yqGrowth .checkpoint92{display:grid;grid-template-columns:repeat(4,1fr);padding:15px 2.5% 10px;background:#f1f7f8;position:relative}
+.yqGrowth .checkpoint92:before{content:"";position:absolute;inset:26px 14% auto;height:2px;background:linear-gradient(90deg,#8ec4c1,#8ec4c1 36%,#fee0a2 48%,#8ec4c1 58%);background-size:250% 100%;animation:run92 5s linear infinite}
+@keyframes run92{from{background-position:110%}to{background-position:0}}
+.yqGrowth .checkpoint92 div{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;z-index:1}
+.yqGrowth .checkpoint92 i{display:grid;place-items:center;background:#fff;border:1px solid #b7d3d9;color:#395973;font:600 13px/1 Arial;height:26px;width:26px;border-radius:50%}
+.yqGrowth .checkpoint92 b{font-size:14px;color:#254958}
+.yqGrowth .checkpoint92 small{color:#647984;letter-spacing:0;font-size:12px}
+.yqGrowth .checkpoint92 .good92 i{background:#0b7c68;color:white}
+.yqGrowth .checkpoint92 .revisit92 i{background:#fce1b4;color:#8a3b12;border-color:#d3ad70}
+.yqGrowth .checkpoint92 .here92 i{background:#123956;color:white;box-shadow:0 0 0 4px #1f506718}
+.yqGrowth .pathHeader rail-sound92{margin-left:8px}
+@media(max-width:850px){.yqGrowth .pathBody{padding:14px}.yqGrowth .pathHeader .yqPainting{mask-image:linear-gradient(transparent,#000 23%);width:100%}.yqGrowth .pathHeader>div{max-width:100%}.yqGrowth .pathHeader rail-sound92{margin:10px 0 0 0}.yqGrowth .checkpoint92 b{font-size:12px}.yqGrowth .checkpoint92 small{font-size:11px}.yqGrowth .pathHeader h2{font-size:24px}#root>main .archive-rail-heading h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.yqGrowth .checkpoint92:before{animation:none}}
+</style><script defer src="/july-speaking-lab/yingqi/experience92.js?v=92.1"></script></head><body><div id="root"><main style="padding:60px 25px;text-align:center;font-family:Arial,'Microsoft YaHei',sans-serif;color:#285748"><h1>英语学习档案馆正在加载…</h1><p>如果较长时间没有显示，请在手机浏览器中重新打开。</p></main></div>  <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
   <script nomodule crossorigin id="vite-legacy-polyfill" src="/july-speaking-lab/assets/polyfills-legacy-20261109-teacher-merge.js"></script>
   <script nomodule crossorigin id="vite-legacy-entry" data-src="/july-speaking-lab/assets/archive-legacy-20261109-teacher-merge-20261206-rail-classes-20261206-rail-class-year.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
 </body></html>
