@@ -624,7 +624,7 @@ function landing69(){
  '<div class="stops69">'+step('01',options.length?'prep69':8,'备课',options.length?'查看本班难点，导入或生成课件':'打开原课程，整理本课任务','PLAN','page')+
  step('02',live||!options.length?3:'teach69',live?'继续上课':'上课',live?live.mode+' · '+['正在初测','讲评阶段','正在复测'][live.step]:options.length?'查看本课题组，确认后再投屏':'进入课堂，查看任务与记录','TEACH','play')+
  step('03','data69','看学情',total?'本班本课 '+fmt(total)+' 次提交 · 查看反馈':currentRooms().length?'回顾本课随堂练习':'查看本班各课记录','REVIEW','chart')+'</div>'+
- '<section class="links69"><div>'+go('faculty69','同课异构')+go(7,'本课反馈')+go(10,'教学成效')+'</div><a target="_blank" rel="noopener" href="'+path+'yingqi/show.html">匿名成果展示　↗</a></section>'+
+ '<section class="links69"><div><button data-rail88 type="button" style="background:#09675e;color:#fff;border-radius:12px;padding:10px 15px">柳铁英语实训站 ↗</button>'+go('faculty69','同课异构')+go(7,'本课反馈')+go(10,'教学成效')+'</div><a target="_blank" rel="noopener" href="'+path+'yingqi/show.html">匿名成果展示　↗</a></section>'+
  '<details class="old69"><summary>更多工具与原工作台</summary>'+quick()+'<div class="more69">'+go(6,'原教学首页')+go(0,'全课统计')+go(9,'能力画像')+go(10,'教学成效')+go(11,'课堂验证')+'</div></details>'+
  '<div class="status69"><span id="syncInfo">'+esc(db.sync||'')+'</span>'+go('update','同步学情')+'<a target="_blank" rel="noopener noreferrer" href="'+backupHref73+'">'+(location.origin===backup73?'返回主站':'备用入口 · 腾讯云测试域名')+' ↗</a></div></div>'
 }
@@ -1409,6 +1409,8 @@ async function boot(){
  rootNode.addEventListener('change',e=>{if(tab===8&&e.target.matches('.tt-controls select')&&allowedClasses().includes(e.target.value)){one=e.target.value;remember()}})
  document.body.classList.add('desk-ready');window.yqAtlas?.install({
  token:staffToken,
+ mount:fn=>scope.addEventListener('click',e=>{if(e.target.closest('[data-rail88]'))fn()}),
+ history:()=>({t:selected69,l,caption:topic69[selected69]?.[4]||'课堂任务',rows:currentRows().filter(r=>r.n>=5&&Number.isFinite(r.mean)).sort((a,b)=>a.mean-b.mean)}),home:async()=>{if(tab!==14)await render(14);$('#class69')?.focus()},
  read:()=>({c:one,l,onMap:tab===12,t:selected69,...([12,13].includes(tab)?railWidget?.ctx87():{}),...(tab===3?{hide:!!$('#displayQr')?.open}:{})}),
  plan:async (x,prompt)=>{selected69=x.t;l=x.lesson;remember();handoff78={c:one,topic:x.t,text:prompt};await routeFrom69('prep69')}
 })
