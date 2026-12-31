@@ -373,7 +373,7 @@ const units95=()=>lessons94.map(c=>({...c,options:c.pts.map(i=>({i,name:bank[i].
 function start91(){
  casePool93=false;history92=[];phase92=0;flow92=false;flight92=null
  const url=new URLSearchParams(location.search)
- const requested=teacher?Number(window.yqLesson91||teacherAPI?.history?.().l):query91?0:Number(url.get('lesson'))
+ const requested=teacher?Number(window.yqLesson91||teacherAPI?.history?.().l):requestPoint100?.lesson||(query91?0:Number(url.get('lesson')))
  const book=query91?0:Number(url.get('book'))
  const alias=book>=10&&book<=12?book+4:book
  const current=teacher?bank[window.yqPoint95]:null
@@ -382,7 +382,7 @@ function start91(){
  if(teacher){delete window.yqLesson91;delete window.yqPoint95}
  query91=true
  if(target||!chosen){
-   p=active||(teacher&&chosen&&p.book94&&p.lesson===requested?p:null)||target||first94(1)
+   p=active||(!teacher&&requestPoint100)||(teacher&&chosen&&p.book94&&p.lesson===requested?p:null)||target||first94(1)
    mode91='lesson';filter91='';chosen=true
    const old=origin94.find(x=>x.lesson===p.lesson)
    if(old)prevOld94=old.i
@@ -507,6 +507,147 @@ function around91(){
  return [neighbors[1],neighbors[2],neighbors[4],neighbors[0],neighbors[3],neighbors[5]]
 }
 const stationNames91=['西安','北京','成都','上海','南宁','广州','柳州']
+// Knowledge checks are scoped to the current sign-in and never counted as graded assignments.
+const transfer100=[{"q":"What’s your major at Liutie?","opts":["On the third floor.","Railway engineering.","In September."],"k":1,"why":"major 问所学专业，地点和时间都不合题意。"},{"q":"Can I join the photography club if I’m a beginner?","opts":["I took a photo yesterday.","The camera is black.","Of course. Just fill in this form."],"k":2,"why":"先回答能否参加，再给报名办法。"},{"q":"Ask your classmate to demonstrate how to use the scanner.","opts":["Could you show me how to scan this page?","You must scan it now.","I scanned a page yesterday."],"k":0,"why":"Could you show me how to… 既礼貌又明确要求示范。"},{"q":"I used to want to be a guide, but now I’d rather build trains. What does the speaker want to do now?","opts":["Guide tourists.","Build trains.","Sell tickets."],"k":1,"why":"but now 引出现在的职业意向。"},{"q":"AI saves me time, but I always check its answers. What does the speaker think of AI?","opts":["It never makes mistakes.","It is useless.","It is useful but needs checking."],"k":2,"why":"前半句肯定作用，后半句限定信任程度。"},{"q":"I’m Lin. I study transport and plan to join the choir. What belongs under Plans?","opts":["Transport.","Join the choir.","Lin."],"k":1,"why":"plan to 后面的动作记入计划栏。"},{"q":"The morning train ___ here every day.","opts":["stop","stopping","stops"],"k":2,"why":"every day 表示习惯，单数主语用 stops。"},{"q":"The guide ___ us the new workshop yesterday.","opts":["showed","shows","show"],"k":0,"why":"yesterday 对应一般过去时。"},{"q":"Our coach ___ here since 2022 and still works here.","opts":["will work","has worked","is working"],"k":1,"why":"since 加起点，状态延续到现在。"},{"q":"Which opening gives both time and place?","opts":["I like trains.","It was wonderful.","At dawn, I waited outside the station."],"k":2,"why":"At dawn 交代时间，outside the station 交代地点。"},{"q":"I feared speaking English. Then I helped a visitor. Which ending shows a change?","opts":["The visitor wore blue.","Now I’m ready to speak first.","The station has five gates."],"k":1,"why":"结尾照应开头说英语时的紧张。"},{"q":"Which detail best supports “I enjoy fixing things”?","opts":["I am friendly.","My class is large.","I repaired my roommate’s lamp yesterday."],"k":2,"why":"具体维修行为为兴趣提供证据。"},{"q":"“Why do schools have mottos?” What is the opening question for?","opts":["To introduce the topic.","To list results.","To end a debate."],"k":0,"why":"开头设问往往引出主题。"},{"q":"Mei showed persistence. She tried the task ten times without giving up. What is persistence?","opts":["Avoiding work.","Continuing to try.","Changing the rules."],"k":1,"why":"从反复尝试、不放弃推断词义。"},{"q":"Kai found a wallet and handed it in. Which value did he show?","opts":["Speed.","Creativity.","Honesty."],"k":2,"why":"用上交钱包的行为推断品格。"},{"q":"“The artist moved to Liuzhou in May.” Which is a fact?","opts":["She disliked her old home.","She moved in May.","She wanted cheaper rent."],"k":1,"why":"只选原句明示的信息。"},{"q":"Lin teaches drawing because a teacher once encouraged her. What inspired Lin?","opts":["A prize.","A job advert.","A teacher’s support."],"k":2,"why":"because 后给出行动原因。"},{"q":"At 70 he began drawing. At 75 he opened his first show. What is the main idea?","opts":["It is never too late to start.","Shows are costly.","All artists retire early."],"k":0,"why":"从年龄与成果的反差概括主旨。"},{"q":"It’s midnight and you look tired. What about finishing tomorrow?","opts":["It’s a red notebook.","Good idea. I need some rest.","No, I wasn’t there."],"k":1,"why":"What about… 提出建议，答语应表态。"},{"q":"My slides won’t open and I’m worried.","opts":["You should be worried.","Leave me alone.","Don’t worry. Let’s try another computer."],"k":2,"why":"先安慰，再提出可操作的办法。"},{"q":"An important assignment is due in ten minutes. Where does it go?","opts":["Important but not urgent.","Important and urgent.","Neither important nor urgent."],"k":1,"why":"任务重要且截止时间很近。"},{"q":"I use my phone to set reminders before my shifts. What is the phone for?","opts":["Watching films.","Taking pictures.","Managing time."],"k":2,"why":"to set reminders 说明用途。"},{"q":"I like both clubs, but they meet at the same time. What is the problem?","opts":["A schedule conflict.","A high fee.","A long journey."],"k":0,"why":"but 后交代困难。"},{"q":"An hour feels short with friends and long in a queue. What is the point?","opts":["Clocks run faster in queues.","Our experience affects how time feels.","An hour has fewer minutes at home."],"k":1,"why":"从两个例子提炼共同结论。"},{"q":"At eight last night, the volunteers ___ the hall when I arrived.","opts":["are cleaning","have cleaned","were cleaning"],"k":2,"why":"过去某一时刻正在做的事用过去进行时。"},{"q":"By the time we reached the platform, the train ___.","opts":["will leave","had left","is leaving"],"k":1,"why":"列车离开比到达站台更早。"},{"q":"At this time tomorrow, I ___ to Liuzhou.","opts":["was travelling","have travelled","will be travelling"],"k":2,"why":"将来某时正在进行的动作。"},{"q":"First sign in. Next select a course. ___, click Submit to finish.","opts":["Finally","Earlier","However"],"k":0,"why":"完成前的最后一步用 Finally。"},{"q":"After 25 minutes of focused study, take a short break. What comes first?","opts":["Take a long break.","Study for 25 minutes.","Stop after five minutes."],"k":1,"why":"after 连接的是休息前完成的动作。"},{"q":"To find out how often students read, which question works best?","opts":["What is your name?","Which library is bigger?","How many days a week do you read?"],"k":2,"why":"目的在于频率，问题须可计量。"},{"q":"It is how you study that matters. What is emphasized?","opts":["Your age.","Your study method.","Your classroom."],"k":1,"why":"It is 与 that 中间是强调成分。"},{"q":"He kept putting off ___ the report.","opts":["write","to write","writing"],"k":2,"why":"put off 后接动名词。"},{"q":"A nurse gave her free afternoon to help her neighbours. What does this show?","opts":["Time can be used to serve others.","Afternoons are always free.","Neighbours never need help."],"k":0,"why":"由事例推断作者肯定的做法。"},{"q":"Monday: I forgot my alarm. Tuesday: I arrived late because the bus broke down. Why was I late on Tuesday?","opts":["I forgot the alarm.","The bus broke down.","I missed a train."],"k":1,"why":"先锁定星期二再寻找原因。"},{"q":"Week 1: slept five hours and felt tired. Week 2: slept eight hours and stayed alert. What changed?","opts":["Sleep time decreased.","Nothing changed.","Sleep and alertness improved."],"k":2,"why":"对照两周时长和状态。"},{"q":"“Time is money.” “一寸光阴一寸金。” What do they share?","opts":["Money buys time.","Time is valuable.","Time can be stored."],"k":1,"why":"找两种表达共有的价值判断。"},{"q":"I’m nervous about my club interview.","opts":["The club was founded in May.","I don’t know your name.","Let’s practise together. You can do it."],"k":2,"why":"先回应紧张情绪，再提供帮助。"},{"q":"Drama club: No experience needed. Can a new student apply?","opts":["Yes, even without experience.","Only after a year.","Only professional actors can apply."],"k":0,"why":"No experience needed 排除了经验限制。"},{"q":"Could you help at the community centre on Sunday?","opts":["I went there once.","Sure. I can read stories to the children.","It’s near the park."],"k":1,"why":"先确认是否能参加，再说明服务内容。"},{"q":"Do you really think I can win? I’m not so sure. How does the speaker feel?","opts":["Certain.","Angry.","Doubtful."],"k":2,"why":"not so sure 直接表明不确定。"},{"q":"Lin collects stamps. Wei brings train tickets. What does Wei bring?","opts":["Stamps.","Train tickets.","Maps."],"k":1,"why":"把人名与藏品一一对应。"},{"q":"We added a second tour because the first was full. Why was another tour added?","opts":["The guide was late.","The hall was closed.","The first had no space left."],"k":2,"why":"full 与 no space left 同义。"},{"q":"Badges ___ every year. Last year they ___ by students.","opts":["are made / were designed","were made / are designed","make / designed"],"k":0,"why":"先判被动，再按每年与去年选择时态。"},{"q":"The new railway museum ___ next month.","opts":["will open it","will be opened","was opened"],"k":1,"why":"博物馆是动作承受者，next month 提示将来。"},{"q":"Look! The posters ___ on the wall right now.","opts":["were put up","put up","are being put up"],"k":2,"why":"此刻正在张贴，用 are being 加过去分词。"},{"q":"All invitations ___ already, so please check your email.","opts":["have sent","have been sent","are sending"],"k":1,"why":"邀请函已被发出，强调现在的结果。"},{"q":"Regular practice builds confidence. As a result, students speak more. What is the result?","opts":["Practice stops.","Confidence falls.","Students speak more."],"k":2,"why":"As a result 后面是结果。"},{"q":"Which poster tells readers both how and when to sign up?","opts":["Email the club by Friday to register.","Everyone is welcome.","The show is great."],"k":0,"why":"报名渠道和截止时间都要写明。"},{"q":"“Study and practice are two wings of a bird.” What does this mean?","opts":["Study should replace practice.","Both are needed.","Only practice matters."],"k":1,"why":"两翼比喻二者相互配合。"},{"q":"An accounting student checks club spending against the budget. What skill is used?","opts":["Photo editing.","Public speaking.","Cost control."],"k":2,"why":"将支出与预算对照就是控制成本。"},{"q":"Students built an app to help classmates find lost books. What shows responsibility?","opts":["Owning a phone.","Using skills to solve a real problem.","Studying alone."],"k":1,"why":"用专业能力回应真实需要。"},{"q":"I expected to sell tickets. Instead, I guided visitors. What did I actually do?","opts":["Sold tickets.","Bought tickets.","Guided visitors."],"k":2,"why":"instead 引出实际结果。"},{"q":"No one paid me, but seeing the children smile was enough. What was the reward?","opts":["The joy of helping.","Money.","Free travel."],"k":0,"why":"从转折后的感受找回报。"},{"q":"Two students in different countries both reduce waste at school. What do they share?","opts":["Doing the same job.","Taking action in daily life.","Speaking the same language."],"k":1,"why":"比较具体行动背后的共同点。"},{"q":"I love drawing and designing posters. What career might suit me?","opts":["Train driving.","Accounting.","Graphic design."],"k":2,"why":"将两项兴趣与岗位的核心技能对应。"},{"q":"Would you mind working with children?","opts":["In the city centre.","Not at all. I’m good at telling stories.","Children are young."],"k":1,"why":"Not at all 表示不介意，后面再谈优势。"},{"q":"My CV is too general. What should I do?","opts":["Send the same one again.","Leave out all your experience.","Highlight the skills each job needs."],"k":2,"why":"针对问题提出可执行的求职建议。"},{"q":"Talent helps, but daily practice matters more. What does the speaker value most?","opts":["Daily practice.","Talent alone.","Luck."],"k":0,"why":"听清 but 和 more 表达的侧重。"},{"q":"Lin likes to listen carefully. Bo speaks confidently. Who is the good listener?","opts":["Bo.","Lin.","Both equally."],"k":1,"why":"记清人物与特征的对应。"},{"q":"A new local company is offering internships. In SWOT, this is ___.","opts":["a weakness","an internal strength","an opportunity"],"k":2,"why":"外部有利条件属于机会。"},{"q":"I met ___ engineer at ___ university.","opts":["a / an","an / a","an / an"],"k":1,"why":"engineer 以元音开头，university 首音为 /j/。"},{"q":"I bought a notebook. ___ notebook has a blue cover.","opts":["An","A second","The"],"k":2,"why":"再次提及刚买的同一本笔记本，用 the。"},{"q":"We study ___ English and play ___ football after class.","opts":["no article / no article","the / the","an / a"],"k":0,"why":"泛指语言和球类运动通常用零冠词。"},{"q":"Which thesis takes a clear position?","opts":["What is English?","Colleges should offer more practical English classes.","There is a classroom upstairs."],"k":1,"why":"should 清楚表明作者主张。"},{"q":"___ the job is difficult, I enjoy it.","opts":["Because of","Despite","Although"],"k":2,"why":"空后是完整从句，且前后表达让步关系。"},{"q":"Which sentence demonstrates teamwork in a cover letter?","opts":["I like your company.","I coordinated three volunteers to welcome 80 visitors.","I hope to hear from you."],"k":1,"why":"用具体角色、行动与成果说明能力。"},{"q":"Set your own goals, check your progress and adjust your plan. What is the main idea?","opts":["Copy a friend’s plan.","Never change a goal.","Manage your own path to success."],"k":2,"why":"多个行动共同指向自主规划。"},{"q":"A researcher improved her method after each failed test and finally succeeded. What helped?","opts":["Persistence and better methods.","An easy first test.","Stopping early."],"k":0,"why":"从多次试验和改进方法概括原因。"},{"q":"Match your action plan ___ your career goals.","opts":["from","with","at"],"k":1,"why":"match A with B 表示将两者对应起来。"},{"q":"First a seed, second a shoot, third a flower. What appeared second?","opts":["A flower.","A seed.","A shoot."],"k":2,"why":"先定位 second，再读对应的生长阶段。"},{"q":"We grew beans and tomatoes. Both needed sunlight. What does Both refer to?","opts":["Water and soil.","Beans and tomatoes.","Two students."],"k":1,"why":"Both 指向前文并列的两个种植物。"},{"q":"Working in the garden made me want to design parks. What career interests me?","opts":["Ticket sales.","Banking.","Landscape design."],"k":2,"why":"want to 后的行动体现职业方向。"},{"q":"How soon can you send the timetable?","opts":["In ten minutes.","Ten minutes ago.","Twice a day."],"k":0,"why":"How soon 问还要多久，用 in 加一段时间。"},{"q":"Could I speak to Ms. Chen, please?","opts":["Yes, I speak English.","Speaking. How may I help you?","She likes reading."],"k":1,"why":"电话里 Speaking 表示本人接听。"},{"q":"The fare was fifty yuan, but students pay only thirty. How much does a student pay?","opts":["50 yuan.","80 yuan.","30 yuan."],"k":2,"why":"限定对象是学生，听转折后的金额。"},{"q":"Why did you miss the meeting? My train was delayed. Why was the speaker absent?","opts":["The meeting was cancelled.","The train was late.","The speaker was ill."],"k":1,"why":"delayed 与 late 对应。"},{"q":"My name is Wu. My train is G eight one, and I leave at nine. What is the train number?","opts":["9:00.","Wu.","G81."],"k":2,"why":"按姓名、车次、时间分栏记录。"},{"q":"We will meet at the gate. Complete the sentence. We will ___ the gate.","opts":["meet at","meeting in","meets at"],"k":0,"why":"will 后接动词原形，gate 前用 at。"},{"q":"We look forward ___ hearing from you.","opts":["for","to","with"],"k":1,"why":"look forward to 是固定搭配，后接动名词。"},{"q":"The repair ___ us 50 yuan yesterday.","opts":["spent","paid","cost"],"k":2,"why":"物作主语用 cost，过去式也为 cost。"},{"q":"The more carefully you read, ___ mistakes you make.","opts":["fewer than","the fewer","the fewest"],"k":1,"why":"the 加比较级成对使用，mistakes 为可数名词复数。"},{"q":"The student ___ bag was lost called the office.","opts":["who","which","whose"],"k":2,"why":"bag 前缺所属关系的限定词。"},{"q":"Please speak ___ (clear) so everyone can hear.","opts":["clearly","clear","clarity"],"k":0,"why":"修饰动词 speak 要用副词。"},{"q":"The door must ___ (lock) before we leave.","opts":["lock","be locked","be locking"],"k":1,"why":"门是被锁的对象，情态动词后用 be 加过去分词。"},{"q":"A free shuttle runs between the hotel and the airport. What service does the hotel offer?","opts":["Free flights.","Free rooms.","Free airport transport."],"k":2,"why":"shuttle 在这里是往返接送服务。"},{"q":"The writer praises the new route but worries about its high cost. What is the main concern?","opts":["The colour.","The price.","The route name."],"k":1,"why":"but 后指出作者的顾虑。"},{"q":"Poster: Register by June 3. Event on June 8. When does registration close?","opts":["June 8.","June 5.","June 3."],"k":2,"why":"先定位 Register，再读取截止日期。"},{"q":"Job: sales assistant. Location: Nanning. Fill in Position in no more than two words.","opts":["sales assistant","Nanning","Job: sales assistant"],"k":0,"why":"Position 对应 Job，照抄两个词，不带栏目名。"},{"q":"Match “失物招领处” with its English sign.","opts":["Waiting Room","Lost and Found","Ticket Office"],"k":1,"why":"先排除候车和售票标志，再确定对应项。"},{"q":"To change your ticket, show your ID. What must you show? Your ___.","opts":["ticket office","train","ID"],"k":2,"why":"题干已给 Your，空格只填证件名。"},{"q":"One of our best guides will meet you.","opts":["所有导游都会来接您。","我们最优秀的导游之一将来接您。","您将去接最好的导游。"],"k":1,"why":"one of 表示其中之一，注意主客体。"},{"q":"We did not board until the gate opened.","opts":["我们在检票口开放之前就上车了。","我们没有上车。","检票口开放后我们才上车。"],"k":2,"why":"not…until 表示直到……才。"},{"q":"The app, designed for visitors, shows maps. What is the main clause?","opts":["The app shows maps.","Visitors designed the app.","Maps show the app."],"k":0,"why":"去掉插入的过去分词短语，留下主谓宾。"},{"q":"Trip: July 4 to July 7. What goes in Return date?","opts":["July 4.","July 7.","Four days."],"k":1,"why":"Return date 对应返程日期。"},{"q":"The trip is for staff training and a customer survey. Which statement covers both?","opts":["I will visit customers.","I will travel by rail.","I will train staff and survey customers."],"k":2,"why":"两个出差目的用并列动词分别表述。"},{"q":"You need one day off for a family event. Which request fits?","opts":["I was sick for three days.","May I take one day of personal leave for a family event?","I am going on a business trip."],"k":1,"why":"明确假别、时长和真实事由。"}]
+let scope100='',cache100={},read100='idle',epoch100=0,write100=Promise.resolve(),dirty100=new Map(),requestPoint100=null
+function reset100(){
+ scope100='';cache100={};read100='idle';epoch100++;dirty100=new Map();requestPoint100=null
+ checked.clear();order.clear()
+}
+const owner100=()=>[teacher?'t':'s',identity(),teacher?teacherAPI?.read()?.c:''].join('|')
+async function mapApi100(mode,extra={}){
+ const token=identity()
+ if(!token)throw Error()
+ const body=teacher?{action:'englishStudio',op:'rail88',mode,c:teacherAPI.read().c,token}:{action:'englishRail88',studentToken:token,mode,...extra}
+ const r=await fetch(backend,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(18000)})
+ const data=await r.json()
+ if(!r.ok||!data.ok||!data.payload)throw Error()
+ return data.payload
+}
+function state100(i){
+ const z=cache100[i]
+ if(!z)return 'none'
+ if(teacher)return z.few?'few':z.pass*5>=z.n*4?'good':'more'
+ return z[0]?.ok&&z[1]?.ok?'good':'more'
+}
+const tag100={none:'未练习',few:'样本不足',good:'已掌握',more:'待巩固'}
+function legend100(){
+ return '<div class="signs100">'+Object.entries(tag100).filter(([k])=>k!=='few'||teacher).map(([k,v])=>'<span data-level100="'+k+'">'+v+'</span>').join('')+'<small data-sync100></small></div>'
+}
+function redraw100(){
+ if(!map?.isConnected)return
+ for(const el of map.querySelectorAll('[data-label91]')){
+  const i=+el.dataset.label91
+  if(!bank[i]?.book94)continue
+  const k=state100(i)
+  el.setAttribute('data-level100',k)
+  const b=el.closest('button')
+  b.title=bank[i].name+' · '+tag100[k];b.setAttribute('aria-label',el.textContent+' · '+tag100[k])
+ }
+ for(const el of map.querySelectorAll('.stations95 [data-at^="book94:"]')){
+  const lesson=lessons94[+el.dataset.at.split(':')[1]-1]
+  if(!lesson)continue
+  const states=lesson.pts.map(state100),n=states.filter(x=>x==='good').length
+  el.dataset.level100=states.includes('more')?'more':n===6?'good':states.some(x=>x!=='none')?'few':'none'
+  el.title='第 '+lesson.lesson+' 课 · '+lesson.short+' · 已掌握 '+n+' / 6'
+  el.setAttribute('aria-label',el.title)
+ }
+ const meter=map.querySelector('.term95 header>span')
+ if(meter)meter.textContent=(teacher?'本班':'我的')+'自测 · 已掌握 '+text94.filter(x=>state100(x.i)==='good').length+' / 96'
+ const sync=map.querySelector('[data-sync100]')
+ if(sync)sync.textContent=read100==='load'?'读取中':read100==='error'?'读取失败':dirty100.size?'有待同步的作答':!identity()?'仅本次有效':'自测不计平时分'
+ const exercise=map.querySelector('#practice87')
+ if(!teacher&&p.book94&&exercise&&cache100[p.i]?.[0]){
+   exercise.querySelector('[data-at="jumpSecond100"]')?.remove()
+   exercise.insertAdjacentHTML('beforeend',btn('jumpSecond100',cache100[p.i][1]?'查看两题结果 ↑':'换一道题巩固 ↑','solid'))
+ }
+ const box=map.querySelector('#pointResult100')
+ if(box)box.innerHTML=details100()
+}
+async function restore100(fresh=false){
+ const own=owner100()
+ if(own!==scope100){reset100();scope100=own}
+ if(!identity()||(!fresh&&read100!=='idle')){redraw100();return}
+ const n=++epoch100
+ read100='load';redraw100()
+ try{
+  const r=await mapApi100(teacher?'mapGroup100':'mapRead100')
+  if(n!==epoch100||own!==owner100())return
+  const next=r.marks||{}
+  for(const {point,part} of dirty100.values())(next[point]??=[null,null])[part]=cache100[point][part]
+  cache100=next;read100='done'
+ }catch{if(n===epoch100)read100='error'}
+ if(n===epoch100){redraw100();document.dispatchEvent(new Event('yq-map-result100'))}
+}
+function saveMark100(x,part,choice){
+ if(teacher||!x?.book94)return
+ const own=owner100(),i=x.i
+ if(own!==scope100)return
+ const z=cache100[i]??=[null,null],option=part?+choice:x.write95?-1:[x.key,x.b,x.c].indexOf(choice)
+ const ok=part?option===transfer100[i-96].k:choice===x.key
+ z[part]={option,ok,first:z[part]?.first??ok}
+ if(identity()){
+  const q={point:i,part,choice:String(choice).slice(0,240)},key=i+'/'+part
+  dirty100.set(key,q);queue100(own,key,q)
+ }
+ queueMicrotask(redraw100)
+}
+function queue100(own,key,q){
+ write100=write100.catch(()=>{}).then(async()=>{
+  if(owner100()!==own||dirty100.get(key)!==q)return
+  try{
+   const r=await mapApi100('mapAnswer100',q)
+   if(own!==owner100()||dirty100.get(key)!==q)return
+   dirty100.delete(key)
+   if(!dirty100.has(q.point+'/'+(1-q.part)))cache100[q.point]=r.pair
+   if(read100==='load'||read100==='error')restore100(true)
+  }catch{q.retry=true}
+  if(own===owner100()){redraw100();document.dispatchEvent(new Event('yq-map-result100'))}
+ })
+}
+function details100(){
+ if(!p?.book94)return ''
+ const i=p.i,z=cache100[i],k=state100(i),task=transfer100[i-96],loading=!z&&['load','error'].includes(read100)
+ const title=loading?(read100==='error'?'暂未同步':'同步中'):tag100[k]
+ const explain=teacher?'至少 5 人完成两题才判断。两题都答对的比例达到 80% 标为已掌握。':'基础题和换题练习都答对后点亮绿灯。以最近一次作答为准。'
+ const req=dirty100.get(i+'/0')?.retry||dirty100.get(i+'/1')?.retry
+ const intro='<div class="s100Head"><b data-level100="'+k+'">'+title+'</b><small>'+(teacher?'班级自测':'知识点自测')+'</small>'+((req||read100==='error')?btn('retry100','重试同步','inline'):teacher?btn('retry100','刷新','inline'):'')+'</div>'
+ const rule='<small class="desc100">'+explain+'</small>'
+ const ex='<p>'+esc(task.q)+'</p>'
+ if(teacher){
+  const detail=z&&!z.few?'<p><strong>'+z.pass+' / '+z.n+' 人</strong> 两题均答对</p><div class="meter100"><i style="width:'+(100*z.pass/z.n)+'%"></i></div><p>首次答错　基础题 '+z.miss[0]+' 人 · 换题 '+z.miss[1]+' 人</p>':''
+  const tip=z&&!z.few?(z.miss[0]>z.miss[1]?'先拆解原题，再让学生用自己的话解释规则。':z.miss[1]?'请学生圈出两题不同的线索，再用新语境讲一遍。':'请学生自编同类题并说明理由。'):'先用原题摸底，再换个语境检验。'
+  return intro+detail+'<p>'+tip+'</p><details><summary>换题示例与讲解</summary>'+ex+'<p>'+esc(task.opts.join('　/　'))+'</p><b>'+esc(task.opts[task.k])+'</b>　'+esc(task.why)+'</details>'+rule
+ }
+ const pair=z||[],tip=pair.findIndex(x=>x&&!x.ok)
+ const needs=tip>=0?'<p class="wrong100">'+(tip?'换题':'基础题')+'再想想　'+esc(tip?task.why:p.why94||p.rule)+'</p>':''
+ const steps=[0,1].map(j=>'<span>'+['基础题','换题练习'][j]+'　'+(!pair[j]?'待做':pair[j].ok?pair[j].first?'答对':'已订正':'待订正')+'</span>').join('')
+ return intro+'<div class="scores100">'+steps+'</div>'+needs+rule+
+  (k==='good'?btn('next','下一知识点 →','inline'):btn('jump100',!pair[0]||!pair[0].ok?'做基础题 ↓':'换个情境练习 ↓','inline'))+
+  (pair[0]?'<div id="transfer100"><strong>换个情境练习</strong>'+(p.branch==='听力理解'?btn('hear100','▷ 听英文','inline')+'<details><summary>展开听力原文</summary>'+ex+'</details>':ex)+
+   '<div class="answers">'+task.opts.map((opt,j)=>btn('again100:'+j,'<i>'+'ABC'[j]+'</i>'+esc(opt),j===pair[1]?.option?pair[1].ok?'yes':'no':'')).join('')+'</div>'+(pair[1]?'<p>'+(pair[1].ok?'答对了。':'再试一次。')+esc(task.why)+'</p>':'')+'</div>':'')
+}
+function actions100(k,i){
+ if(k==='retry100'){
+  for(const [key,q] of dirty100)if(q.retry){delete q.retry;queue100(scope100,key,q)}
+  restore100(true);return true
+ }
+ if(!p.book94)return false
+ if(k==='jumpSecond100'){map.querySelector('#transfer100')?.scrollIntoView({block:'center'});return true}
+ if(k==='jump100'){
+  const target=cache100[p.i]?.[0]?.ok?'#transfer100':'#practice87'
+  if(!map.querySelector(target)&&flow92){flow92=false;draw()}
+  map.querySelector(target)?.scrollIntoView({block:'center'});return true
+ }
+ if(k==='again100'){
+  saveMark100(p,1,i);animate(state100(p.i)==='good'?'cheer':'think')
+  map.querySelector('[data-at="again100:'+i+'"]')?.focus({preventScroll:true})
+  return true
+ }
+ if(k==='hear100'){speak(transfer100[p.i-96].q);return true}
+ return false
+}
+
 function graph(){
  const list=pool91(),names=group(),n=names.indexOf(row87(p)),byLesson=mode91==='lesson'
  const title=byLesson?caption94(p)+' · '+section94(p):row87(p)
@@ -519,7 +660,7 @@ function graph(){
  }).join('')
  const index=list.map(x=>btn('p:'+x.i,'<b data-label91="'+x.i+'">'+(checked.get(x.i)===x.key?'✓ ':'')+esc(lens?caseNames93[x.i]+' · '+x.name:x.name)+'</b>',x===p?'here91':'','aria-pressed="'+(x===p)+'"')).join('')
  return '<section class="atlas87 railway91 '+(lens?'values':'')+'"><header class="hero91"><div><small>LIUZHOU  /  LEARNING RAIL</small><h2>'+ (lens?'课程思政图谱':'英语知识图谱')+'</h2></div><div class="toggle91">'+(lens?tabBtn('library93',casePool93?'回到路网':'思政案例库',casePool93):'')+tabBtn('mode91:subject',lineName,!byLesson&&!casePool93)+tabBtn('mode91:lesson','按课次',byLesson&&!casePool93)+'</div></header>'+scope94()+projectStrip93()+rail+(casePool93&&lens?library93():
- trailNet92()+'<div data-step92="'+(flow92?phase92:'')+'" class="net91" role="group" aria-label="中国铁路风格的教学示意图。选择任一站切换知识点。"><svg aria-hidden="true" class="tracks91"></svg>'+stops+'</div>'+
+ (p.book94?legend100():'')+trailNet92()+'<div data-step92="'+(flow92?phase92:'')+'" class="net91" role="group" aria-label="中国铁路风格的教学示意图。选择任一站切换知识点。"><svg aria-hidden="true" class="tracks91"></svg>'+stops+'</div>'+
  '<div class="routeFoot91"><span><i></i>点击星站查看任务线</span><span class="turn92">迁移至 '+esc(lens?caseNames93[transfer92(p).i]:transfer92(p).name)+' ↗</span></div>'+chips92()+
  '<details class="railList91"><summary><b>'+esc(title)+'</b><span>查看全部 '+list.length+' 点</span></summary><div>'+index+'</div></details>'+
  (p.book94?'<div class="more95">'+btn('scope94:0','以往专项练习')+btn('book94:'+(p.lesson%16+1),(p.lesson===16?'回顾第一课':'下一课 · '+lessons94[p.lesson].short)+' →')+'</div>':'')+
@@ -727,7 +868,7 @@ function card(){
  (v?'<section class="story89 story92">'+lead+hint(teacher?'课堂追问':'试着回应',p.book94?course94(p).step:p.challenge)+'<details open class="model92"><summary>英语示范</summary>'+en+'</details></section>':
  p.book94?'':'<section class="intro92">'+lead+hint(teacher?'如何教':'先想一想',p.book94?(teacher?method[1]+' '+course94(p).step:method[0]):teacher?method[1]+' '+relay92[p.i][1]:p.challenge)+'</section>')+
  btn('phase92:0','<span>'+(teacher?'展开 '+minutes93+' 分钟教学流程':'开始 4 步练习')+'</span><span>→</span>','enter92')+practice
- return '<div class="card87 netDetail92 '+(v?'plum92':'')+'"><div class="origin"><span>'+esc(syllabus)+'</span>'+btn('cross',lens?'对应知识点 ↗':p.lens+' ↗','inline')+'</div>'+(p.exam95&&!v?'<span class="examTag95">PRETCO B　·　2024 年 6 月 / 12 月</span>':'')+hero+bookPage97(p)+gloss94+(p.book94?(flow92?'':path95(p)+(p.trap95&&!v?'<div class="trap95"><b>易错点　</b>'+esc(p.trap95)+'</div>':'')):taskShell93())+(teacher?chooseTime93():'')+actions+body+
+ return '<div class="card87 netDetail92 '+(v?'plum92':'')+'"><div class="origin"><span>'+esc(syllabus)+'</span>'+btn('cross',lens?'对应知识点 ↗':p.lens+' ↗','inline')+'</div>'+(p.exam95&&!v?'<span class="examTag95">PRETCO B　·　2024 年 6 月 / 12 月</span>':'')+hero+(p.book94?'<section id="pointResult100" aria-live="polite"></section>':'')+bookPage97(p)+gloss94+(p.book94?(flow92?'':path95(p)+(p.trap95&&!v?'<div class="trap95"><b>易错点　</b>'+esc(p.trap95)+'</div>':'')):taskShell93())+(teacher?chooseTime93():'')+actions+body+
  (teacher&&info?'<div class="proof">'+esc(info)+'</div>':'')+
  '<div class="actions">'+btn('back','↑ 图谱','inline back87')+btn('prior91','← 上一点','inline')+btn('next','下一点 →','inline')+'</div><div id="say87" role="status"></div></div>'
 }
@@ -862,11 +1003,12 @@ function historyTree97(){
 function draw(focus=false){
  if(!map?.isConnected)return
  const notes=teacher?'统计取自关联任务。未单独评分的知识点不推算掌握率。':'图中练习仅供自测，本次正确作答会显示 ✓，不计入平时分。'
- map.innerHTML='<style>@container(max-width:610px){.area .histLabel97{display:none}}</style><div class="tools"><div class="modes">'+tabBtn('lang','知识图谱',!lens&&!older)+tabBtn('values','课程思政',lens&&!older)+(bridge?btn('old','学期知识树<span class="histLabel97"> · 历史任务</span>',older?'on':'','data-mode87="old"'):'')+'</div><rail-sound92></rail-sound92><div class="search"><input type="search" id="find87" aria-label="搜索知识点或育人主题" placeholder="搜索知识点、课次或主题" autocomplete="off" maxlength="45"><div id="hits87" hidden></div></div></div>'+
+ map.innerHTML='<style>'+ ".signs100{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:13px;margin:10px 0;padding:8px 0;color:inherit}\n.signs100 small{margin-left:auto;color:inherit;opacity:.85}\n[data-level100]{--lamp100:#a2b4bf}\n[data-level100=good]{--lamp100:#26c58d}\n[data-level100=more]{--lamp100:#ff9f37}\n[data-level100=few]{--lamp100:#a18cda}\n.signs100 span:before,.s100Head b:before,.railList91 b[data-level100]:before{content:\"\";display:inline-block;background:var(--lamp100);width:9px;height:9px;border-radius:50%;margin-right:6px}\n.net91 button.stop91 b[data-level100]{display:block;border-bottom:3px solid var(--lamp100);padding-bottom:3px}\n.net91 button.stop91:has([data-level100=good]) small i,.net91 button.stop91:has([data-level100=more]) small i{box-shadow:0 0 11px currentColor}\n.net91 button.stop91:has([data-level100=good]) small i{background:#26c58d}\n.net91 button.stop91:has([data-level100=more]) small i{background:#ff9f37}\n.term95 .stations95 button[data-level100] b:after{content:\"\";display:block;background:var(--lamp100);height:3px;border-radius:2px;margin:4px auto 0;max-width:38px}\n#pointResult100{border:1px solid #d9e6e6;border-radius:14px;background:#f5f9f9;margin:12px 0;padding:13px 15px;color:#18404a;font-size:14px}\n#pointResult100 p{color:#224550;font-size:14px;margin:7px 0;line-height:1.6}\n#pointResult100 summary{color:#075e64;font-weight:bold;cursor:pointer}\n.s100Head,.scores100{display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap}\n.s100Head small{color:#4a686a;font-size:13px}\n.s100Head button{margin-left:auto}\n.scores100{padding:9px 0}\n.desc100{font-size:12px;display:block;color:#516a71;line-height:1.6;margin-top:6px}\n.meter100{background:#d7e4e4;border-radius:8px;overflow:hidden}\n.meter100 i{display:block;height:7px;background:#0e8c76}\n#transfer100{border-top:1px solid #cfdfdf;padding-top:10px;margin-top:8px}\n#transfer100 .answers button{height:auto;text-align:left}\n#transfer100,#practice87{scroll-margin:90px}\n#pointResult100 .wrong100{color:#93521b}\n@media(max-width:600px){.signs100{gap:5px 9px}.signs100 small{margin:0}}\n" + '@container(max-width:610px){.area .histLabel97{display:none}}</style><div class="tools"><div class="modes">'+tabBtn('lang','知识图谱',!lens&&!older)+tabBtn('values','课程思政',lens&&!older)+(bridge?btn('old','学期知识树<span class="histLabel97"> · 历史任务</span>',older?'on':'','data-mode87="old"'):'')+'</div><rail-sound92></rail-sound92><div class="search"><input type="search" id="find87" aria-label="搜索知识点或育人主题" placeholder="搜索知识点、课次或主题" autocomplete="off" maxlength="45"><div id="hits87" hidden></div></div></div>'+
  (older?historyTree97():(p.book94?ribbon95(p.lesson):'')+'<div class="body87">'+graph()+'<aside>'+card()+'</aside></div><div class="foot87">'+notes+'</div>')
  if(bridge)bridge.old(false)
  observer87?.disconnect()
  mountRail91()
+ redraw100()
 map.querySelector('#find87').oninput=search87
  if(focus&&map.clientWidth<=900)showCard91()
 }
@@ -885,6 +1027,7 @@ function pickPoint(n,focus=true){
 }
 function attach(area,api){
  bridge=api
+ restore100(true)
  if(api){
   if(chosen&&!p.book94&&p.t!==api.t)p=origin94.find(x=>x.t===api.t&&x.name==='一般将来时被动')||bank.find(x=>x.t===api.t)||p
  }
@@ -895,7 +1038,7 @@ function attach(area,api){
   const raw=map.querySelector('#input95').value.trim()
   if(!raw)return
   const clean=a=>a.toLowerCase().replace(/[.。!]+$/g,'').replace(/\s+/g,' ').trim()
-  checked.set(p.i,clean(raw)===clean(p.key)?p.key:raw)
+  checked.set(p.i,clean(raw)===clean(p.key)?p.key:raw);saveMark100(p,0,checked.get(p.i))
   map.querySelector('#practice87').innerHTML=answers()
   for(const q of map.querySelectorAll('[data-label91="'+p.i+'"]'))q.textContent=(checked.get(p.i)===p.key?'✓ ':'')+(lens?caseNames93[p.i]:p.name)
   notify95()
@@ -905,12 +1048,13 @@ function attach(area,api){
  map.addEventListener('click',e=>{
   const target=e.target.closest('[data-at]');if(!target)return
   const [key,num]=target.dataset.at.split(':'),k=+num
+  if(actions100(key,k))return
   if(older&&historyEvent97(key,k))return
   if(['lang','values','cross','old'].includes(key)){if(key==='old'&&!p.book94){p=first94(p.lesson)||first94(1);notify95()}casePool93=false;flow92=false;phase92=0;older=key==='old';lens=key==='cross'?!lens:key==='values';draw();if(key==='cross'&&map.clientWidth<=900)map.querySelector('.tools').scrollIntoView({block:'start'});return}
   if(event91(key,k,target))return
   if(key==='p'){casePool93=false;flow92=false;pickPoint(bank[k],!target.closest('.net91'))}
   if(key==='next'||key==='prior91')pickPoint(direction91(key==='next'?1:-1))
-  if(key==='pick'){checked.set(p.i,order.get(p.i)[k]);map.querySelector('#practice87').innerHTML=answers();for(const q of map.querySelectorAll('[data-label91="'+p.i+'"]'))q.textContent=(checked.get(p.i)===p.key?'✓ ':'')+(lens?caseNames93[p.i]+(q.closest('.railList91')?' · '+p.name:''):p.name);animate(checked.get(p.i)===p.key?'cheer':'think');notify95()}
+  if(key==='pick'){checked.set(p.i,order.get(p.i)[k]);saveMark100(p,0,checked.get(p.i));map.querySelector('#practice87').innerHTML=answers();for(const q of map.querySelectorAll('[data-label91="'+p.i+'"]'))q.textContent=(checked.get(p.i)===p.key?'✓ ':'')+(lens?caseNames93[p.i]+(q.closest('.railList91')?' · '+p.name:''):p.name);animate(checked.get(p.i)===p.key?'cheer':'think');notify95()}
   if(key==='back')map.querySelector('.tools').scrollIntoView({block:'start'})
   if(key==='prep'||key==='questions')station88.openPoint(p,key==='prep'?'design':'lib')
   if(key==='ask')talk(true)
@@ -918,11 +1062,11 @@ function attach(area,api){
  })
 }
 let speaking
-function speak(){
+function speak(sentence100){
  const spot=map.querySelector('#say87')
  try{
  if(speaking&&speechSynthesis.speaking){speechSynthesis.cancel();speaking=null;return}
- const line=p.q.replace(/_{2,}/g,' ... ').replace(/[^a-z0-9‘’'!?.,:; \-]/gi,'')
+ const line=(sentence100||p.q).replace(/_{2,}/g,' ... ').replace(/[^a-z0-9‘’'!?.,:; \-]/gi,'')
  if(!/[a-z]/i.test(line))throw Error()
  const u=new SpeechSynthesisUtterance(line);u.lang='en-US';u.rate=.88
  const voices=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))
@@ -944,7 +1088,7 @@ let paintSeq=0;function startRail88(){
 if(teacher)document.getElementById('desk-host')?.addEventListener('comparison-design91',event=>{
  const t=event.detail
  if(opened88||!t||t.c!==teacherAPI.read().c||!bank[t.i]||typeof t.prompt!=='string')return
- initial89={i:t.i,k:'design',brief91:t.prompt.slice(0,140)}
+ initial89={i:t.i,k:'design',brief91:t.prompt.slice(0,1000)}
  init()
 })
 
@@ -1047,7 +1191,7 @@ function records97(tasks=false){
 }
 if(!teacher){
  const st97=document.createElement('style')
- st97.textContent=".bar .account .login97{background:#006b61;color:white;border-radius:12px;padding:10px 16px;white-space:nowrap;font-size:14px;font-weight:700}\n.bar nav{gap:4px}.bar .nav{padding-inline:13px}.bar .account{gap:7px}\n.start97{color:#163848}\n.start97 .intro97{margin:0;display:grid;grid-template-columns:1.08fr 1fr;gap:20px;padding:24px 28px;border-radius:20px;background:radial-gradient(ellipse 36% 320% at 90% 70%,#0b6066,transparent),linear-gradient(110deg,#0d2c43,#0d4952)}\n.start97 .hello97{grid-column:auto!important;display:flex;align-items:center;justify-content:space-between;gap:8px}\n.hello97 h2,.practice97 h2{margin:0;font-size:clamp(19px,2vw,26px);letter-spacing:.01em;color:#fff;line-height:1.38}\n.hello97 p{margin:4px 0 0;color:#cae7e7;font-size:14px;overflow-wrap:anywhere}\n.hello97 rail-sound92{flex:none}\n.data97{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}\n.data97>div{border-left:1px solid #ffffff38}\n.data97>div>b{font-size:clamp(22px,2.1vw,31px);font-weight:700;line-height:1.25;overflow-wrap:anywhere}\n.data97>div>span{color:#dfefea;font-size:13px}\n.start97 #me89{margin:8px 0 0;background:#e3efec;justify-content:space-between;border:0}\n.start97 #me89 button{padding:4px 6px;gap:4px}\n.steps97{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}\n.phase97{--tint:#006d65;--light:#daefea;display:flex;align-items:center;gap:18px;padding:22px;background:#fff;border:1px solid #dbe6e6;border-radius:18px;box-shadow:0 7px 20px -17px #1239494d}\n.phase97:nth-child(2){--tint:#1d567e;--light:#dfedf7}\n.phase97:nth-child(3){--tint:#8f4c15;--light:#fbecd6}\n.phase97 h3{font-size:16px;color:var(--tint);text-align:center;white-space:nowrap;display:grid;gap:6px;justify-items:center;margin:0}\n.phase97 h3 i{font:700 20px/44px Arial;background:var(--light);border-radius:50%;width:44px;display:block}\n.phase97>div{flex:auto;border-left:1px solid #dce6e6;padding-left:20px}\n.phase97 .goal97{background:transparent;border:0;color:var(--tint);display:flex;width:100%;justify-content:space-between;align-items:center;font-size:20px;font-weight:700;line-height:1.4;padding:2px 0 10px}\n.phase97 .goal97 svg{width:24px;height:24px}\n.links97{display:flex;gap:8px}\n.links97 button,.links97 a{flex:1;font-size:14px;line-height:1.5;border-radius:9px;color:#2a505c;font-weight:600;text-decoration:none;text-align:center;justify-content:center;background:#f0f5f5;padding:9px 4px;white-space:nowrap}\n.links97 :is(a,button):hover,.goal97:hover{color:var(--tint);background:var(--light)}\n.lab97{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}\n.practice97{background:linear-gradient(120deg,#deeeec,#eff6f0);border-radius:18px;display:flex;align-items:center;padding:18px 22px;gap:9px;justify-content:space-between;overflow:hidden}\n.practice97 h2{color:#123e48;margin:8px 0 14px;overflow-wrap:anywhere}\n.practice97 small{display:flex;gap:5px;align-items:center;color:#165d61;font-size:13px}\n.photo97{flex:none;width:148px;background:white;padding:4px;border-radius:14px;display:grid;justify-items:center;box-shadow:0 4px 14px -6px #0d3a5940}\n.photo97>.picture{height:auto;aspect-ratio:1}\n.photo97>span:last-child{font-size:13px;padding:3px 0;color:#205461;font-weight:600}\n.lab97 .fastE93{display:grid;gap:10px;grid-template-columns:1fr;margin:0}\n.lab97 .fastE93 section{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;background:white;border:1px solid #dbe6e6;border-radius:15px}\n.lab97 .fastE93 section>b{margin:0;font-size:16px}\n.lab97 .fastE93 section>div{margin:0}\n.student91 .split{margin-top:14px}\n@media(max-width:1100px){\n.bar .nav{padding-inline:8px}.bar .brand{font-size:16px}.bar .brand i{width:35px;height:35px}.bar .brand small{font-size:8px}\n.phase97{padding:16px 12px;gap:10px}.phase97>div{padding-left:12px}.phase97 .goal97{font-size:17px}\n.lab97{grid-template-columns:1.25fr 1fr}.lab97 .fastE93 section{padding:10px 14px;flex-wrap:wrap}\n.practice97{padding:16px}.photo97{width:108px}\n}\n@media(max-width:960px){\n.bar{flex-wrap:wrap;gap:8px;padding-block:10px}.bar nav{order:3;width:100%;justify-content:space-between}\n.steps97,.lab97{gap:10px}.phase97 h3 i{width:34px;font-size:16px;line-height:34px}.phase97 h3{font-size:14px}\n.links97 button,.links97 a{font-size:13px}\n.start97 .intro97{grid-template-columns:1fr;padding:16px 20px;gap:13px}.data97{border-top:1px solid #ffffff36;padding-top:12px}.data97>div:first-child{border-left:none}\n.lab97{grid-template-columns:1fr}.lab97 .fastE93{grid-template-columns:1fr 1fr}.lab97 .fastE93 section{gap:6px}\n}\n@media(max-width:760px){\n.bar .account .login97{font-size:13px;padding:8px 12px}.bar .nav{padding:8px 4px;gap:3px}.bar .nav svg{width:14px}\n.bar .brand b{font-size:15px}.bar .brand small{font-size:7px}\n.start97 .intro97{padding:14px 16px;gap:10px;border-radius:16px}.data97{padding-top:10px}.data97>div>span{font-size:12px}.data97>div>b{font-size:21px}\n.hello97 p{font-size:12px}.hello97 h2{font-size:17px}.hello97 rail-sound92{transform:scale(.88);transform-origin:right center}\n.start97 #me89{font-size:12px;padding:8px 11px;gap:4px 8px}\n.steps97{grid-template-columns:1fr;margin:12px 0;gap:8px}\n.phase97{gap:10px;padding:10px 12px;border-radius:14px}.phase97 h3{gap:3px;font-size:12px}.phase97>div{display:flex;align-items:center;gap:8px;padding-left:10px}.phase97 .goal97{padding:10px 0;font-size:15px;white-space:nowrap;flex:1;gap:3px;width:auto;justify-content:flex-start}\n.phase97 .goal97 svg{height:15px;width:15px}.links97{gap:6px}.links97 button,.links97 a{padding:10px 9px}\n.practice97{padding:14px}.practice97 .buttons{gap:7px}.practice97 .buttons button{font-size:13px;padding:10px 12px}\n.lab97 .fastE93{grid-template-columns:1fr}.lab97 .fastE93 section{padding:10px 14px}.lab97 .fastE93 section b{font-size:14px}.lab97 .fastE93 section button{font-size:13px;padding:9px 12px}\n}\n@media(max-width:405px){\n.bar .nav svg,.bar .brand small,.phase97 .goal97 svg{display:none}.bar .account .login97{padding-inline:8px}\n.phase97{padding:9px 8px;gap:7px}.phase97>div{gap:4px;padding-left:7px}.links97{gap:4px}.links97 button,.links97 a{font-size:12px;padding-inline:6px}.phase97 .goal97{font-size:14px}\n.photo97{width:88px}.practice97 small{font-size:12px}.practice97 .buttons button{padding-inline:8px}.lab97 .fastE93 section button{padding-inline:9px}\n}\n@media(max-width:350px){.bar .brand i{display:none}.phase97 h3 i{display:none}.phase97 .goal97{font-size:13px}.links97 button,.links97 a{padding-inline:4px}.practice97 small svg{display:none}.practice97 .buttons button svg{display:none}.practice97 .buttons button{padding-inline:6px}}\n"
+ st97.textContent=".steps97 .phase97{display:flex;flex-direction:column;align-items:stretch;gap:11px;min-width:0;padding:17px 20px;border-top:3px solid var(--tint)}\n.steps97 .phase97 h3{display:flex;align-items:center;gap:10px;font-size:18px;justify-content:flex-start}\n.steps97 .phase97 h3 i{display:inline-grid;place-items:center;height:32px;width:32px;font-size:15px;line-height:1.2}\n.steps97 .phase97 p.todo100{margin:0;color:#405b66;font-size:14px;line-height:1.5;overflow-wrap:anywhere}\n.steps97 .phase97>div:last-child{margin-top:auto;border:0;padding:0}\n.steps97 .phase97 .goal97{border-radius:10px;color:white;background:var(--tint);padding:9px 14px;font-size:16px;line-height:1.4}\n.steps97 .phase97 .goal97:hover{filter:brightness(1.1)}\n.steps97 .phase97 .links97{gap:7px;margin-top:7px}\n.steps97 .phase97 .links97>*{flex:1;text-align:center;min-height:34px}\n@media(max-width:740px){\n.steps97 .phase97{gap:8px;padding:11px 13px}\n.steps97 .phase97 h3{font-size:16px}\n.steps97 .phase97 h3 i{width:27px;height:27px;font-size:13px}\n.steps97 .phase97>div:last-child{gap:6px;display:flex;align-items:stretch}\n.steps97 .phase97 .goal97{padding:9px;font-size:14px;justify-content:center}\n.steps97 .phase97 .links97{margin-top:0}\n.steps97 .phase97 .links97>*{padding:6px 8px}\n.steps97 .phase97 p.todo100{font-size:13px}\n}\n"+".bar .account .login97{background:#006b61;color:white;border-radius:12px;padding:10px 16px;white-space:nowrap;font-size:14px;font-weight:700}\n.bar nav{gap:4px}.bar .nav{padding-inline:13px}.bar .account{gap:7px}\n.start97{color:#163848}\n.start97 .intro97{margin:0;display:grid;grid-template-columns:1.08fr 1fr;gap:20px;padding:24px 28px;border-radius:20px;background:radial-gradient(ellipse 36% 320% at 90% 70%,#0b6066,transparent),linear-gradient(110deg,#0d2c43,#0d4952)}\n.start97 .hello97{grid-column:auto!important;display:flex;align-items:center;justify-content:space-between;gap:8px}\n.hello97 h2,.practice97 h2{margin:0;font-size:clamp(19px,2vw,26px);letter-spacing:.01em;color:#fff;line-height:1.38}\n.hello97 p{margin:4px 0 0;color:#cae7e7;font-size:14px;overflow-wrap:anywhere}\n.hello97 rail-sound92{flex:none}\n.data97{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}\n.data97>div{border-left:1px solid #ffffff38}\n.data97>div>b{font-size:clamp(22px,2.1vw,31px);font-weight:700;line-height:1.25;overflow-wrap:anywhere}\n.data97>div>span{color:#dfefea;font-size:13px}\n.start97 #me89{margin:8px 0 0;background:#e3efec;justify-content:space-between;border:0}\n.start97 #me89 button{padding:4px 6px;gap:4px}\n.steps97{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}\n.phase97{--tint:#006d65;--light:#daefea;display:flex;align-items:center;gap:18px;padding:22px;background:#fff;border:1px solid #dbe6e6;border-radius:18px;box-shadow:0 7px 20px -17px #1239494d}\n.phase97:nth-child(2){--tint:#1d567e;--light:#dfedf7}\n.phase97:nth-child(3){--tint:#8f4c15;--light:#fbecd6}\n.phase97 h3{font-size:16px;color:var(--tint);text-align:center;white-space:nowrap;display:grid;gap:6px;justify-items:center;margin:0}\n.phase97 h3 i{font:700 20px/44px Arial;background:var(--light);border-radius:50%;width:44px;display:block}\n.phase97>div{flex:auto;border-left:1px solid #dce6e6;padding-left:20px}\n.phase97 .goal97{background:transparent;border:0;color:var(--tint);display:flex;width:100%;justify-content:space-between;align-items:center;font-size:20px;font-weight:700;line-height:1.4;padding:2px 0 10px}\n.phase97 .goal97 svg{width:24px;height:24px}\n.links97{display:flex;gap:8px}\n.links97 button,.links97 a{flex:1;font-size:14px;line-height:1.5;border-radius:9px;color:#2a505c;font-weight:600;text-decoration:none;text-align:center;justify-content:center;background:#f0f5f5;padding:9px 4px;white-space:nowrap}\n.links97 :is(a,button):hover,.goal97:hover{color:var(--tint);background:var(--light)}\n.lab97{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}\n.practice97{background:linear-gradient(120deg,#deeeec,#eff6f0);border-radius:18px;display:flex;align-items:center;padding:18px 22px;gap:9px;justify-content:space-between;overflow:hidden}\n.practice97 h2{color:#123e48;margin:8px 0 14px;overflow-wrap:anywhere}\n.practice97 small{display:flex;gap:5px;align-items:center;color:#165d61;font-size:13px}\n.photo97{flex:none;width:148px;background:white;padding:4px;border-radius:14px;display:grid;justify-items:center;box-shadow:0 4px 14px -6px #0d3a5940}\n.photo97>.picture{height:auto;aspect-ratio:1}\n.photo97>span:last-child{font-size:13px;padding:3px 0;color:#205461;font-weight:600}\n.lab97 .fastE93{display:grid;gap:10px;grid-template-columns:1fr;margin:0}\n.lab97 .fastE93 section{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;background:white;border:1px solid #dbe6e6;border-radius:15px}\n.lab97 .fastE93 section>b{margin:0;font-size:16px}\n.lab97 .fastE93 section>div{margin:0}\n.student91 .split{margin-top:14px}\n@media(max-width:1100px){\n.bar .nav{padding-inline:8px}.bar .brand{font-size:16px}.bar .brand i{width:35px;height:35px}.bar .brand small{font-size:8px}\n.phase97{padding:16px 12px;gap:10px}.phase97>div{padding-left:12px}.phase97 .goal97{font-size:17px}\n.lab97{grid-template-columns:1.25fr 1fr}.lab97 .fastE93 section{padding:10px 14px;flex-wrap:wrap}\n.practice97{padding:16px}.photo97{width:108px}\n}\n@media(max-width:960px){\n.bar{flex-wrap:wrap;gap:8px;padding-block:10px}.bar nav{order:3;width:100%;justify-content:space-between}\n.steps97,.lab97{gap:10px}.phase97 h3 i{width:34px;font-size:16px;line-height:34px}.phase97 h3{font-size:14px}\n.links97 button,.links97 a{font-size:13px}\n.start97 .intro97{grid-template-columns:1fr;padding:16px 20px;gap:13px}.data97{border-top:1px solid #ffffff36;padding-top:12px}.data97>div:first-child{border-left:none}\n.lab97{grid-template-columns:1fr}.lab97 .fastE93{grid-template-columns:1fr 1fr}.lab97 .fastE93 section{gap:6px}\n}\n@media(max-width:760px){\n.bar .account .login97{font-size:13px;padding:8px 12px}.bar .nav{padding:8px 4px;gap:3px}.bar .nav svg{width:14px}\n.bar .brand b{font-size:15px}.bar .brand small{font-size:7px}\n.start97 .intro97{padding:14px 16px;gap:10px;border-radius:16px}.data97{padding-top:10px}.data97>div>span{font-size:12px}.data97>div>b{font-size:21px}\n.hello97 p{font-size:12px}.hello97 h2{font-size:17px}.hello97 rail-sound92{transform:scale(.88);transform-origin:right center}\n.start97 #me89{font-size:12px;padding:8px 11px;gap:4px 8px}\n.steps97{grid-template-columns:1fr;margin:12px 0;gap:8px}\n.phase97{gap:10px;padding:10px 12px;border-radius:14px}.phase97 h3{gap:3px;font-size:12px}.phase97>div{display:flex;align-items:center;gap:8px;padding-left:10px}.phase97 .goal97{padding:10px 0;font-size:15px;white-space:nowrap;flex:1;gap:3px;width:auto;justify-content:flex-start}\n.phase97 .goal97 svg{height:15px;width:15px}.links97{gap:6px}.links97 button,.links97 a{padding:10px 9px}\n.practice97{padding:14px}.practice97 .buttons{gap:7px}.practice97 .buttons button{font-size:13px;padding:10px 12px}\n.lab97 .fastE93{grid-template-columns:1fr}.lab97 .fastE93 section{padding:10px 14px}.lab97 .fastE93 section b{font-size:14px}.lab97 .fastE93 section button{font-size:13px;padding:9px 12px}\n}\n@media(max-width:405px){\n.bar .nav svg,.bar .brand small,.phase97 .goal97 svg{display:none}.bar .account .login97{padding-inline:8px}\n.phase97{padding:9px 8px;gap:7px}.phase97>div{gap:4px;padding-left:7px}.links97{gap:4px}.links97 button,.links97 a{font-size:12px;padding-inline:6px}.phase97 .goal97{font-size:14px}\n.photo97{width:88px}.practice97 small{font-size:12px}.practice97 .buttons button{padding-inline:8px}.lab97 .fastE93 section button{padding-inline:9px}\n}\n@media(max-width:350px){.bar .brand i{display:none}.phase97 h3 i{display:none}.phase97 .goal97{font-size:13px}.links97 button,.links97 a{padding-inline:4px}.practice97 small svg{display:none}.practice97 .buttons button svg{display:none}.practice97 .buttons button{padding-inline:6px}}\n"
  shadow.appendChild(st97)
 }
 if(isArchive97){
@@ -1096,7 +1240,7 @@ setInterval(async()=>{
  }catch{if(el('.ribbon89 small'))el('.ribbon89 small').textContent='更新失败 · '+synced89}finally{busy89=false}
 },45000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateInbox()})
-function show(){if(!teacher){if(tab==='sounds93')return lessonP93();if(tab==='call93')return phoneView93();if(tab==='shelf93')return viewShelf93();if(tab==='reader93')return reader93();if(tab==='news96')return newsToday93();if(tab==='inbox')return inbox()+newsToday93()}if(!teacher&&tab==='exam93')return viewExam93();if(!teacher&&tab==='self')return self89();return teacher?(tab==='board'?board():desk89()):tab==='home'?home():tab==='scene'?scenes():tab==='words'?words():tab==='match'?matchView():tab==='quiz'?quizView():tab==='done'?done():tab==='growth'?(auth?summary89():'')+trailView93()+myVoice89()+growth():inbox()}
+function show(){if(!teacher){if(tab==='activities100')return activities100();if(tab==='survey100')return surveyPage100();if(tab==='quiz100')return trialQuiz100();if(tab==='sounds93')return lessonP93();if(tab==='call93')return phoneView93();if(tab==='shelf93')return viewShelf93();if(tab==='reader93')return reader93();if(tab==='news96')return newsToday93();if(tab==='inbox')return inbox()+newsToday93()}if(!teacher&&tab==='exam93')return viewExam93();if(!teacher&&tab==='self')return self89();return teacher?(tab==='board'?board():desk89()):tab==='home'?home():tab==='scene'?scenes():tab==='words'?words():tab==='match'?matchView():tab==='quiz'?quizView():tab==='done'?done():tab==='growth'?(auth?summary89():'')+progressDetails100()+trailView93()+growth():inbox()}
 function full(keep=false){if(tab!=='exam93')stopExam93();
  if(!opened88)return
  if(tab!==lastLocation93){ed96.voice=null;ed96.voiceError='';stopVoice93();finish93(true);lastLocation93=tab}window.railSounds92?.quiet(['board','quiz','words','match','call93','exam93','sounds93'].includes(tab));
@@ -1154,7 +1298,7 @@ async function load(first){
  try{
  const r=await call({mode:teacher?'report':'home'})
  if(epoch!==qid||identity()!==token)return
- data=r;auth=true;synced89=clock89(Date.now())+' 已同步';net89='';if(!teacher)course89()
+ data=r;auth=true;synced89=clock89(Date.now())+' 已同步';net89='';if(!teacher){course89();restore100()}
  }catch(e){if(epoch!==qid)return;info=teacher?warn(e):(e.status===401?'请先在学习档案确认身份。':'云端暂时未连接。')+' 现在为体验模式，仅本页保留。'}
  }
  if(epoch!==qid)return
@@ -1164,7 +1308,7 @@ async function load(first){
  if(!teacher&&first&&viewURL.get('study')==='news'){initial89=null;busy='';ed96.topic=0;return pressNav96(-1,false)}
  if(!teacher&&first&&['b','4','6'].includes(viewURL.get('exam'))){initial89=null;busy='';return openExam93(['b','4','6'].indexOf(viewURL.get('exam')))}
  if(!teacher&&first&&viewURL.has('scene')&&routes[+viewURL.get('scene')]){route=+viewURL.get('scene');if(zones[+viewURL.get('zone')])zone=+viewURL.get('zone')}
- if(teacher&&auth&&initial89?.example97){const n=initial89.example97;initial89=null;busy='';return example97(n)}if(teacher&&auth&&initial89?.bucket93){const sc=initial89.bucket93;initial89=null;busy='';return list93(sc)}if(!teacher&&first&&['call','phonics','library'].includes(viewURL.get('study'))){initial89=null;busy='';if(viewURL.get('study')==='call')return phoneNav93('call93');if(viewURL.get('study')==='phonics')return soundNav93('sounds93');return list93('class')}if(teacher&&auth&&initial89?.resume92&&!resume92()){msg='本页课件已重置，请重新选择知识点。'}if(teacher&&auth&&initial89?.project91){initial89=null;busy='';return project()}if(!teacher&&initial89)tab='self';initial89=null;focusWord=data.rec?.start||0;busy='';full()
+ if(teacher&&auth&&initial89?.teach100){const edit=initial89.teach100==='edit100';initial89=null;busy='';return teach100(edit)}if(teacher&&auth&&initial89?.example97){const n=initial89.example97;initial89=null;busy='';return example97(n)}if(teacher&&auth&&initial89?.bucket93){const sc=initial89.bucket93;initial89=null;busy='';return list93(sc)}if(!teacher&&first&&['call','phonics','library'].includes(viewURL.get('study'))){initial89=null;busy='';if(viewURL.get('study')==='call')return phoneNav93('call93');if(viewURL.get('study')==='phonics')return soundNav93('sounds93');return list93('class')}if(teacher&&auth&&initial89?.resume92&&!resume92()){msg='本页课件已重置，请重新选择知识点。'}if(teacher&&auth&&initial89?.project91){initial89=null;busy='';return project()}if(!teacher&&initial89)tab='self';initial89=null;focusWord=data.rec?.start||0;busy='';full()
  if(!teacher&&tab==='home'&&auth&&(data.count>0||data.rec.why.startsWith('根据以往'))&&(!data.card||data.card.day!==data.today))suggest(true)
 }
 function navTo(k){msg='';tab=k;full()}
@@ -1592,7 +1736,7 @@ async function flush93(rec){
   try{
    const result=await call({...patch,rev:rec.rev})
    if(!result.rev)throw Error()
-   rec.rev=result.rev;rec.error=false
+   rec.rev=result.rev;rec.error=false;teacherAPI.changedCourse100()
    if(!rec.next)mark93(rec,rec.scope==='class'?'已同步 · '+rec.c:'已自动保存到个人库')
   }catch(e){rec.error=true;mark93(rec,(e.status===400?warn(e):'保存失败，请重试'))}
  }
@@ -1614,7 +1758,7 @@ async function share93(toClass){
   const id=toClass?(record.shareId||shelfId93()):shelfId93()
   mark93(record,'正在保存副本…')
   const reply=await call({mode:'save93',scope:toClass?'class':'mine',id,rev:toClass?record.shareRev||0:0,pack:original,point:pick89,route,zone,style:style89,title:bank[pick89].name+' · '+original.slides[0].title})
-  if(!reply.rev)throw Error()
+  if(!reply.rev)throw Error();teacherAPI.changedCourse100()
   if(toClass){record.shareId=id;record.shareRev=reply.rev}
   mark93(record,toClass?'已共享至 '+record.c+' · 再次共享可更新':'个人库已保存副本')
  }catch(e){mark93(record,warn(e));if(e.status===400)record.shareId=record.shareRev=null}
@@ -1634,10 +1778,11 @@ async function list93(scope){
  if(teacher?work==='shelf93':tab==='shelf93')full(true)
 }
 const shelfMenu93=()=>teacher?button('examples97','学期示范',work==='examples97'?'primary':'light')+button('list93:mine','个人库',work!=='examples97'&&menu93==='mine'?'primary':'light')+button('list93:class','班级库',work!=='examples97'&&menu93==='class'?'primary':'light'):''
-function viewShelf93(){
+function viewShelf93(){return savedShelf100()+library100()}
+function savedShelf100(){
  const rows=shelfRows93?.slice(shelfPage93*8,shelfPage93*8+8)
  return '<section class="box"><div class="between"><div><small>LESSON LIBRARY</small><h2>'+esc(teacher&&menu93==='mine'?'我的课件':teacher?c+' · 班级课件':'本班课件')+'</h2></div><div class="buttons">'+shelfMenu93()+button('list93:'+menu93,'刷新','light')+(!teacher?button('home','回到实训','link'):'')+'</div></div>'+
- (!auth?'<p>请先在学习档案中确认班级与身份，再查看本班课件。</p>':!rows?'<p role="status">正在读取课件…</p>':!rows.length?'<p>'+(teacher?menu93==='mine'?'个人库暂无保存的课件。'+button('examples97','从 16 套学期示范课开始 →','primary'):'在课件编辑器里点「共享至本班」，学生就能查阅和练习。':'老师还没有共享课件。')+'</p>':rows.map((r,i)=>{
+ (!auth?'<p>请先在学习档案中确认班级与身份，再查看本班课件。</p>':!rows?'<p role="status">正在读取课件…</p>':!rows.length&&window.isTrial99&&menu93==='class'?'<p>班级共享课件会优先显示在这里。可先使用下方的学期示范课。</p>':!rows.length?'<p>'+(teacher?menu93==='mine'?'个人库暂无保存的课件。'+button('examples97','从 16 套学期示范课开始 →','primary'):'在课件编辑器里点「共享至本班」，学生就能查阅和练习。':'老师还没有共享课件。')+'</p>':rows.map((r,i)=>{
  let k=shelfPage93*8+i
  return '<div class="rowbook93"><div><small>'+caption94(bank[r.point])+'　·　'+(r.values?'课程思政':'英语知识')+'　·　'+r.mins+' 分钟 / '+r.pages+' 页　·　'+r.checks+' 题</small><h3>'+esc(r.title)+'</h3><small>'+esc(new Date(r.stamp).toLocaleString('zh-CN',{hour12:false}))+'</small></div><div class="buttons">'+button('read93:'+k,teacher?'打开备课 →':'查阅与练习 →','primary')+(teacher?(openRemove93===r.id?button('remove93:'+k,menu93==='class'?'确认从本班移除':'确认删除','remove93')+button('cancel93','取消','link'):button('del93:'+k,'删除','link')):'')+'</div></div>'
  }).join(''))+'<div class="buttons">'+(shelfPage93?button('back93','上一页','light'):'')+(shelfRows93?.length>(shelfPage93+1)*8?button('more93','下一页','light'):'')+'</div></section>'
@@ -1651,7 +1796,7 @@ async function fetchBook93(r,del){
   if(qid!==session||token!==identity()||(teacher?work!=='shelf93':tab!=='shelf93'))return
   msg=''
   if(del){
-   if(rec?.id===r.id){rec.retired=true;lesson89=null;latest92=null}
+   teacherAPI.changedCourse100();if(rec?.id===r.id){rec.retired=true;lesson89=null;latest92=null}
    if(rec?.shareId===r.id){rec.shareId=null;rec.shareRev=null}
    return list93(scope)
   }
@@ -1687,7 +1832,7 @@ async function bookAction93(a,k,i){
  if(!r||teacher||r.pending||tab!=='reader93')return
  if(a==='answer93'&&!r.answers[r.i]){
   r.pending=true;msg='';full(true)
-  try{const answer=await call({mode:'answer93',id:r.id,rev:r.rev,page:r.i,choice:i});r.answers[r.i]={choice:i,...answer}}catch(e){msg=warn(e)}
+  try{const answer=r.sample100?answerSample100(r):await call({mode:'answer93',id:r.id,rev:r.rev,page:r.i,choice:i});r.answers[r.i]={choice:i,...answer}}catch(e){msg=warn(e)}
   r.pending=false;if(tab==='reader93'&&lessonRead93===r)full(true)
  }
  if(a==='page93'){
@@ -2109,9 +2254,9 @@ function stash92(){
  if(!teacher||!auth||!lesson89||token!==identity())return
  const p=bank[pick89]
  if(!p)return
- latest92={c,token,lesson:recorded94(p),point:p.i,pack:lesson89,style:style89,slide:slide89,route,zone,idea:work==='design'?idea:''}
+ latest92={c,token,lesson:p.lesson,point:p.i,pack:lesson89,style:style89,slide:slide89,route,zone,idea:work==='design'?idea:''}
  const k=[c,p.i,token].join('|')
- if(recordKey92!==k){recordKey92=k;teacherAPI.remember92?.({c,lesson:recorded94(p),point:p.i,label:p.name})}
+ if(recordKey92!==k){recordKey92=k;teacherAPI.remember92?.({c,lesson:p.lesson,point:p.i,label:p.name})}
 }
 function resume92(){
  const v=latest92
@@ -2129,7 +2274,7 @@ app.addEventListener('click',e=>{
  work='lib';idea=('配合这节课，先辨析、再应用、最后迁移。'+value.brief).slice(0,140)
  full();send('draft');return
  }
- if(side.dataset.after92==='review'&&recorded94(p)){const active=c;leave();teacherAPI.feedback92?.({c:active,topic:p.t,lesson:recorded94(p)})}
+ if(side.dataset.after92==='review'&&p.lesson){const active=c;leave();teacherAPI.feedback92?.({c:active,topic:p.t,lesson:recorded94(p)})}
 })
 function dayHello92(){
  const h=new Date().getHours()
@@ -2153,11 +2298,33 @@ function myLine92(){
  return '<div class="box learn92"><div><small>MY PROGRESS　/　前后变化</small><h3>'+esc(routes[last.route].place)+' · '+esc(zones[last.zone])+'</h3><b>'+change+'</b><p>'+label+' '+esc(next)+'</p>'+button('again92:'+last.route+'-'+last.zone,'同场景再练 →','primary')+'</div><div><div class="bars92" aria-label="最近练习答对题数">'+recent.map((v,i)=>'<div><b>'+v.score+'/5</b><i style="height:'+Math.max(3,v.score*14)+'px"></i><small>第 '+(i+1)+' 轮</small></div>').join('')+'</div><p>取最近 '+recent.length+' 轮同场景同难度的闯关，题目可能不同。仅对比练习表现。</p></div></div>'
 }
 
+function routeStatus100(j){
+ const now=window.yqStudent100?.()
+ if(!auth||!now?.ready)return ['找知识点，先做自测','跟随老师完成任务','看成绩，订正后再练'][j]
+ const group=text94.filter(x=>x.lesson===+now.lesson)
+ const n=group.filter(x=>state100(x.i)==='good').length
+ const todo=group.find(x=>x.i===window.yqTrial100?.point&&state100(x.i)!=="good")||group.find(x=>state100(x.i)==='more')||group.find(x=>state100(x.i)==='none')
+ const target='第 '+now.lesson+' 课 · '
+ return [target+(todo?'自测「'+todo.name+'」':'已通过 '+n+' 个点，试试迁移练习'),
+   data.notice&&!data.completed[data.notice.id]?'新任务 · '+data.notice.title:now.total?now.done>=now.total?'本课任务已完成，可查看作答记录':'待完成 · '+now.next:'先看本课课件，完成随页练习',
+   now.weak?'优先复习 · '+now.weak:todo&&state100(todo.i)==='more'?'待巩固 · '+todo.name:now.done?'回顾本课记录，比较首末次表现':'完成练习后查看成长足迹'][j]
+}
+function phaseProgress100(){
+ if(teacher||!opened88||!auth||tab!=='home')return
+ app.querySelectorAll('.todo100').forEach((el,j)=>el.textContent=routeStatus100(j))
+}
+document.addEventListener('yq-student100',phaseProgress100)
+document.addEventListener('yq-map-result100',phaseProgress100)
+function mapTarget100(){
+ const current=window.yqStudent100?.(),list=text94.filter(x=>x.lesson===+current?.lesson)
+ return list.find(x=>x.i===window.yqTrial100?.point&&state100(x.i)!=="good")||list.find(x=>state100(x.i)==='more')||list.find(x=>state100(x.i)==='none')||list[0]||null
+}
+
 function home(){
  const r=res(),task=data.notice,hasTask=task&&!data.completed[task.id]
  const records=(label,k='')=>button('records97:tasks',label,k)
- const activity=(page,label,k='')=>'<a class="'+k+'" href="'+base+page+'">'+label+'</a>'
- const step=(num,title,action,links)=>'<article class="phase97"><h3><i>0'+num+'</i>'+title+'</h3><div>'+action+'<div class="links97">'+links+'</div></div></article>'
+ const activity=(page,label,k='')=>trialStudent100()?button(({'words/':'word:0','student/':'call93','?view=classic':'activities100','profile/':'survey100'})[page],label,k):'<a class="'+k+'" href="'+base+page+'">'+label+'</a>'
+ const step=(num,title,action,links)=>'<article class="phase97"><h3><i>0'+num+'</i>'+title+'</h3><p class="todo100">'+esc(routeStatus100(num-1))+'</p><div>'+action+'<div class="links97">'+links+'</div></div></article>'
  const lesson=hasTask?button('class','开始班级任务 '+icon('go',17),'goal97'):records((auth?'课程任务':'登录做任务')+' '+icon('go',17),'goal97')
  const steps=step(1,'课前',button('atlas','学期图谱 '+icon('go',17),'goal97'),
    button('list93:class','班级课件')+activity('words/','单词跟读'))+
@@ -2181,7 +2348,7 @@ function scenes(){
 function words(){
  const r=res(),w=r.words[focusWord],v=data.vocab[route+'-'+focusWord]
  return heading('ILLUSTRATED DICTIONARY',r.name+' · 图词馆',button('scene','换场景 '+icon('arrow',14),'light'))+
- '<div class="box lex">'+picture(route,focusWord)+'<div><small>'+r.place+'　/　'+pad(focusWord+1)+' OF 06</small><h1>'+w.en+'</h1><h3>'+w.cn+'</h3><p class="english">'+w.line+'</p><div class="buttons">'+button('listen',icon('audio')+' 听词和例句','primary')+button('nextWord','下一个 '+icon('go',15),'light')+(auth?button('teachMe','请 AI 老师讲讲','link'):'')+'</div><p>'+(v?'最近一次'+(v.ok?'认对了':'需要复习')+'　·　累计答对 '+v.hits+' / '+v.n:'在今日闯关中识别图片，积累词汇记录。')+'</p></div></div>'+
+ '<div class="box lex">'+picture(route,focusWord)+'<div><small>'+r.place+'　/　'+pad(focusWord+1)+' OF 06</small><h1>'+w.en+'</h1><h3>'+w.cn+'</h3><p class="english">'+w.line+'</p><div class="buttons">'+button('listen',icon('audio')+' 听词和例句','primary')+button('nextWord','下一个 '+icon('go',15),'light')+(auth?button('teachMe','请 AI 老师讲讲','link'):'')+'</div>'+wordFollow100(w)+'<p>'+(v?'最近一次'+(v.ok?'认对了':'需要复习')+'　·　累计答对 '+v.hits+' / '+v.n:'在今日闯关中识别图片，积累词汇记录。')+'</p></div></div>'+
  '<div class="wordList">'+r.words.map((w,i)=>button('word:'+i,picture(route,i)+'<b>'+w.en+'</b><span>'+w.cn+'</span>','mini '+(focusWord===i?'chosen':''))).join('')+'</div><div class="buttons center">'+button('match',icon('game')+' 图词翻牌','light')+button('base','进入'+zones[zone]+'练习 '+icon('go'),'primary')+'</div>'
 }
 function shuffle(a){const v=a.slice();for(let i=v.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v}
@@ -2347,10 +2514,10 @@ const tabs89=()=>'<div class="buttons tabs89">'+[['design','教案与交互课�
 function stats89(){
  const x=data.voice||[],vx=x.filter(Boolean)
  if(teacher)return '<div class="ribbon89"><div><b>'+esc(c)+'</b><small>课后实训 · '+(net89||synced89)+'</small></div><div><b>'+data.students+'</b>参与人数</div><div><b>'+data.count+'</b>实训轮次</div><div><b>'+rate(data.right,data.total)+'</b>答对比例</div>'+button('board','图词投屏 ↗','light')+'</div>'
- return '<div class="ribbon89"><div><b>'+(auth?'我的实训':'体验练习')+'</b><small>'+(auth?(net89||synced89):'本页保留')+'</small></div><div><b>'+(data.days[data.today]?.n||0)+'</b>今日完成</div><div><b>'+data.count+'</b>累计轮次</div><div><b>'+rate(data.right,data.total)+'</b>答对比例</div>'+(auth&&data.voice?'<div><b>'+vx.length+' / 5</b>第14课口语</div>':'')+button('self','自主出题 ↗','sun89')+'</div>'
+ return '<div class="ribbon89"><div><b>'+(auth?'我的实训':'体验练习')+'</b><small>'+(auth?(net89||synced89):'本页保留')+'</small></div><div><b>'+(data.days[data.today]?.n||0)+'</b>今日完成</div><div><b>'+data.count+'</b>累计轮次</div><div><b>'+rate(data.right,data.total)+'</b>答对比例</div>'+(auth&&pathStudent100()?.ready?'<div><b>'+pathStudent100().done+' / '+pathStudent100().total+'</b>第 '+pathStudent100().lesson+' 课已交</div>':'')+button('self','自主出题 ↗','sun89')+'</div>'
 }
 function myVoice89(){
- if(!data.voice||!auth)return ''
+ if(pathStudent100()?.lesson!==14||!data.voice||!auth)return ''
  return '<section class="box"><h3>第 14 课 · 职业英语口语</h3><p>按最近 100 条本课提交显示各任务最近一次成绩，正式成绩以学习档案为准。</p><div class="buttons">'+data.voice.map((x,i)=>'<div class="tag">'+['健身职业','艺术职业','教师素养','职业规划','职业选择对话'][i]+'　'+(x?esc(x.score)+' 分':'暂无记录')+'</div>').join('')+'</div></section>'
 }
 function pickers89(){
@@ -2359,7 +2526,7 @@ function pickers89(){
  return '<div class="filters89">'+sel('语言能力','skill89',unique(bank.map(x=>x.branch)).map((x,i)=>[i,x,x===p.branch]))+sel('知识点','point89',[...text94,...origin94].filter(x=>x.branch===p.branch).map(x=>[x.i,caption94(x)+' · '+x.name,x.i===p.i]))+sel('职业情境','routeSelect',routes.map((v,i)=>[i,v.name,route===i]))+sel('难度','zone89',zones.map((v,i)=>[i,v,zone===i]))+'</div>'
 }
 function note89(title){
- return '<textarea aria-label="补充要求" id="idea88" rows="2" maxlength="'+(teacher&&work==='design'?1000:140)+'" placeholder="'+title+'">'+esc(idea)+'</textarea>'
+ return '<textarea aria-label="补充要求" id="idea88" rows="'+(teacher&&work==='design'&&idea.length>135?5:2)+'" maxlength="'+(teacher&&work==='design'?1000:140)+'" placeholder="'+title+'">'+esc(idea)+'</textarea>'
 }
 function task89(){
  const p=bank[pick89]
@@ -2449,25 +2616,193 @@ async function run89(mode,id){
 
 
 let courseSummary89=null,personal89='',pull89=0
+const pathStudent100=()=>courseSummary89?.token===token&&identity()===token&&!teacher&&auth?courseSummary89.me:null
+if(!teacher)window.yqStudent100=()=>pathStudent100()||{ready:false,lesson:window.yqTrial100?.l||null,className:window.yqTrial100?.c||'',total:0,done:0,next:'',weak:'',lessons:{}}
+function courseView100(body){
+ const progress=body.courseProgress,list=progress.lessons,summary=body.path100
+ const n=window.yqTrial100?.l||summary?.lesson
+ const available=Number.isInteger(n)&&n>=1&&n<=16&&!!summary?.lessons
+ const items=summary?.lessons?.[n]||[],remaining=items.filter(x=>!x.attempts)
+ const low=items.filter(x=>x.attempts>0&&Number.isFinite(x.latest)&&x.latest<80).sort((x,y)=>x.latest-y.latest)[0]
+ const attemptCount=list.reduce((s,x)=>s+(x.attempts||0),0)
+ return {token,lessons:list.length,attempts:attemptCount,me:{ready:available,lesson:available?n:null,done:items.length-remaining.length,total:items.length,
+  className:body.student?.className||window.yqTrial100?.c||'',lessons:summary?.lessons||{},courseProgress:progress,
+  next:!available?'':remaining[0]?.title||(items.length?'本课任务已完成':'课件练习'),weak:low?low.title+' · '+low.latest+' 分':''}}
+}
 function summary89(){
- const s=courseSummary89
- return '<div id="me89"><div><strong>我的课程</strong>　'+(s?'已学习 '+s.lessons+' 课　·　提交 '+s.attempts+' 次　·　第 14 课 '+s.oral+' / 5 项':'')+'</div><small>'+esc(personal89||'读取课程记录中…')+'</small>'+button('reload',icon('redo',15)+'同步','link')+'</div>'
+ const m=pathStudent100(),s=m&&courseSummary89
+ const detail=m?.ready?'<b>'+esc(m.className)+'　·　第 '+m.lesson+' 课</b>　'+(m.total?'已交 '+m.done+' / '+m.total+' 项':'暂无可统计任务'):'<strong>我的课程</strong>'
+ return '<div id="me89" aria-live="polite"><div>'+detail+(s?'　<span>学期已学 '+s.lessons+' 课 · 提交 '+s.attempts+' 次</span>':'')+'</div><small>'+esc(personal89||'读取课程记录中…')+'</small>'+button('reload',icon('redo',15)+'同步','link')+'</div>'
+}
+function progressDetails100(){
+ const me=pathStudent100()
+ if(!me?.ready)return '<div id="details100"></div>'
+ const items=me.lessons[me.lesson]||[]
+ const score=v=>Number.isFinite(v)?v+' 分':'待评分'
+ const describe=x=>!x.attempts?'待完成':x.attempts===1?'已交 · '+score(x.latest):'首轮 '+score(x.first)+' → 最近 '+score(x.latest)
+ return '<section class="box" id="details100"><div class="between"><h3>第 '+me.lesson+' 课 · 我的任务</h3>'+button('records97:tasks','查看课程 →','link')+'</div>'+
+  (items.length?items.map(x=>'<div class="event between"><b>'+esc(x.title)+'</b><span>'+describe(x)+'</span></div>').join(''):'<p>本课暂无可统计的任务。</p>')+
+  (me.weak?'<p>建议再练　'+esc(me.weak)+'<br><small>本课最近得分低于 80 的项目中，优先复习得分最低的一项。</small></p>':'')+
+  (me.done<me.total?'<p>还有 '+(me.total-me.done)+' 项，建议先完成「'+esc(me.next)+'」。</p>':'')+
+  '</section>'
 }
 async function course89(){
- if(!auth||teacher||!opened88||!token||document.hidden||!['home','growth'].includes(tab))return
+ if(!auth||teacher||!opened88||!token||document.hidden||!['home','growth','activities100','quiz100'].includes(tab))return
  const t=token,nonce=++pull89,ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),26000)
  try{
- const res=await fetch(backend,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'courseStudentScores',studentToken:t}),signal:ctrl.signal}),data=await res.json()
- if(pull89!==nonce||!opened88||identity()!==t||token!==t)return
- const list=data.courseProgress?.lessons
- if(!res.ok||!data.ok||!Array.isArray(list))throw Error()
- const set=new Set(list.flatMap(x=>x.items||[]).map(x=>x.key?.split(':')[1]).filter(k=>/^lesson14-(read-[1-4]|talk)$/.test(k)))
- courseSummary89={lessons:list.length,attempts:list.reduce((n,x)=>n+(x.attempts||0),0),oral:set.size}
- personal89=clock89(Date.now())+' 更新'
- }catch{if(pull89===nonce)personal89=courseSummary89?'更新失败，保留上次记录':'课程记录暂未加载'}
- finally{clearTimeout(timer);if(pull89===nonce&&el('#me89'))el('#me89').outerHTML=summary89()}
+  const res=await fetch(backend,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'courseStudentScores',studentToken:t,path100:true}),signal:ctrl.signal}),body=await res.json()
+  if(pull89!==nonce||!opened88||identity()!==t||token!==t)return
+  if(!res.ok||!body.ok||!Array.isArray(body.courseProgress?.lessons))throw Error()
+  courseSummary89=courseView100(body)
+  personal89=clock89(Date.now())+' 更新'+(courseSummary89.me.ready?'':' · 课次待确认')
+ }catch{if(pull89===nonce)personal89=pathStudent100()?'更新失败，保留上次记录':'课程记录暂未加载'}
+ finally{
+  clearTimeout(timer)
+  if(pull89===nonce&&opened88&&identity()===t&&t===token){
+   if(el('#me89'))el('#me89').outerHTML=summary89()
+   if(el('#details100'))el('#details100').outerHTML=progressDetails100()
+   if(tab==='activities100')full(true)
+   document.dispatchEvent(new Event('yq-student100'))
+  }
+ }
 }
-if(!teacher)setInterval(course89,120000)
+if(!teacher){
+ let refreshed100=0
+ const back100=()=>{if(!document.hidden&&Date.now()-refreshed100>30000){refreshed100=Date.now();course89()}}
+ document.addEventListener('visibilitychange',back100)
+ setInterval(back100,60000)
+}
+
+const trialStudent100=()=>!teacher&&!!window.isTrial99&&auth
+const trialLesson100=()=>teacher?teacherAPI.history?.().l||1:window.yqTrial100?.l||1
+const lessonLabel100=n=>'第 '+n+' 课 · '+lessons94[n-1].title
+const sampleTitle100=x=>'第 '+x.lesson+' 课 · '+x.slides[0].title
+const previous100=x=>(data.trails93||[]).find(t=>t.kind==='course'&&t.title===sampleTitle100(x))
+function library100(){
+ if(!window.isTrial99||!auth||teacher&&menu93!=='class')return ''
+ const n=trialLesson100()
+ const rows=[...examples97].sort((a,b)=>Number(b.lesson===n)-Number(a.lesson===n))
+ return '<section class="box" style="margin-top:14px"><div class="between"><h3>学期示范课 · 16 课</h3><small>体验教材　/　'+(teacher?'修改后可共享给学生':'练习计入成长足迹')+'</small></div>'+
+  rows.map((x,i)=>{
+   const prior=previous100(x),title=lessonLabel100(x.lesson)
+   return '<div class="rowbook93"><div><small>'+(i?'':'本课　·　')+x.slides.length+' 页　·　'+x.slides.filter(v=>v.check).length+' 题'+(prior?'　·　上次 '+prior.score+' 分':'')+'</small><h3>'+esc(title)+'</h3></div><div class="buttons">'+button((teacher?'example97:':'practice100:')+x.lesson,teacher?'打开备课 →':'查阅与练习 →',i?'light':'primary')+'</div></div>'
+  }).join('')+'</section>'
+}
+function practice100(n){
+ const ex=examples97[n-1]
+ if(!ex)return
+ const slides=ex.slides.map((s,j)=>({title:s.title,body:s.body,hint:s.hint,photo:j?(s.photo||0):1,...(s.check?{q:{stem:s.check.stem,opts:s.check.opts}}:{example:s.model})}))
+ lessonRead93={sample100:n,title:sampleTitle100(ex),point:ex.point,pages:slides.length,slides,i:0,answers:{},pending:false}
+ navTo('reader93')
+}
+function answerSample100(r){
+ const {check,model}=examples97[r.sample100-1].slides[r.i]
+ return {key:check.key,why:check.why,model}
+}
+const surveyQs100=[
+ ['你最希望用英语完成什么？','车站服务对话','读懂 B 级试题','介绍所学专业'],
+ ['目前最想补强哪一项？','听力理解','口语表达','语法运用'],
+ ['每天适合练多久？','5 分钟','10 分钟','15 分钟']
+]
+let wordState100={},surveyState100={},activityState100={}
+function surveyPage100(){
+ const s=surveyState100
+ const notes=s.result?'<div class="review93" role="status">已保存到本次模拟档案。建议每天练习 '+[5,10,15][s.result[2]]+' 分钟，先'+['听一段 B 级短对话。','跟读专业词句，再接听模拟来电。','用一道语法题检验用法。'][s.result[1]]+'<div class="buttons">'+button(['exam93:0','word:0','self'][s.result[1]],'开始练习 →','primary')+'</div></div>':''
+ return '<div class="smallMain">'+heading('CHECK-IN','学情问卷',button('home','学习首页','link'))+'<section class="box" id="survey100">'+surveyQs100.map(([q,...opts],j)=>'<fieldset style="border:none;padding:10px;margin:0 0 10px"><legend><b>'+q+'</b></legend><div style="display:flex;gap:12px;flex-wrap:wrap">'+opts.map((v,i)=>'<label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="s'+j+'" value="'+i+'" '+(s.values?.[j]===i?'checked ':'')+(s.saving?'disabled':'')+' style="width:17px;margin:0;accent-color:#00655e">'+v+'</label>').join('')+'</div></fieldset>').join('')+'<div class="buttons">'+button('saveSurvey100',s.saving?'保存中…':'保存自评','primary',s.saving?'disabled':'')+'</div><p role="status">'+esc(s.note||'仅保存本次自评，不改变课程分数。')+'</p>'+notes+'</section></div>'
+}
+async function saveSurvey100(){
+ const s=surveyState100
+ if(s.saving)return
+ s.values=surveyQs100.map((_,j)=>Number(el('#survey100 input[name="s'+j+'"]:checked')?.value))
+ s.result=null
+ if(s.values.some(v=>!Number.isInteger(v))){s.note='请先完成三项选择。';return full(true)}
+ s.saving=true;s.note='';full(true)
+ try{
+  const result=await call({mode:'survey100',choices:s.values})
+  if(s===surveyState100&&identity()===token&&trialStudent100())data.survey100=s.result=result.survey100
+ }catch(e){s.note=warn(e)}
+ s.saving=false
+ if(s===surveyState100&&tab==='survey100')full(true)
+}
+function wordFollow100(w){
+ if(!trialStudent100())return ''
+ const s=wordState100
+ const same=s.en===w.en
+ return '<div class="buttons">'+button('wordMic100',same&&s.record?'说完了':s.busy?'测评中…':'开始跟读','primary',s.busy&&(!same||!s.record)?'disabled':'')+'<small role="status">'+esc(same&&s.note||'先读单词，再读例句。')+'</small></div>'
+}
+async function wordMic100(){
+ const w=res().words[focusWord]
+ if(wordState100.busy){
+   if(wordState100.record){wordState100.record=false;wordState100.note='正在分析发音…';finish93();full(true)}
+   return
+ }
+ const s=wordState100={en:w.en,busy:true,note:'请允许浏览器使用麦克风。'}
+ const valid=()=>s===wordState100&&tab==='words'&&res().words[focusWord]===w&&identity()===token&&opened88
+ const phrase=(w.en+'. '+w.line).replace(/\b3\b/g,'three').replace(/\b\d+\b/g,'').replace(/[^A-Za-z ',.!?-]/g,' ')
+ full(true)
+ try{
+   const r=await capture93('assess',phrase,()=>{if(valid()){s.record=true;s.note='正在听，读完请点「说完了」。';full(true)}else finish93(true)})
+   if(!valid())return
+   if(r.mode==='asr')s.note='语音识别吻合 '+r.matched+' / '+r.total+' 个词。'
+   else if(Number.isFinite(r.accuracy)){
+    s.note='准确度 '+r.accuracy+' 分。'+(r.accuracy<80?'听一遍示范再试。':'试试下一个词。')
+    track93('sounds','图词跟读 · '+w.en,r.accuracy)
+   }else s.note='没有听清，请再读一次。'
+ }catch(e){s.note=e.message}
+ finally{s.busy=s.record=false;if(valid())full(true)}
+}
+function activities100(){
+ const n=trialLesson100(),s=activityState100,me=pathStudent100()
+ const items=me?.lessons[n]||[],x=lessons94[n-1],pt=x.options?.find(v=>v.i===window.yqTrial100.point)||bank[window.yqTrial100.point]
+ const tasks=items.map((v,i)=>'<div class="event between"><b>'+esc(v.title)+'</b><div class="buttons">'+(v.attempts?'已交 '+v.attempts+' 次'+(Number.isFinite(v.latest)?' · '+v.latest+' 分':''):'待完成')+(s.quizzes?.[v.id]?button('quiz100:'+i,'做小测','light'):'')+'</div></div>').join('')
+ return heading('CLASS ACTIVITIES','全部活动',button('home','学习首页','link'))+
+  '<section class="box"><small>'+esc(window.yqTrial100.c)+' · '+esc(window.yqTrial100.name)+'</small><h2>'+esc(lessonLabel100(n))+'</h2><p>'+esc((pt?.lesson===n?pt.name+'　·　':'')+x.task)+'</p>'+
+  '<div class="buttons">'+button('practice100:'+n,'本课示范与练习 →','primary')+button('list93:class','班级课件','light')+(data.notice?button('class',data.completed[data.notice.id]?'班级任务解析':'开始班级任务','light'):'')+button('growth','查看学习记录','link')+'</div>'+tasks+
+  (s.note?'<p role="status">'+esc(s.note)+'</p>':'')+
+  '</section><section class="box"><h3>自主练习</h3><div class="buttons">'+button('word:0','单词跟读','light')+button('call93','职场口语录音','light')+button('sounds93','音标拼读','light')+button('base','专业闯关','light')+button('exam93:0','B 级练习','light')+button('self','自主出题','light')+'</div></section>'+library100()
+}
+async function trialPost100(body){
+ const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),23000)
+ try{
+ const r=await fetch(backend,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...body,studentToken:token}),signal:ctrl.signal})
+ const out=await r.json()
+ if(!r.ok||!out.ok)throw Error(out.error||'任务暂未加载。')
+ return out
+ }finally{clearTimeout(tm)}
+}
+async function trials100(){
+ const s=activityState100={quizzes:{},note:'正在同步小测…'}
+ navTo('activities100')
+ try{
+   const r=await trialPost100({action:'publicFeed'})
+   for(const task of r.tasks||[])if(task.type==='quiz'&&task.questions?.length)s.quizzes[task.id]=task
+   s.note=''
+ }catch{ s.note='小测未同步，可先练习示范课。' }
+ if(tab==='activities100'&&activityState100===s&&identity()===token)full(true)
+}
+function trialQuiz100(){
+ const {task:t,result,answers,sending,note}=activityState100
+ return '<div class="smallMain">'+heading('QUICK CHECK',esc(t.title),button('activities100','全部活动','link'))+
+ '<section class="box" id="quiz100">'+(t.material?'<p>'+esc(t.material)+'</p>':'')+t.questions.map((q,j)=>{
+   const item=result?.feedback[j]
+   return '<h3>'+(j+1)+'. '+esc(q.prompt)+'</h3>'+q.options.map((v,i)=>'<label style="display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer"><input style="width:18px;margin:0;accent-color:#00655e" type="radio" name="q'+j+'" value="'+i+'" '+(answers?.[j]===i?'checked ':'')+(sending||result?'disabled':'')+'>'+esc(v)+'</label>').join('')+(item?'<p><b>'+(item.correct?'答对了':'参考答案 '+esc(q.options[item.answer]))+'</b>　'+esc(item.explanation)+'</p>':'')
+  }).join('')+'<p role="status">'+esc(note)+'</p>'+
+ (result?'<h3>本次 '+result.score+' 分　·　答对 '+result.submission.correct+' / '+result.submission.total+'</h3>'+button('growth','查看变化 →','primary'):button('submit100',sending?'正在提交…':'提交小测','primary',sending?'disabled':''))+'</section></div>'
+}
+async function submitTrial100(){
+ const s=activityState100,t=s.task
+ if(s.sending||s.result||!t)return
+ s.answers=t.questions.map((_,i)=>Number(el('#quiz100 input[name="q'+i+'"]:checked')?.value))
+ if(s.answers.some(n=>!Number.isInteger(n))){s.note='请完成所有题目。';return full(true)}
+ s.sending=true;s.note='';full(true)
+ try{
+  s.result=await trialPost100({action:'submitQuiz',taskId:t.id,taskVersion:t.version,answers:s.answers,requestId:s.requestId})
+  s.note='已写入本次模拟班级记录。'
+  course89()
+ }catch(e){s.note=e.name==='AbortError'?'暂未收到提交结果，请重试。':e.message}
+ finally{s.sending=false;if(s===activityState100&&tab==='quiz100'&&identity()===token)full(true)}
+}
+
 const themes89=[['柳江蓝','103651','F2F6FA','84E0D7'],['青瓷绿','155846','F2F8F4','CFE99D'],['暖陶橙','8B3F26','FFF4E8','FFDAAF']]
 let loadPpt89
 function ppt89(){
@@ -2857,7 +3192,119 @@ function warning91(slides){
  if(slides.some(x=>x.check&&!x.hideCheck&&!checkOK91(x)))return '请补全互动题、三个不同的选项、答案与解析，或关闭本页互动题。'
  return ''
 }
+let live100,loading100=false
+const alternates100=[["An exchange student asks, “What are you studying here?”","I major in train maintenance.","I started last week.","I live near campus.","介绍专业用 major in 后接学科名称。"],["“I’ve never played chess. Can I still sign up?”","Yes, we’ll show you the basics.","I took the bus.","Let’s watch the news.","先回应报名，再说明新手能得到的帮助。"],["You need help printing a ticket for the first time. Ask for a demonstration.","Could you show me how to print it?","Did you print one yesterday?","Where is your ticket?","show me how to 指请别人演示操作。"],["“I like teaching, but I hope to become a guide.” What job does the speaker want?","A guide.","A teacher.","A driver.","but 后的职业才是将来的打算。"],["“Online dictionaries save time, but check the examples first.” What is the speaker’s view?","Use them carefully.","Avoid dictionaries.","Trust every result.","先肯定便利，再建议核对，态度是谨慎使用。"],["“I study art. I hope to draw more in class and go running after class.” Which activity belongs in the after-class column?","Running.","Drawing in class.","Studying art.","抓住 after class 后的动词。"],["Each volunteer ___ a yellow jacket at work.","wears","wear","wearing","each volunteer 作单数，习惯动作用一般现在时。"],["Last Monday the guide ___ us around the new lab.","showed","shows","will show","last Monday 指已过去的时间。"],["Our club ___ three visits since September.","has organized","organizes","will organize","since September 表示从九月至今。"],["Which opening sets both time and place?","Last Friday we met at the ticket office.","I felt a bit worried.","She smiled at me.","找时间和地点两项信息。"],["I thought my helper was a passenger. Which ending reveals a different identity?","Then he put on his driver’s uniform.","He stood beside me.","A train arrived.","制服带来身份反转。"],["Which detail shows “I practise speaking every day”?","I record a short English message each morning.","Speaking matters.","I like my phone.","找可以观察到的行为和频率。"],["“Why did the team miss its train?” introduces a story explaining the delay. What does the question do?","Raises the central problem.","Gives the ending.","Lists the passengers.","开头提问引出后文要解答的问题。"],["The guide was considerate. She found a chair for an elderly visitor. What does considerate mean?","Caring about others.","Always in a hurry.","Easily upset.","从给老人找座位推测词意。"],["Li returned a wallet without taking any money. What does this show?","Honesty.","Speed.","Creativity.","拾金不昧表明诚信。"],["I thought he was a driver. The sign on his desk said “Interpreter.” What is confirmed?","He is an interpreter.","He drives the train.","He owns the station.","标牌提供明确信息，猜测不能当事实。"],["“Growing up near a station taught me to love trains.” Why does the speaker love trains?","Because of where they grew up.","Because tickets were cheap.","Because a friend asked them to.","taught me 引出成长经历的影响。"],["Everyone expected the oldest runner to quit. She finished the race. What is the message?","Age need not stop us.","Young people never run.","Speed is everything.","比较原先预测与实际结果。"],["“My eyes hurt. Shall we go on studying until midnight?”","Let’s get some sleep instead.","Yes, skip breakfast.","We’re in Room 2.","回应疲劳并建议休息。"],["“My screen is black!”","Take it easy. Let’s check the cable.","I need a ticket.","Yes, it is sunny.","先安慰，再找可能原因。"],["A major exam is three months away. You have enough time to prepare. It is ___.","important but not urgent","urgent but unimportant","neither important nor urgent","重大考试重要，三个月后才到期。"],["“Are you texting?” “No, I’m setting a reminder for my shift.” What is the phone used for?","A work reminder.","A text message.","A game.","No 排除第一种猜测。"],["“I’d love to volunteer on Sunday, but my train leaves that morning.” What is the difficulty?","A travel conflict.","The cost.","The language.","转折后给出具体冲突。"],["“First, write a list. Next, mark deadlines. Finally, check your progress.” What comes last?","Checking progress.","Writing a list.","Marking deadlines.","finally 标记最后一步。"],["At 9 last night the students ___ their reports when the alarm rang.","were writing","will write","write","过去某时正在发生的动作。"],["By the time I reached the platform yesterday, the train ___.","had left","leaves","will leave","先于过去到站的动作，用过去完成时。"],["At ten tomorrow I ___ on the morning train.","will be travelling","was travelling","have travelled","将来特定时刻正在发生的动作。"],["First write a plan. ___, set a timer. Finally, review your work.","Next","Yesterday","At last","位于首尾步骤之间，选承接顺序的词。"],["“Study for 20 minutes, then rest for four.” When should a student who starts at 9:00 take a break?","9:20","9:04","9:24","休息开始于学习结束时。"],["A survey needs the length of students’ daily journeys. Which question fits?","How long does your trip take?","Where do you live?","Who travels with you?","how long 询问时长。"],["“It is regular practice that makes the difference.” What matters most?","Regular practice.","Good weather.","A large class.","强调句中 it is 与 that 之间为重点。"],["Our team put off ___ the report until Friday.","finishing","finish","to finish","put off 后接动名词。"],["A worker checks every train at night. Passengers rarely notice him. What does this illustrate?","Quiet service behind the scenes.","A public performance.","A long vacation.","夜间检查和很少被看见构成例证。"],["“On Monday I forgot the file. On Tuesday I missed the call because my phone was off.” Why did I miss the call?","My phone was off.","I forgot the file.","It was Monday.","根据题干定位 Tuesday，再找 because。"],["Last week Lin often fell asleep in class. This week an earlier bedtime helps her stay alert. What improved?","Her energy in class.","Her train ticket.","Her classroom size.","比较过去打瞌睡和现在保持清醒。"],["“Time waits for no one” and “岁月不待人” suggest we should ___.","act without delay","wait for others","work only at night","两种语言都提醒及时行动。"],["“I’m afraid I’ll forget my lines in the interview.” Offer practice.","Let’s rehearse together now.","I missed a train.","You should never try.","rehearse together 表示一起排练。"],["A robotics club notice says “First-year students welcome.” Who can sign up?","A freshman.","Only graduates.","Only senior engineers.","first-year student 等于 freshman。"],["“Can you help at the charity fair?” Which reply agrees and offers specific help?","Yes. I can welcome visitors.","What day is it?","I’m sorry I’m busy.","先接受，再说具体分工。"],["“We have a big match.” “Great! I’m sure we can win!” How does the second speaker feel?","Confident.","Doubtful.","Angry.","I’m sure 表达确信。"],["“My sister collects postcards. I used to buy coins. Now I collect stamps.” What does the speaker collect now?","Stamps.","Postcards.","Coins.","先分人物，再找 now。"],["“We moved the show indoors because of heavy rain.” Why was the venue changed?","The weather.","The ticket price.","The number of seats.","because of 直接给出原因。"],["Tickets ___ online every day. Yesterday ten ___ at the desk.","are sold / were sold","sell / are selling","is sold / was sold","复数 ticket 是出售的对象，注意两个时间词。"],["The station map ___ by the team next week.","will be updated","will update","was updated","next week 指将来，地图承受更新动作。"],["Look! The new platform signs ___ right now.","are being installed","were installed","have installed","正在安装的标志牌作主语，使用进行时被动。"],["So far, three reports ___ by the group.","have been completed","have completed","are completing","so far 与现在完成时呼应，报告被完成。"],["“Volunteers check each other’s lists.” Which result follows most directly?","Fewer items are missed.","Trains run faster.","The weather changes.","互相核对直接减少遗漏。"],["Which line gives a sign-up method and a deadline?","Email the club by 6 p.m. on Friday.","Meet in the hall.","Enjoy the concert.","找报名动作与截止时间。"],["“Practice is a bridge between class and work.” What does bridge mean?","A connection.","A barrier.","A building project.","bridge 比喻连接两端。"],["A student reads survey answers before planning a talk. Which skill is being used?","Audience analysis.","Cost control.","Equipment repair.","通过反馈确定听众需要。"],["A language student translates a museum guide for visitors. What does this show?","Using a skill to help others.","Avoiding responsibility.","Collecting grades.","专业能力用在真实需求上。"],["I thought they were taking photos. Then I noticed they were counting birds for a survey. What were they doing?","Collecting data.","Taking portraits.","Selling cameras.","then 引出实际观察结果。"],["“I entered for a certificate but valued the new friendships most.” What was the main reward?","New friends.","A certificate.","Money.","but 之后是最终认定的收获。"],["“Start with one small action” and “从我做起” share which message?","Take personal responsibility.","Wait for others.","Aim for prizes.","共同点是主动承担自己的责任。"],["“I love explaining city history to visitors.” What job could fit?","A tour guide.","A mechanic.","A chef.","岗位活动与讲解历史的兴趣一致。"],["“May I ask why you want to work at the information desk?”","Of course. I’m good at helping visitors.","At nine tomorrow.","I went by bus.","先回应礼貌询问，再给长处。"],["“My cover letter is too long.” Offer a practical suggestion.","Why not keep the key examples?","Where is the office?","It arrived last night.","why not 加动词原形提出建议。"],["“Pay matters, but I care more about training.” What comes first for the speaker?","Learning opportunities.","Salary.","Distance.","but 后的 more 标明更看重的条件。"],["“You planned the route and I booked the tickets.” Who chose the route?","The listener.","The speaker.","The driver.","you 指听者。"],["“I’m a patient listener. A new rail line will open nearby.” What is the external opportunity?","The new rail line.","Patience.","Listening skills.","外部环境中的有利变化属于机会。"],["He is ___ honest guide at ___ university.","an / a","a / an","a / a","honest 的 h 不发音，university 以辅音音素开头。"],["We toured a station yesterday. ___ station had a glass roof.","The","An","No article","再次提到同一车站，用定冠词。"],["We play ___ basketball after ___ breakfast.","no article / no article","the / the","a / an","泛指球类和日常三餐，通常不用冠词。"],["Which line gives an opinion about internships?","Every student should try an internship.","The office opens at eight.","The form has two pages.","should 表达作者的主张。"],["___ the job is difficult, I still want to try it.","Although","Because of","During","主从句含义转折，although 引出让步。"],["A job requires teamwork. Which line gives evidence?","I coordinated a team of five at the fair.","Teamwork matters.","I want to work.","具体行动和团队规模支持能力判断。"],["“Choose a goal, plan each step and review your progress.” What is the main idea?","Manage your own growth.","Find a quick reward.","Copy your classmates.","三个动作共同指向有计划地成长。"],["An inventor changed the design after every failed test. Why mention this?","To show how learning from failure helps.","To prove that testing is useless.","To describe a holiday.","修改设计体现从失败中学习。"],["We need to align our project ___ local needs.","with","for","by","align A with B 表示使两者一致。"],["The first photo shows seeds, the third shows leaves and the fifth shows flowers. What appears between seeds and flowers?","Leaves.","Fruit.","Seeds.","按照片序号排列生长阶段。"],["We planted trees and built a path. Both were completed in June. What does Both refer to?","The two projects.","Two students.","Two months.","回到前句找两个并列的事项。"],["“Helping tourists prepared me for a service job.” What did the experience do?","Developed useful job skills.","Ended a career.","Guaranteed a high salary.","prepared me for 指为未来工作做准备。"],["How far is the training centre from here?","About two kilometres.","On foot.","At six.","how far 询问距离。"],["Could I have a copy of the timetable, please?","Certainly. Here you are.","Nice to meet you.","I’m sorry to hear that.","索要物品时可直接递交并回应。"],["“Is the visit on Tuesday?” “Actually, it’s Thursday.” When is the visit?","Thursday.","Tuesday.","Wednesday.","actually 提示说话人正在纠正信息。"],["“Why did you take a taxi?” “The last bus had gone.” Why did the speaker take a taxi?","No more buses were available.","The taxi was free.","It was raining.","末班车已开走，等于没有公交车可乘。"],["“Meet me at five at Gate 6 and bring a map.” What should the listener bring?","A map.","A ticket.","A clock.","分开记录时间、地点和物品。"],["“Please fill in this form before boarding.” Which two words immediately follow Please?","fill in","filled in","fill out","祈使句用动词原形，核对介词 in。"],["All trainees are responsible ___ their own tools.","for","from","at","be responsible for 是固定搭配。"],["The faster route ___ us ten minutes yesterday.","saved","paid","spent","主语 route 表路线，save someone time 表示节省时间。"],["The sooner we start, ___ we will finish.","the earlier","early","earliest","the 加比较级成对出现。"],["We met a guide ___ brother works at the airport.","whose","who","which","关系词修饰 brother，表示所属。"],["The clerk answered the question ___ (polite).","politely","politeness","polite","修饰 answered 用副词。"],["The hall must ___ (clean) before Friday.","be cleaned","clean","cleaning","情态动词后的被动结构为 be 加过去分词。"],["A volunteer lent visitors umbrellas in a storm. How did the volunteer help?","Provided rain protection.","Sold tickets.","Called a taxi.","把借伞改写为提供防雨帮助。"],["“The new bus service is excellent. Thank you for starting it.” How does the writer feel?","Pleased.","Upset.","Worried.","excellent 和 thank you 都表明肯定。"],["Job Fair. Apply by April 6. Interviews on April 9. Results on April 12. When will applicants be interviewed?","April 9.","April 6.","April 12.","按 Interviews 定位日期。"],["I used to be a guide. I am now a sales assistant. Complete in no more than three words. Current job _____.","sales assistant","guide","a full-time sales assistant","找 now 对应职位，检查字数。"],["Which term matches 安全出口?","Emergency exit","Ticket counter","Waiting room","exit 表出口，注意场所标识的用途。"],["Show your pass to enter the lab. Why show the pass? Complete in three words. To ___.","enter the lab","show your pass","find a seat","to 后接目的，取原文三个词。"],["Choose the best translation. This is one of our busiest routes.","这是我们最繁忙的线路之一。","这是我们唯一的线路。","这是我们最早的线路。","one of 指其中之一。"],["Choose the best translation. The gate will not open until the train arrives.","列车到站后才会开门。","列车到站前会开门。","无论列车是否到站都会开门。","not until 表示前项动作等到后项发生才开始。"],["Choose the best translation. Read the notice carefully. It explains the new rule.","仔细阅读通知，里面解释了新规定。","仔细阅读新的通知，取消原规定。","请制定通知来解释新规定。","it 指通知，保留解释新规定这一动作。"],["You leave on June 4 and return on June 9. Which date belongs under Return Date?","June 9.","June 4.","June 5.","Return 指返回。"],["Which trip purpose covers both the inspection and the staff meeting?","To inspect the site and meet the staff.","To inspect the site.","To meet the staff.","并列目的两项都要保留。"],["You need leave to attend a family event. Which sentence states the request and reason?","I would like to request leave for a family event.","I like my family.","I returned yesterday.","用 request leave 表达请求，for 后说事由。"]]
+function matching100(p){
+ const rows=[[p.q,p.key,p.b,p.c,p.why94||p.rule],alternates100[p.i-96]].filter(Boolean)
+ return rows.map(([stem,correct,b,c,why],i)=>{
+  const key=(p.i+i*2+1)%3,opts=[b,c];opts.splice(key,0,correct)
+  return {stem,opts,key,why}
+ })
+}
+function fallbackDeck100(p){
+ const pair=matching100(p),slides=[
+  {title:p.name,body:p.teach95?'What should you look for first?':'What would you say or do in this situation?',hint:p.challenge,model:p.rule,notes:p.teach95||p.rule,photo:1},
+  {title:'First try',body:'Choose one answer. Which words helped you decide?',check:pair[0],notes:p.why94||p.rule},
+  {title:'Look for clues',body:p.rule,hint:p.trap95||'',model:p.key,notes:p.teach95||p.rule},
+  {title:'Pair work',body:p.challenge,hint:p.study95||p.rule,model:p.key,notes:'两人交换思路，解释选择依据。'},
+  {title:'Try a new example',body:'Work on your own. Check your answer against the rule.',check:pair[1],notes:pair[1].why}
+ ]
+ const pack={advice:p.rule,idea:p.challenge,slides,minutes93:15,brief93:p.name,values93:false}
+ samplePacks97.add(pack)
+ work='design';style89=p.lesson%3;restoreLesson93(pack);location93().label='知识点微课 · 修改后另存个人副本'
+ full()
+}
+async function teach100(edit=false){
+ const epoch=qid,p=bank[pick89],strong=()=>epoch===qid&&opened88&&identity()===token&&teacherAPI.read().c===c
+ if(!p?.lesson||!strong())return
+ loading100=true
+ try{
+   await writeQueue93
+   if(!strong())return
+   if(latest92?.c===c&&latest92.point===p.i&&latest92.token===token&&versions93.get(latest92.pack)?.error&&resume92()){
+     msg='此课件尚未同步。已恢复本次编辑，请先保存或导出。';full();return
+   }
+   const state=await teacherAPI.statusCourse100(c,p.lesson,p.i,true)
+   if(!strong())return
+   const d=state.deck
+   if(d){
+     const out=await call({mode:'read93',scope:d.scope,id:d.id,rev:d.rev})
+     if(!strong())return
+     if(out.point!==p.i)throw Error('课件知识点已更新，请重新选择。')
+     work='design';route=out.route;zone=out.zone;style89=out.style
+     restoreLesson93(out.pack)
+     versions93.set(out.pack,{id:d.id,rev:out.rev,c,scope:d.scope,token,label:d.scope==='class'?'班级库 · 修改会同步给本班':'个人库 · 自动保存'})
+     stash92();full()
+   }else if(edit){msg='该版本已移除，请重新备课。';full();return}
+   else if(examples97[p.lesson-1]?.point===p.i)await example97(p.lesson)
+   else if(p.book94&&alternates100[p.i-96])fallbackDeck100(p)
+   else return example97(p.lesson)
+   if(!strong()||p.i!==pick89||!lesson89)return
+   if(edit){el('.editor89')?.scrollIntoView({block:'start'});return}
+   const warn=warning91(lesson89.slides)
+   if(warn){msg=warn;full();return}
+   await present91(lesson89.slides,style89,false,state)
+ }catch(e){if(strong()){msg='课件暂未载入。请检查网络，或打开课件库重试。';full()}}
+ finally{loading100=false}
+}
+async function liveMessage100(ev){
+ const x=live100,d=ev.data
+ if(!x||!frame91||ev.source!==frame91.contentWindow||!d||d.channel!=='live100'||!teacher||!auth)return
+ const ok=()=>x===live100&&frame91&&x.ticket===identity()&&token===x.ticket&&teacherAPI.read().c===x.c
+ if(!ok()||x.wait)return
+ const post=v=>{if(ok())frame91.contentWindow.postMessage({channel:'teacher100',...v},'*')}
+ const {c:cls,p}=x
+ const op=d.op
+ x.wait=true
+ try{
+   if(op==='ready'){
+     const state=x.status||await teacherAPI.statusCourse100(cls,p.lesson,p.i,true)
+     if(!ok())return
+     x.r=state.room
+   }else if(op==='open'){
+     if(x.r&&x.r.step<3)throw Error('请先完成本轮。')
+     const choice=d.ids?.map(i=>x.pool[i])
+     if(choice?.length!==2||!choice.every(Boolean)||choice[0].stem===choice[1].stem)throw Error('请选择两道不同的题。')
+     x.r=await teacherAPI.liveCall100('deckOpen100',{c:cls,l:p.lesson,point:p.i,pages:choice.map(q=>q.page),questions:choice,deck:x.deck,confirm:true,mode:d.real?'实课':'演练'})
+   }else if(op==='step'&&x.r&&x.r.step===d.from&&x.r.step<3){
+     x.r=await teacherAPI.liveCall100('step',{room:x.r.id,from:x.r.step})
+   }else if(op==='copy'&&x.qr){
+     try{await navigator.clipboard.writeText(x.qr.url);post({msg:'已复制本轮学生链接。'})}catch{post({msg:'请在下方选中链接复制。',link:x.qr.url})}
+     return
+   }else if(op==='read'){
+     if(x.r?.id)x.r=await teacherAPI.liveCall100('room100',{room:x.r.id})
+     else x.r=(await teacherAPI.statusCourse100(cls,p.lesson,p.i,true)).room
+   }else return
+   if(!ok())return
+   if(x.r&&x.r.step!==x.last){x.last=x.r.step;teacherAPI.changedCourse100(x.r)}
+   if(x.r&&x.r.step<3&&x.qr?.id!==x.r.id)x.qr={...await teacherAPI.liveCall100('qr',{room:x.r.id}),id:x.r.id}
+   const r=x.r
+   post({room:r?{step:r.step,id:r.id,mode:r.mode,questions:r.questions,results:r.results,finished:r.finished100,paired:r.paired,before:r.before,after:r.after,up:r.up,pages:r.page100,created:r.created}:null,qr:r?.step<3?x.qr:null,initial:op==='ready'})
+ }catch(e){post({error:e.message||'连接未完成，请刷新本轮。'})}
+ finally{x.wait=false}
+}
+if(teacher)window.addEventListener('message',liveMessage100)
+function enableLive100(html,deck,status){
+ const p=bank[pick89],rec=lesson89&&versions93.get(lesson89)
+ if(!teacher||!auth||!p||!p.lesson||p.lesson>16)return html
+ const pool=[]
+ function push(check,page,extra=''){
+   if(!check||!checkOK91({check}))return
+   const stem=extra&&extra.length+check.stem.length<1450?extra+'\n'+check.stem:check.stem
+   if(pool.some(q=>q.stem===stem||q.stem.endsWith('\n'+check.stem)))return
+   pool.push({stem,choices:check.opts.slice(),key:check.key,reason:check.why,page})
+ }
+ deck.forEach((s,i)=>push(s.check,i+1,s.body))
+ if(pool.length<2)for(const item of matching100(p))push(item,0)
+ if(pool.length<2)return html
+ live100={p,c,ticket:token,status,pool,deck:rec?.rev&&!rec.retired&&work==='design'?rec.id:''}
+ const model={title:c+'　·　第 '+p.lesson+' 课　·　'+p.name,trial:!!window.isTrial99,origin:!rec?.rev?'示范或当前编辑稿':rec.scope==='class'?'班级课件':'个人课件',rows:pool.map(q=>({page:q.page,stem:q.stem,choices:q.choices}))}
+ const bundle={"head":"<style>#launch100,#live100 .cta100{background:#fdd477;color:#133c4c;font-weight:800}#launch100{box-shadow:inset 0 0 0 1px #e4be58}\n#live100[hidden]{display:none}#live100{position:fixed;inset:0;background:#f3f7f7;color:#103749;z-index:50;display:flex;flex-direction:column;overflow:auto;font-size:clamp(15px,1.45vw,22px);line-height:1.55}\n#live100 button,#live100 select{font:bold 16px \"Microsoft Yahei\",sans-serif;min-height:44px;padding:10px 17px;border:1px solid #cadcde;border-radius:12px;background:white;color:#12424e;max-width:100%}\n#live100 button:disabled{opacity:.55}#live100 button:hover{box-shadow:0 0 0 2px #25847f}\n#live100 .top100,#live100 .meta100,#live100 .act100{display:flex;align-items:center;gap:12px;flex-wrap:wrap}\n#live100 .top100{background:#0c3543;color:white;padding:14px 3.5vw}\n#live100 .top100 small{color:#8ee4d6;font-size:14px}\n#live100 #title100{margin-right:auto}\n#live100 #stage100,#live100 #tip100{width:min(1480px,94vw);margin-inline:auto}\n#live100 #tip100{color:#9c4c10;padding:5px 0;font-size:16px}\n#live100 #stage100{overflow:auto;flex:1;padding:0 4px 16px}\n#live100 .meta100{padding:0 0 12px;font-size:16px}\n#live100 .meta100 span{margin-right:auto}\n#live100 .meta100 b{padding:5px 14px;background:#e4edee;border-radius:99px}\n#live100 .meta100 .current100{background:#016f68;color:#fff}\n#live100 .board100,#live100 .choose100{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(230px,31%)}\n#live100 .choose100{grid-template-columns:repeat(2,minmax(0,1fr));margin-block:14px}\n#live100 .board100>div,#live100 .choose100>*,#live100 .review100,#live100 .picker100{background:white;border:1px solid #d7e3e5;border-radius:18px;padding:clamp(15px,2vw,36px);overflow-wrap:anywhere;min-width:0}\n#live100 .choose100 label{background:#f2f7f7}#live100 select[id^=\"q100\"]{display:block;width:100%;margin:10px 0 18px}\n#live100 h2{font-size:clamp(20px,2.2vw,40px);margin:0 0 15px;line-height:1.35;white-space:pre-line}#live100 .choose100 h2{font-size:1.16em;margin-top:12px}\n#live100 .join100{text-align:center;align-self:start}#live100 .join100 img{width:min(100%,43vh);margin:auto;display:block}#live100 .join100 b{display:block;margin:8px auto}\n#live100 .act100{margin-top:12px;padding:16px 20px;background:#103749;color:white;border-radius:16px;position:sticky;bottom:0}\n#live100 .act100 label,#live100 .act100 span{margin-right:auto;color:#bde2de}\n#live100 .option100{margin-top:12px}#live100 .option100 div{display:flex;gap:10px;align-items:center}\n#live100 .option100 span{flex:1}#live100 .option100 strong{font-variant-numeric:tabular-nums;white-space:nowrap}#live100 em{color:#007a72;font-weight:bold}\n#live100 .right100{color:#007d70}#live100 progress{height:13px;width:100%;accent-color:#27779b}#live100 .right100 progress{accent-color:#007d70}\n#live100 .reason100{background:#eaf6ef;padding:16px;border-radius:14px;margin-top:14px}#live100 .reason100 p,#live100 p{margin:6px 0 0;line-height:1.5;font-size:1em}\n#live100 .review100{background:#0d414c;color:white}#live100 .review100 button{margin-left:15px}\n#live100 .review100 h2{font-size:clamp(32px,4vw,60px);color:#90ead5;margin:4px 0}\n#live100 .review100 span{font-size:.8em;color:#bde2de}\n#live100 .picker100>span{margin-left:18px;color:#53727d;font-size:.8em}\n@media(max-width:760px){\n#live100 .board100,#live100 .choose100{grid-template-columns:1fr}#live100 .act100,#live100 .top100{padding:10px;gap:6px}#live100 .act100 span,#live100 .top100 small{display:none}\n#live100 .act100 b{margin-right:auto}#live100 .meta100{font-size:13px;gap:4px}#live100 .meta100 b{padding:5px 9px}\n#live100 button,#live100 select{font-size:14px;padding:8px}#live100 .top100 #title100{width:100%}#live100 .meta100 span{width:100%}#live100 .join100 img{max-width:225px}\n#room>header nav{flex-wrap:wrap}#room>header nav #tally{display:none}\n#live100 .act100{position:static}#live100 .join100{padding:10px}\n}\n</style>","body":"<div id=\"live100\" role=\"region\" aria-label=\"课件随堂测\" hidden><div class=\"top100\"><small id=\"source100\"></small><b id=\"title100\"></b><button data-live=\"reload\">刷新</button><button id=\"back100\" data-live=\"close\">回到课件 ↗</button></div><div id=\"tip100\" role=\"status\"></div><div id=\"stage100\"></div></div>","main":"function liveClass100(model){\n 'use strict'\n const el=id=>document.getElementById(id),mask=el('live100'),body=el('stage100'),gate=el('launch100')\n const esc=x=>String(x??'').replace(/[&<>\"]/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[t]))\n let room=null,qr=null,wait=0,ok=false,setup=false,confirmation=false,mistake=false,seq=0,queued=null\n const pct=(num,n)=>n?(num*100/n).toFixed(1).replace(/\\.0$/,'')+'%':'—'\n const btn=(id,label,kind='')=>'<button type=\"button\" data-live=\"'+id+'\" class=\"'+kind+'\">'+label+'</button>'\n const steps=['初测','讲评','换题复测','复盘']\n function send(op,x={}){\n   if(wait){\n     if(op==='step')queued=()=>{if(room&&x.from===room.step)send(op,x)}\n     return\n   }\n   if(op!=='read')el('tip100').textContent='正在连接课堂…'\n   wait=setTimeout(()=>{wait=0;queued=null;el('tip100').textContent='云端响应较慢，请稍后刷新。'},60000)\n   window.parent.postMessage({channel:'live100',op,...x},'*')\n }\n function show(v){\n   mask.hidden=!v\n   if(v){if(navigator.userActivation?.isActive)el('back100').focus();render();if(!setup)send('read')}\n   else gate.focus()\n }\n const item=(r,i)=>{\n   const title=r.page?'课件第 '+r.page+' 页':'知识点补充题'\n   return '<option value=\"'+i+'\">'+esc(title+'　'+r.stem.split('\\n').at(-1).slice(0,56))+'</option>'\n }\n function picker(){\n   body.innerHTML='<div class=\"picker100\"><b>选择两道不同的题</b><span>初测后先讲评，再用同一二维码复测。按同一浏览器配对，单独记录，不计入平时分。</span><div class=\"choose100\">'+['初测','复测'].map((x,i)=>'<label>'+x+'<select id=\"q100'+i+'\">'+model.rows.map(item).join('')+'</select><div class=\"show100\" id=\"show100'+i+'\"></div></label>').join('')+'</div><div class=\"act100\">'+(model.trial?'<strong>体验课堂 · 隔离演练</strong>':'<label>课堂类型 <select id=\"mode100\"><option>演练</option><option>实课</option></select></label>')+(room?btn('last','上轮复盘'):'')+btn('start','确认开启并显示二维码','cta100')+'</div></div>'\n   el('q1001').value=String(model.rows.length-1)\n   for(const i of [0,1]){\n      const select=el('q100'+i)\n      const paint=()=>{\n        const s=model.rows[+select.value]\n        el('show100'+i).innerHTML='<b>'+esc(s.stem)+'</b>'+s.choices.map((x,j)=>'<p>'+'ABC'[j]+'　'+esc(x)+'</p>').join('')\n        const disabled=el('q1000').value===el('q1001').value\n        body.querySelector('[data-live=start]').disabled=disabled\n        el('tip100').textContent=disabled?'初测和复测需要选不同的题。':''\n      }\n      select.onchange=paint\n      paint()\n   }\n }\n function outcome(i){\n   const q=room.questions[i],z=room.results[i],right=q.key\n   const most=z.counts.reduce((k,n,j)=>j!==right&&n>(k<0?0:z.counts[k])?j:k,-1)\n   return '<div class=\"reason100\"><b>答案 '+'ABCD'[right]+'　'+esc(q.choices[right])+'</b><p>'+esc(q.reason)+'</p>'+(z.n?'<p>'+(most>=0?'误选 '+('ABCD'[most])+' 的有 '+z.counts[most]+' 组。请同伴解释这一项与题目哪条信息冲突。':'已交答案均正确，请学生再说出判断依据。')+'</p>':'')+'</div>'\n }\n function answers(i,reveal){\n   const q=room.questions[i],z=room.results[i]\n   return '<h2>'+esc(q.stem)+'</h2>'+q.choices.map((x,j)=>'<div class=\"option100 '+(reveal&&q.key===j?'right100':'')+'\"><div><em>'+'ABCD'[j]+'</em><span>'+esc(x)+'</span><strong>'+z.counts[j]+'　'+pct(z.counts[j],z.n)+'</strong></div><progress max=\"'+Math.max(z.n,1)+'\" value=\"'+z.counts[j]+'\"></progress></div>').join('')+(reveal?outcome(i):'')\n }\n function render(){\n   if(!ok){body.innerHTML='<div class=\"picker100\">正在核对课件与课堂记录…</div>';return}\n   if(setup||!room){setup=true;return picker()}\n   const {step,results,paired:n,before,after,up,finished}=room,i=Number(step>1),z=results[i]\n   const back=body.scrollTop\n   const head='<div class=\"meta100\"><span>'+esc(room.mode)+' · '+esc(room.created)+'</span>'+steps.map((s,j)=>'<b class=\"'+(j===step?'current100':'')+'\">'+(j+1)+'　'+s+'</b>').join('')+'</div>'\n   if(step===3){\n     body.innerHTML=head+'<div class=\"review100\"><b>'+(finished?'本轮已结束':'本轮已到期')+'　·　两次都作答 '+n+' 组</b>'+\n       (n?'<h2>'+pct(before,n)+'　→　'+pct(after,n)+'</h2><p>同一批设备答对 '+before+' → '+after+' 组　｜　错转对 '+up+' 组　｜　对转错 '+(before+up-after)+' 组</p>':'<p>暂无同一浏览器两次作答，暂不判断变化。</p>')+\n       '<span>仅按同一浏览器配对，不计入平时分。</span>'+btn('new','再开一轮','cta100')+'</div><div class=\"choose100\">'+[0,1].map(j=>'<div><b>'+(j?'复测':'初测')+'　'+results[j].correct+' / '+results[j].n+' 组答对</b>'+answers(j,true)+'</div>').join('')+'</div>'\n   }else{\n     const phase=!step?'结束初测，开始讲评':step===1?'开始换题复测':'结束并查看复盘'\n     body.innerHTML=head+'<div class=\"board100\"><div>'+answers(i,step===1)+'</div><div class=\"join100\">'+(qr?'<img alt=\"本轮学生答题二维码\" src=\"'+esc(qr.image)+'\"><b>扫码参与 · 请留在原页面</b>'+btn('copy','复制答题链接'):'二维码读取中…')+'</div></div>'+\n     '<div class=\"act100\"><b>'+esc(steps[step])+'　'+z.n+' 组已交'+(step===1?'，答对 '+z.correct+' 组':'')+'</b><span>每 4 秒更新</span>'+(confirmation?btn('cancel','再等等')+btn('yes',step===2?'确认结束本轮':'确认继续','cta100'):btn('advance',phase+' →','cta100'))+'</div>'\n   }\n   body.scrollTop=back\n }\n function advance(){confirmation=false;send('step',{from:room.step})}\n mask.addEventListener('click',e=>{\n   e.stopPropagation()\n   const k=e.target.closest('button')?.dataset.live\n   if(!k)return\n   if(k==='close')return show(false)\n   if(k==='reload'){setup=false;send('read')}\n   if(k==='last'||k==='new'){setup=k==='new';render()}\n   if(k==='start'){send('open',{ids:[+el('q1000').value,+el('q1001').value],real:el('mode100')?.value==='实课'})}\n   if(k==='advance'){\n     if(room.step===2||(!room.step&&!room.results[0].n)){\n       confirmation=true;render()\n       el('tip100').textContent=room.step===2?'确认后将停止收取答案。':'还没有提交，是否继续讲评？'\n     }else advance()\n   }\n   if(k==='yes')advance()\n   if(k==='cancel'){confirmation=false;render();el('tip100').textContent=''}\n   if(k==='copy')send('copy')\n })\n gate.onclick=e=>{e.stopPropagation();show(true)}\n document.addEventListener('keydown',e=>{if(!mask.hidden){if(e.key==='Escape')show(false);e.stopImmediatePropagation()}},true)\n el('title100').textContent=model.title\n gate.title=model.origin+'　·　'+model.title\n el('source100').textContent=model.origin\n window.addEventListener('message',e=>{\n   if(e.source!==window.parent||e.data?.channel!=='teacher100')return\n   clearTimeout(wait);wait=0\n   const d=e.data\n   if(d.error||d.msg){\n     queued=null;mistake=!!d.error\n     el('tip100').textContent=d.error||d.msg\n     if(d.link){const a=document.createElement('input');a.readOnly=true;a.value=d.link;el('tip100').append(a);a.select()}\n     return\n   }\n   const before=room,changed=before?.id!==d.room?.id||before?.step!==d.room?.step||JSON.stringify(before?.results)!==JSON.stringify(d.room?.results)\n   ok=true;room=d.room;qr=d.qr\n   if(changed||mistake||d.initial||!seq){el('tip100').textContent='';mistake=false}\n   if(!before||before.id!==room?.id||before.step!==room?.step)confirmation=false\n   if(room?.step<3)setup=false\n   gate.textContent=room?.step<3?'进行中 · '+steps[room.step]:'扫码随堂测'\n   if(!mask.hidden&&(changed||!seq||!setup&&!room||d.initial))render()\n   if(d.initial&&room?.step<3)show(true)\n   seq++\n   if(queued){const again=queued;queued=null;again()}\n })\n setInterval(()=>{if(!document.hidden&&!mask.hidden&&!setup&&room?.step<3&&!wait&&!confirmation)send('read')},4000)\n send('ready')\n}\n"}
+ return html.replace('</head>',()=>bundle.head+'</head>').replace('<button id="tally">课堂投票</button>',()=>'<button id="launch100">扫码随堂测</button><button id="tally">手动计票</button>').replace('</body>',()=>bundle.body+'<script>('+bundle.main+')('+JSON.stringify(model).replace(/</g,'\\u003c')+')</script></body>')
+}
+
 function closeDeck91(){
+ live100=null
  if(!frame91)return
  if(document.fullscreenElement===frame91)document.exitFullscreen?.().catch(()=>{})
  frame91.remove();frame91=null;return91?.focus()
@@ -2870,7 +3317,7 @@ if(teacher)window.addEventListener('message',e=>{
  else frame91.requestFullscreen?.().catch(()=>{})
  }
 })
-async function present91(slides,theme,download){
+async function present91(slides,theme,download,status100){
  const epoch=qid,deck=slides.map((x,i)=>page91(x,i,slides.length))
  const image=await images97()
  if(epoch!==qid||!opened88||identity()!==token)return
@@ -2887,7 +3334,7 @@ async function present91(slides,theme,download){
  const f=document.createElement('iframe')
  f.setAttribute('sandbox','allow-scripts')
  f.title='课堂互动课件';f.style.cssText='position:fixed;inset:0;z-index:2147483647;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:#fff'
- f.srcdoc=html;frame91=f;document.body.append(f);f.focus()
+ f.srcdoc=enableLive100(html,deck,status100);frame91=f;document.body.append(f);f.focus()
 }
 function autoFit91(content,w,h,preferred,bold){
  const ctx=document.createElement('canvas').getContext('2d')
@@ -3133,7 +3580,17 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('button[data-j]');if(!b||b.disabled)return
  const [a,k]=b.dataset.j.split(':'),i=+k
  if(identity()!==token){leave();return}
- if(!teacher&&a==='records97'){if((busy==='saving'||pending||tab==='quiz')&&!confirm('本轮尚未确认保存，确定离开吗？'))return;return records97(k==='tasks')}
+ if(trialStudent100()){
+  if(a==='wordMic100')return wordMic100()
+  if(tab==='words'&&wordState100.busy&&['word','nextWord','listen'].includes(a))finish93(true)
+  if(a==='survey100'){surveyState100={values:data.survey100,result:data.survey100};return navTo('survey100')}
+  if(a==='saveSurvey100'&&tab==='survey100')return saveSurvey100()
+  if(a==='activities100')return trials100()
+  if(a==='practice100')return practice100(i)
+  if(a==='quiz100'&&tab==='activities100'){const task=activityState100.quizzes[pathStudent100()?.lessons[trialLesson100()]?.[i]?.id];if(!task)return;activityState100={task,note:'',requestId:crypto.randomUUID()};return navTo('quiz100')}
+  if(a==='submit100'&&tab==='quiz100')return submitTrial100()
+ }
+ if(!teacher&&a==='records97'){if((busy==='saving'||pending||tab==='quiz')&&!confirm('本轮尚未确认保存，确定离开吗？'))return;return trialStudent100()&&k==='tasks'?trials100():records97(k==='tasks')}
  if(a==='leave'){if(teacher&&lesson89&&versions93.get(lesson89)?.error){msg='尚未保存成功。可重试或下载后退出。';if(!confirm('课件未同步。仍要退出吗？'))return}if(busy==='saving'||pending||tab==='quiz'){if(!confirm('本轮尚未确认保存，确定离开吗？'))return}leave();return}
  if(teacher&&busy)return
  if(busy==='saving')return
@@ -3169,7 +3626,7 @@ app.addEventListener('click',e=>{
  if(a==='explain')explain(quiz.index)
  if(a==='analysis')explain(i)
  if(a==='recommend')suggest()
- if(a==='atlas'){homeAfterSheet97=!teacher;leave();studentMap()}
+ if(a==='atlas'){homeAfterSheet97=!teacher;requestPoint100=mapTarget100();leave();studentMap()}
  if(a==='board')project()
  if(a==='nextBoard'){boardIndex=(boardIndex+1)%6;reveal=false;full()}
  if(a==='readBoard'){const w=res().words[boardIndex];readOut(w.en+'. '+w.line)}
@@ -3182,7 +3639,7 @@ app.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened88&&!opened){e.stopImmediatePropagation();if(frame91)closeDeck91();else leave()}},true)
 setInterval(()=>{if(opened88&&(token!==identity()||teacher&&teacherAPI.read().c!==c))leave()},800)
-if(teacher){teacherAPI.mount?.(k=>{const node=bank[teacherAPI.read().point95];if(k==='presets97'){initial89={i:node?.i,k:'design',example97:node?.lesson||teacherAPI.history?.().l||1};return init()}if(node?.book94&&['design','lib'].includes(k)){initial89={i:node.i,k,brief91:k==='design'?mapBrief93(node,false):'',minutes93,values93:false};return init()}if(k==='shelf93'||k==='lesson93'){initial89={k:'shelf93',bucket93:k==='shelf93'?'mine':'class'};return init()}if(k==='resume'){initial89={k:'design',resume92:true};return init()}if(k==='board'){initial89={k:'report',project91:true};return init()}if(k&&['design','lib','ppt','report'].includes(k))initial89={k};init()})}
+if(teacher){teacherAPI.mount?.(k=>{const node=bank[teacherAPI.read().point95];if(['teach100','edit100'].includes(k)&&node?.lesson){initial89={i:node.i,k:'design',teach100:k};return init()}if(k==='presets97'){initial89={i:node?.i,k:'design',example97:node?.lesson||teacherAPI.history?.().l||1};return init()}if(node?.book94&&['design','lib'].includes(k)){initial89={i:node.i,k,brief91:k==='design'?mapBrief93(node,false):'',minutes93,values93:false};return init()}if(k==='shelf93'||k==='lesson93'){initial89={k:'shelf93',bucket93:k==='shelf93'?'mine':'class'};return init()}if(k==='resume'){initial89={k:'design',resume92:true};return init()}if(k==='board'){initial89={k:'report',project91:true};return init()}if(k&&['design','lib','ppt','report'].includes(k))initial89={k};init()})}
 else if(viewURL.get('view')==='rail'||(isArchive97&&!location.search&&!location.hash))init()
 return {init,leave,openPoint}
 }
@@ -3222,7 +3679,7 @@ function animate(act){
 function resetAccount(){
  const token=identity()
  if(lastToken===token)return
- lastToken=token;profile='';choice='';currentModel97='flash';seq++;threadMap.clear();checked.clear()
+ lastToken=token;profile='';choice='';currentModel97='flash';seq++;threadMap.clear();reset100()
  if(!teacher){chosen=false;p=bank[96];lens=false;query91=false;prevBook94=96;prevOld94=7}
  thread=null;activeContext=null;Q('#chat87').replaceChildren()
  if(opened)closeTalk()
@@ -3318,7 +3775,7 @@ function studentMap(){
  if(opened)closeTalk()
  const sheet=Q('#sheet87');sheet.hidden=false;sheetOpen=true
  sheet.innerHTML='<div class="sheetInner"><div class="row"><h3>英启未来　/　学期知识图谱</h3>'+btn('leave','×','x','aria-label="关闭图谱"')+'</div><div id="mount87"></div></div>'
- attach(Q('#mount87'),null);chosen=true;animate('read')
+ attach(Q('#mount87'),null);requestPoint100=null;chosen=true;animate('read')
 }
 function install(api){
  if(chatRoot)return
@@ -3387,3 +3844,5 @@ if(document.getElementById('start89'))return;
 if(teacher)window.yqAtlas={install,attach,units95,ribbon95}
 else install(null)
 })()
+
+/* course100 */

@@ -106,13 +106,34 @@ function finish(){
 }
 if(!/^[0-9a-f]{64}$/.test(token||'')||saved.expiresAt<=Date.now()){finish();return}
 window.isTrial99=true
+// Store only the class, lesson and teaching point alongside the expiring trial
+// session. Never rehydrate the ordinary teacher or learner browser stores.
+const roster100=[{"c":"26-储能技术01班","name":"模拟学员01"},{"c":"26-机车125班","name":"模拟学员11"},{"c":"26-城轨信号53班","name":"模拟学员21"},{"c":"26-人工智能15班","name":"模拟学员31"},{"c":"26-运营116班","name":"模拟学员35"},{"c":"26-电气68班","name":"模拟学员39"},{"c":"26-铁工84班","name":"模拟学员43"}]
+const context100=saved.context100||{}
+const first100=roster100.find(x=>x.c===context100.c)||roster100[0]
+const session100={...first100,l:Number.isInteger(context100.l)&&context100.l>0&&context100.l<=16?context100.l:8,point:Number.isInteger(context100.point)?context100.point:null}
+window.yqTrial100=Object.freeze(session100)
+function carry100(){
+ if(exiting||current!==home||!window.yqReadTrial100)return
+ const selection=window.yqReadTrial100()
+ if(!selection||!roster100.some(x=>x.c===selection.c)||!Number.isInteger(selection.l)||selection.l<1||selection.l>16)return
+ try{
+   const account=JSON.parse(store.getItem(sessionKey)||'null')
+   if(account?.token!==token)return
+   account.context100={c:selection.c,l:selection.l,point:Number.isInteger(selection.point)?selection.point:null}
+   store.setItem(sessionKey,JSON.stringify(account))
+ }catch{}
+}
+window.addEventListener('pagehide',carry100)
+
+
 // Trial state lives in this tab only. No production storage is read or overwritten.
 function memory(seed){
  const map=new Map(Object.entries(seed))
  return {getItem:k=>map.get(String(k))??null,setItem:(k,v)=>map.set(String(k),String(v)),removeItem:k=>map.delete(String(k)),key:i=>[...map.keys()][i]??null,get length(){return map.size},clear:()=>map.clear()}
 }
-const seed=current===home?{[teacherKey]:JSON.stringify({teacherToken:token,wordToken:token,code:'test',name:'test',expiresAt:saved.expiresAt})}:{'july.archive.student-session.v1':token,'july.course.identity.v1':JSON.stringify({token,expiresAt:saved.expiresAt,className:'26-储能技术01班',name:'模拟学员01'})}
-try{Object.defineProperties(window,{localStorage:{value:memory(seed)},sessionStorage:{value:memory({'yingqi.intro92.teacher':'1','yingqi.intro92.student':'1'})}})}catch{finish();return}
+const seed=current===home?{[teacherKey]:JSON.stringify({teacherToken:token,wordToken:token,code:'test',name:'test',expiresAt:saved.expiresAt})}:{'july.archive.student-session.v1':token,'july.course.identity.v1':JSON.stringify({token,expiresAt:saved.expiresAt,className:session100.c,name:session100.name})}
+try{Object.defineProperties(window,{localStorage:{value:memory(seed)},sessionStorage:{value:memory({'english.lesson.selection.test':JSON.stringify({c:session100.c,l:session100.l}),'yingqi.intro92.teacher':'1','yingqi.intro92.student':'1'})}})}catch{finish();return}
 window.fetch=async (input,init={})=>{
  const url=new URL(input.url||input,location.href)
  const method=(init.method||input.method||'GET').toUpperCase()
@@ -120,11 +141,12 @@ window.fetch=async (input,init={})=>{
  if(url.origin+url.pathname!==api||method!=='POST')return new Response(JSON.stringify({ok:false,error:'请在独立课堂内操作。'}),{status:403})
  const data=JSON.parse(init.body||'{}')
  delete data.token;delete data.studentToken
- const r=await send(api,{method:'POST',headers:{'Content-Type':'application/json'},signal:init.signal,body:JSON.stringify({action:'trialRun99',ticket:token,request:data})})
+ const r=await send(api,{method:'POST',headers:{'Content-Type':'application/json'},signal:init.signal,body:JSON.stringify({action:'trialRun99',ticket:token,class100:session100.c,request:data})})
  if(r.status===401)finish()
  return r
 }
 function visit(to){
+ carry100()
  const u=new URL(to,location.href)
  u.searchParams.set('session','test')
  location.assign(u.href)
@@ -144,7 +166,7 @@ function jump(e){
   window.open(u.href,'_blank','noopener,noreferrer')
  }else if([archive,home].includes(u.pathname))visit(u.href)
  else if(u.pathname.startsWith(site+'archive/teacher'))visit(home+'?mode=course')
- else if(u.pathname===site)visit(home)
+ else if(u.pathname===site)visit(current===archive?archive+'?view=rail':home)
  else {document.getElementById('hint99').textContent='独立课堂内可练习，请勿进入正式任务';setTimeout(()=>{document.getElementById('hint99').textContent='模拟数据 · 仅本次体验'},3600)}
 }
 window.addEventListener('click',jump,true);window.addEventListener('auxclick',jump,true)
@@ -327,7 +349,7 @@ window.yqGrowth=function(el,progress,student,request){
  run('start')
 }
 
-})()</script><script defer data-role="student" src="/july-speaking-lab/yingqi/atlas-v1.js?v=99.1"></script><style>#root>main .archive-rail-heading h1,.yqGrowth .pathHeader h2{font:720 clamp(25px,2.4vw,34px)/1.32 "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:.025em;color:white}
+})()</script><script defer data-role="student" src="/july-speaking-lab/yingqi/atlas-v1.js?v=100.1"></script><style>#root>main .archive-rail-heading h1,.yqGrowth .pathHeader h2{font:720 clamp(25px,2.4vw,34px)/1.32 "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:.025em;color:white}
 #root>main .archive-rail-story,.yqGrowth .pathHeader{background:linear-gradient(120deg,#09243c,#104561 75%,#125953);border:0;color:white}
 #root>main .archive-rail-story .archive-rail-heading :is(span,p,b),#root>main .archive-rail-story .archive-rail-heading>div,.yqGrowth .pathHeader p{color:#e2f0f2}
 #root>main .archive-rail-ticket,.yqGrowth>section{border:1px solid #d7e4e9;border-radius:22px;box-shadow:0 12px 36px #09243d0b}
