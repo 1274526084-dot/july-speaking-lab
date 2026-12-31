@@ -595,7 +595,7 @@ async function rooms(){
   $('#pair').innerHTML=intervention(r)+practiceStats(r.extension)+showMetrics(r)+'<div class="card"><h2>同一批参与者的变化</h2>'+(r.paired?'<p>两次均作答 '+r.paired+' 组。初测正确 '+r.before+' 组，复测正确 '+r.after+' 组，答错后改对 '+r.up+' 组。</p>':'<p>两次都已作答后显示配对结果。</p>')+'</div>'
  }
  await publish();if(at!==sequence)return
- clearInterval(poll);if(tab===3)poll=setInterval(async()=>{try{let d=await call('rooms',{room}),x=d.rooms.find(x=>x.id===room);if(at!==sequence||tab!==3||!x)return;if($('#displayQr')?.open){$('#displayQr').update58?.(x);return}if(x.step!==db.rooms.find(y=>y.id===room)?.step||db.ip!==d.ip){Object.assign(db,d);await publish()}else update(x)}catch{toast('暂时未能刷新，保留上次结果。')}},5000)
+ clearInterval(poll);let waiting114=false;if(tab===3)poll=setInterval(async()=>{if(waiting114||document.hidden||at!==sequence||tab!==3)return;waiting114=true;try{let d=await call('rooms',{room}),x=d.rooms.find(x=>x.id===room);if(at!==sequence||tab!==3||!x)return;if($('#displayQr')?.open){$('#displayQr').update58?.(x);return}if(x.step!==db.rooms.find(y=>y.id===room)?.step||db.ip!==d.ip){Object.assign(db,d);await publish()}else update(x)}catch{if(at===sequence&&tab===3)toast('暂时未能刷新，保留上次结果。')}finally{waiting114=false}},5000)
 }
 function outstanding(q){
  const done=new Set([...(db.done||[]).filter(([id])=>id===q.id).map(([,draft])=>draft),...db.reviews.filter(r=>r.id===q.id&&r.confirmed===true).map(r=>r.draft)])
@@ -1030,12 +1030,81 @@ const primary73='https://1274526084-dot.github.io'
 const backupHref73=(location.origin===backup73?primary73:backup73)+classroom
 const ownChoice69=()=>storage.read('english.map52.'+db.staff.code)?.topic
 const group69=()=>topic69.map((x,k)=>({title:x[1],n:x[2],k})).filter(x=>x.n===l)
-let refresh89=false
-setInterval(async()=>{
- if(document.hidden||tab!==14||refresh89||!$('#snapshot89')||document.querySelector('#lrvtc-rail88')?.style.display==='block')return
- refresh89=true
- try{await syncDesk();if(tab===14&&$('#snapshot89'))$('#snapshot89').outerHTML=panel89();if(tab===14){updatePhase100();loadTotals100()}}catch{if($('#sync89'))$('#sync89').textContent='未能更新，保留上次统计'}finally{refresh89=false}
-},90000)
+
+// Regular updates share the public aggregate's existing refresh lock. A full
+// staff sync is reserved for manual updates, never used by this home timer.
+let homeReq114=null,homeRead114=0,phaseAt114=0,live114=false,again114=0
+function visible114(){
+ return tab===14&&db&&!document.hidden&&navigator.onLine!==false&&$('#snapshot89')&&!stationShown98()
+}
+function paint114(){
+ if(tab!==14||!$('#snapshot89'))return
+ const old=$('#snapshot89'),a=scope.activeElement
+ const key=old.contains(a)?a?.dataset:null
+ old.outerHTML=panel89()
+ const selector=key?.home95?'[data-home95="'+key.home95+'"]':key?.go?'[data-go="'+key.go+'"]':key&&('growth92'in key?'[data-growth92]':'openCompare98'in key?'[data-open-compare98]':'')
+ if(selector)$('#snapshot89')?.querySelector(selector)?.focus({preventScroll:true})
+ if($('#syncInfo'))$('#syncInfo').textContent=db.sync||''
+}
+function pullHome114(force=false){
+ if(!visible114()||homeReq114||reloading||!staffToken())return
+ const trial=!!window.isTrial99,last=Date.now()-homeRead114
+ if(!force&&(trial?last<62000:!(totals100?.synced>db.syncedMs)))return
+ if(last<12500&&!force)return
+ const auth=staffToken(),before=db
+ homeRead114=Date.now()
+ homeReq114=call('home').then(d=>{
+  if(auth!==staffToken()||before!==db||reloading||tab!==14||stationShown98())return
+  if(!d?.summary||!Array.isArray(d.bins)||!d.classes||d.staff?.code!==before.staff?.code||Number(d.syncedMs)<Number(before.syncedMs)||!Array.isArray(d.rooms))throw Error()
+  if(scope.querySelector('dialog[open]')||document.querySelector('dialog[open]'))return
+  const origin=one
+  applyData(d)
+  if(origin!==one){landing69();return}
+  paint114()
+  updatePhase100()
+ }).catch(()=>{
+  if(auth===staffToken()&&tab===14&&$('#sync89'))$('#sync89').textContent=(db.sync||'')+' · 暂未更新，保留上次统计'
+ }).finally(()=>{homeReq114=null})
+}
+function wake114(){
+ if(!visible114())return
+ loadTotals100()
+ pullHome114()
+ if(Date.now()-phaseAt114>3500)updatePhase100()
+}
+function signal114(e){
+ if(!['score','room','course','library'].includes(e.detail))return
+ if(e.detail==='room'||e.detail==='library'){
+  statusCache100.clear()
+  if(visible114())updatePhase100()
+  return
+ }
+ if(e.detail==='score'){
+  clearTimeout(again114)
+  // When an older course submits, respect the shared summary's one-minute
+  // gate. The trial has its own isolated on-demand summary.
+  const wait=window.isTrial99?650:Math.max(700,Math.min(61000,(db?.syncedMs||0)+61000-Date.now()))
+  again114=setTimeout(()=>{
+   if(!visible114())return
+   if(window.isTrial99)pullHome114(true)
+   else if(Date.now()-Number(db.syncedMs||0)>60000)loadTotals100(true)
+  },wait)
+ }
+}
+document.addEventListener('yq-signal114',signal114)
+document.addEventListener('visibilitychange',wake114)
+window.addEventListener('pageshow',e=>{if(e.persisted)wake114()})
+window.addEventListener('online',()=>{lastPull100=0;homeRead114=0;wake114()})
+window.addEventListener('focus',wake114)
+window.addEventListener('courseexit114',wake114)
+setInterval(()=>{
+ if(!visible114())return
+ if(Date.now()-phaseAt114>(live114?4500:34000))updatePhase100()
+ if(Date.now()-lastPull100>=65000)loadTotals100()
+ pullHome114()
+},5000)
+
+
 let phaseT91=0
  const desk92=document.createElement('style')
  desk92.textContent=".desk .hall69.t91{max-width:1230px;color:#113649}\n.desk .t91 .banner91{border-radius:24px;background:linear-gradient(118deg,#0a2037,#0f4151);box-shadow:0 10px 28px -20px #132f4d96}\n.desk .t91 .banner91:before{width:55%;background:linear-gradient(90deg,#0d3044 0%,transparent 59%),linear-gradient(0deg,#072c3b75,transparent 40%),url(/july-speaking-lab/assets/yq-classroom-v1.webp) center 42% / cover}\n.desk .t91 .banner91:after{content:\"\";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at left bottom,#138b8055,transparent 53%)}\n.desk .t91 .banner91>div{padding:26px 3% 23px}\n.desk .t91 .banner91 h1{font-size:clamp(24px,2.3vw,35px);letter-spacing:.015em;margin:10px 0 16px}\n.desk .t91 .banner91 .eyebrow92{display:flex;align-items:center;flex-wrap:wrap;gap:15px}\n.desk .t91 .banner91 .eyebrow92 small{font-size:12px;letter-spacing:.11em;color:#aeefde}\n.desk .t91 #snapshot89{margin:15px 0;gap:10px;border-color:#dae6e9;box-shadow:0 6px 26px #0b405008}\n.desk .t91 #snapshot89 button{padding:9px 14px}.desk .t91 #snapshot89 [data-growth92]{background:#067368;color:#fff}\n.desk .t91 .launch91{border-radius:0 0 22px 22px;grid-template-columns:minmax(0,2fr) minmax(280px,1.02fr);gap:0;min-height:196px}\n.desk .t91 .launch91>div{padding:25px 30px}\n.desk .t91 .launch91 h2{font-size:clamp(22px,1.85vw,27px);letter-spacing:.01em;margin:9px 0 6px}\n.desk .t91 .launch91 p{line-height:1.7;font-size:15px}\n.desk .t91 .launch91 aside{position:relative;isolation:isolate;background:linear-gradient(125deg,#0b3247,#125560);gap:3px;padding-left:30px}\n.desk .t91 .launch91 aside b{font:600 13px \"Microsoft YaHei UI\",sans-serif;letter-spacing:.07em;color:#98efda}\n.desk .t91 .launch91 aside p{font-size:14px;color:white}\n.desk .t91 .launch91 aside b:nth-of-type(2){color:#ffdd9d;margin-top:6px}\n.desk .t91 .launch91 aside:after{content:\"\";width:55%;position:absolute;right:0;bottom:0;height:70%;z-index:-1;opacity:.13;background:repeating-radial-gradient(ellipse at 100% 130%,transparent 0 10px,#89cbd2 11px, transparent 12px 17px);mask-image:linear-gradient(150deg,transparent 12%,black)}\n.desk .t91 .links69{background:#fff;border:1px solid #dce9eb;border-radius:16px;padding:12px 18px}\n.desk .t91 .phaseRail91 button[aria-pressed=true]{background:linear-gradient(180deg,transparent,#d6f0eb59)}\n.desk .t91 .phaseRail91 button b{font-size:18px}.desk .t91 .phaseRail91 button i{background:#dbebf1;color:#346172}\n.desk .t91 .phaseRail91 button[aria-pressed=true] i{background:#103f50;color:#fff;animation:glow91 2.4s infinite}\n.desk .t91 .acts91{gap:8px}.desk .t91 .acts91 button{font-size:14px;border-radius:10px;transition:background .24s,box-shadow .25s}\n.desk .t91 .acts91 button:first-child{background:linear-gradient(120deg,#067368,#09685f);color:white}\n.desk .t91 .acts91 button[data-go=\"12\"]{background:#0d384d;color:white}\n.desk .t91 .acts91 button[data-rail88=\"resume\"]{background:#f9e8c5;color:#65461d}\n.desk .t91 .launch91[data-part92=\"2\"] aside{background:linear-gradient(120deg,#162f50,#335583)}\n.desk .t91 .launch91[data-part92=\"1\"] aside{background:linear-gradient(115deg,#113d48,#116c67)}\n.desk .t91 .topic91{font-size:14px;line-height:1.6;margin-top:13px;display:flex;align-items:center;gap:12px;color:#fff1c8}\n.desk .t91 .topic91:before{content:\"\";height:2px;width:26px;background:#fbd27b}\n.desk .t91 .resume92{display:flex;align-items:center;gap:10px;margin-top:10px;color:#39586b;font-size:13px}\n@media(max-width:820px){.desk .t91 .launch91{grid-template-columns:1fr}.desk .t91 .launch91>div,.desk .t91 .launch91 aside{padding:19px}.desk .t91 .launch91 aside{display:grid;gap:9px 14px;grid-template-columns:auto 1fr}.desk .t91 .launch91 aside b:nth-of-type(2),.desk .t91 .launch91 aside p{margin:0}.desk .t91 #snapshot89 nav{display:grid;grid-template-columns:1fr 1.38fr 1.38fr;width:100%;gap:5px}.desk .t91 #snapshot89 nav button{font-size:13px;padding-inline:4px}}\n@media(max-width:600px){.desk .t91 .phaseRail91 button b{font-size:16px}.desk .t91 .banner91>div{padding:20px 17px}.desk .t91 .banner91 .eyebrow92{gap:5px;justify-content:space-between}.desk .t91 .banner91 .eyebrow92 small{font-size:10px}.desk .t91 .launch91 h2{font-size:21px}.desk .t91 .launch91>div p{font-size:14px}.desk .t91 .acts91 button{flex-grow:1;font-size:13px;padding-inline:10px}.desk .t91 .launch91 aside{padding:16px}.desk .t91 .banner91:before{opacity:.4}.desk .t91 #snapshot89{padding:13px 17px}.desk .t91 .topic91{font-size:12px}.desk .t91 .resume92{align-items:flex-start;flex-direction:column}}\n"
@@ -1220,20 +1289,27 @@ function paintTotals100(){
  if(active&&box.querySelector('details'))box.querySelector('details').open=true
 }
 async function loadTotals100(refresh=false){
- if(fetching100||(!refresh&&Date.now()-lastPull100<90000))return
+ if(fetching100||(!refresh&&Date.now()-lastPull100<65000))return
+ if(!refresh&&totals100?.synced&&Date.now()-totals100.synced>60000)refresh=true
  lastPull100=Date.now()
  fetching100=true
  try{
   const resp=await fetch(backend,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'englishStudio',op:'outcomes',projectId:'lzrtc-public-english-2026',quick:!refresh}),signal:AbortSignal.timeout(refresh?43000:15000)})
   const r=await resp.json()
   if(!resp.ok||!r.ok||!r.payload?.term100||r.payload.term100.skills.length!==6)throw Error()
-  totals100=r.payload;totalError100=false
+  if(!totals100||r.payload.synced>=totals100.synced)totals100=r.payload
+  totalError100=false
+  if(!window.isTrial99&&totals100?.synced>db.syncedMs){
+   if(Date.now()-homeRead114<12500&&homeRead114&&db.syncedMs)homeRead114=0
+   pullHome114()
+  }
  }catch{totalError100=true}
  finally{fetching100=false;paintTotals100()}
- if(!refresh&&(totals100?.stale||totalError100))loadTotals100(true)
+ if(!refresh&&(totals100?.stale||totalError100)&&visible114()&&!reloading)loadTotals100(true)
 }
 scope.addEventListener('click',e=>{if(e.target.closest('[data-total100]'))loadTotals100(true)})
 function updatePhase100(){
+ phaseAt114=Date.now()
  const scopeId=++phaseSeq100,c=one,n=+l,pt=focus95,host=$('.stages97')
  if(!host||tab!==14||pt==null)return
  const cards=Array.from(host.querySelectorAll('.booth97'))
@@ -1246,6 +1322,10 @@ function updatePhase100(){
    const {deck,room:r}=await statusCourse100(c,n,pt)
    if(!valid())return
    const live=r&&r.step<3,finished=r?.finished100,paired=finished&&r.paired>0
+   live114=!!live
+   const old=db.rooms.findIndex(t=>t.id===r?.id)
+   if(r&&old>=0)db.rooms[old]=r
+   else if(r)db.rooms=[r,...db.rooms].slice(0,80)
    const next=live?1:finished?2:deck?1:0
    const prep=deck?(deck.scope==='class'?'已发到班级库':'个人库已保存')+' · '+deck.title:'本知识点可新备课或直接用示范课件'
    const task=live?['初测中','讲评中','复测中'][r.step]+' · 初测 '+r.results[0].n+' 份，复测 '+r.results[1].n+' 份':finished?'随堂测已结束 · 初测 '+r.results[0].n+' 份，复测 '+r.results[1].n+' 份':r?'上一轮已超时，可重新发起':'用课件发起初测、讲评和复测'
@@ -1270,11 +1350,15 @@ function updatePhase100(){
     nextLink.textContent=paired?'看本轮前后对比　→':'查看本轮作答　→'
     nextLink.dataset.go='effect:'+r.id
    }
-  }catch{if(valid())cards[0].querySelector('p').textContent='未能读取课件进度，仍可进入备课室。'}
+   }catch{if(valid()){
+    const txt=cards[0].querySelector('p')
+    if(!txt.dataset.hint100)txt.textContent='未能读取课件进度，仍可进入备课室。'
+    else if($('#sync89'))$('#sync89').textContent=(db.sync||'')+' · 课堂进度暂未更新'
+  }}
  },175)
 }
 window.addEventListener('coursechange100',()=>{if(tab===14)updatePhase100()})
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab===14){updatePhase100();loadTotals100()}})
+
 
 function report100(r){
  const axis=window.yqAtlas.units95()[r.l-1]?.options.find(x=>x.i===r.point100)
@@ -1303,7 +1387,7 @@ function panel89(){
  const amounts=Array.from({length:16},(_,i)=>sum(all.filter(r=>+r.l===i+1))),peak=Math.max(1,...amounts)
  const bar=amounts.map((v,i)=>'<button data-home95="'+(i+1)+'" title="第'+(i+1)+'课 · '+v+' 次提交" aria-label="第'+(i+1)+'课 · '+v+' 次提交" aria-pressed="'+(+l===i+1)+'"><i style="--h:'+Math.max(v?7:0,Math.round(v/peak*100))+'%"></i><span>'+(i+1)+'</span></button>').join('')
  const count=(key,v,n)=>'<button data-go="'+key+'"><small>'+n+'</small><strong>'+fmt(v)+'</strong></button>'
- return '<section id="snapshot89" aria-label="当前班级统计"><div class="snap95"><div class="signal95"><b><i></i>' +(window.isTrial99?'模拟班学情':'本班学情')+'</b>'+go('update','刷新')+'</div><div class="counts95">'+count(7,sum(currentRows()),'第 '+esc(l)+' 课提交')+count(10,sum(all),'学期提交')+count(10,amounts.filter(Boolean).length,'有记录课次')+'</div><div class="bars95" aria-label="各课提交次数">'+bar+'</div><small id="sync89">'+esc(db.sync||'已读取')+' · 每 90 秒更新</small><div class="report95"><button data-open-compare98 data-compare91>班级对比 →</button><button data-growth92>进步追踪 ↗</button>'+go(10,'教学成效 →')+'</div></div></section>'
+ return '<section id="snapshot89" aria-label="当前班级统计"><div class="snap95"><div class="signal95"><b><i></i>' +(window.isTrial99?'模拟班学情':'本班学情')+'</b>'+go('update','刷新')+'</div><div class="counts95">'+count(7,sum(currentRows()),'第 '+esc(l)+' 课提交')+count(10,sum(all),'学期提交')+count(10,amounts.filter(Boolean).length,'有记录课次')+'</div><div class="bars95" aria-label="各课提交次数">'+bar+'</div><small id="sync89">'+esc(db.sync||'已读取')+' · 自动更新</small><div class="report95"><button data-open-compare98 data-compare91>班级对比 →</button><button data-growth92>进步追踪 ↗</button>'+go(10,'教学成效 →')+'</div></div></section>'
 }
 scope.addEventListener('click',e=>{
  if(tab!==14)return
@@ -1326,10 +1410,15 @@ const key100=(c,l,point)=>[db?.staff?.code,c,l,point].join('|')
 async function statusCourse100(c,l,point,fresh=false){
  if(!allowedClasses().includes(c)||!Number.isInteger(point)||!Number(l))return {deck:null,room:null}
  const k=key100(c,l,point),old=statusCache100.get(k)
- if(!fresh&&old&&old.until>Date.now())return old.pending
+ if(!fresh&&old&&(old.busy||old.until>Date.now()))return old.pending
  const pending=call('statusCourse100',{c,l:+l,point})
- statusCache100.set(k,{pending,until:Date.now()+11000})
- try{return await pending}catch(err){if(statusCache100.get(k)?.pending===pending)statusCache100.delete(k);throw err}
+ const job={pending,busy:true}
+  statusCache100.set(k,job)
+  try{
+   const v=await pending
+   job.busy=false;job.until=Date.now()+(v.room?.step<3?3500:11000)
+   return v
+  }catch(err){if(statusCache100.get(k)?.pending===pending)statusCache100.delete(k);throw err}
 }
 function changedCourse100(r){
  statusCache100.clear()
@@ -1347,6 +1436,143 @@ async function teachPoint100(cls,num,point){
  if(tab===14&&one===cls&&l===Number(num)&&focus95===point)startStation98('teach100')
 }
 
+const trialHome115=()=>window.isTrial99===true&&String(db?.staff?.code||'').toLowerCase()==='test'
+let step115
+function lessonGuide115(){
+ if(!trialHome115())return ''
+ if(step115===undefined){
+  step115=window.yqGuide115?.()??1
+  const style=document.createElement('style')
+  style.textContent="#lessonGuide115[hidden]{display:none}\n#lessonGuide115{display:flex;align-items:center;gap:18px;min-width:0;padding:10px 14px;border-radius:14px;background:#f1f9f7;border:1px solid #c8e4dd;color:#133d45;scroll-margin-top:96px}\n#lessonGuide115 .stations115,#lessonGuide115 .actions115,#lessonGuide115 button{display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0}\n#lessonGuide115 button{white-space:nowrap;line-height:1.4;font-size:14px;font-weight:650;border:0;border-radius:9px;background:transparent;color:#355b60;padding:6px 8px;min-height:36px}\n#lessonGuide115 .stations115 {gap:0}\n#lessonGuide115 .stations115 button{padding:4px 0;font-size:13px}\n#lessonGuide115 .stations115 button+button:before{display:block;content:\"\";height:2px;width:16px;background:#b1d1cb;margin-left:6px}\n#lessonGuide115 .stations115 i{font:700 13px/24px Arial;border-radius:50%;width:24px;background:#dfede9;color:#365a61}\n#lessonGuide115 button[aria-current]{color:#00675d;font-weight:760}\n#lessonGuide115 [aria-current] i,#lessonGuide115 .go115{background:#00685e;color:#fff}\n#lessonGuide115 .hint115{flex:1;font-size:14px;line-height:1.55;color:#244959}\n#lessonGuide115 .go115{padding-inline:14px}\n#lessonGuide115 .actions115 button:not(.go115):hover{background:#deeeea}\n#lessonGuide115 .stations115 button:hover{text-decoration:underline;text-underline-offset:3px}\n#lessonGuide115 button:focus-visible{outline:3px solid #b0661d;outline-offset:2px}\n@media(max-width:970px){\n #lessonGuide115{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;padding:9px 14px}\n #lessonGuide115 .actions115{grid-column:2;grid-row:1;justify-self:end}\n #lessonGuide115 .hint115{grid-column:1/-1}\n}\n@media(max-width:640px){\n #lessonGuide115{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 12px}\n #lessonGuide115 .stations115,#lessonGuide115 .actions115{flex-wrap:wrap;gap:1px;justify-content:flex-start}\n #lessonGuide115 .hint115{font-size:13px}\n #lessonGuide115 .actions115 button{font-size:13px;padding:6px;min-height:38px}\n #lessonGuide115 .go115{padding-inline:9px}\n}\n@media print{#lessonGuide115{display:none}}"
+  scope.append(style)
+ }
+ return '<aside aria-label="三步体验" id="lessonGuide115"'+(!step115?' hidden':'')+'>'+guideBody115()+'</aside>'
+}
+function guideBody115(){
+ if(!step115)return ''
+ const copy=[
+   ['先选班级和课次，再按本课知识点调整课件。','打开备课室'],
+   ['在课件中点「扫码随堂测」，用同一浏览器完成初测和复测。','打开互动课件'],
+   ['查看本课反馈，或切换学生端，试做同一课的练习。','查看反馈']
+ ][step115-1]
+ const steps=['备课','讲练','复盘'].map((name,i)=>'<button type="button" data-guide115="'+(i+1)+'"'+(i+1===step115?' aria-current="step"':'')+'><i>'+(i+1)+'</i>'+name+'</button>').join('')
+ return '<div class="stations115" role="group" aria-label="选择引导步骤">'+steps+'</div>'+
+   '<span class="hint115" aria-live="polite">'+copy[0]+'</span>'+
+   '<div class="actions115"><button type="button" class="go115" data-guide115="open">'+copy[1]+' →</button>'+
+   (step115<3?'<button type="button" data-guide115="'+(step115+1)+'">下一步</button>':'<button type="button" data-guide115="student">切换学生端</button>')+
+   '<button type="button" data-guide115="0" title="可从首页底部的使用引导重新打开">'+(step115===3?'完成':'跳过')+'</button></div>'
+}
+function showGuide115(n,focus=false){
+ const box=$('#lessonGuide115')
+ if(!box||!trialHome115()||tab!==14||!Number.isInteger(n)||n<0||n>3)return
+ step115=n
+ window.yqGuide115?.(n)
+ box.hidden=!n
+ box.innerHTML=guideBody115()
+ if(focus){
+  if(!n){$('#class69')?.focus({preventScroll:true});return}
+  box.querySelector('[aria-current=step]')?.focus({preventScroll:true})
+  box.scrollIntoView({block:'nearest'})
+ }
+}
+scope.addEventListener('click',event=>{
+ const hit=event.target.closest('#lessonGuide115 [data-guide115]')
+ if(!hit||!trialHome115()||tab!==14)return
+ const choice=hit.dataset.guide115
+ if(choice==='student'){
+  if(!window.studentTrial99)return toast('学生端暂未就绪，请在顶部重试。')
+  showGuide115(0)
+  return window.studentTrial99()
+ }
+ if(choice!=='open')return showGuide115(Number(choice),true)
+ // Reuse the lesson-specific target, including saved edits and a completed round.
+ const action=$('.stages97 .b97-'+step115+' .main97')
+ if(!action||action.disabled||(!startStation98&&action.dataset.rail88))return toast('课程正在加载，请稍后重试。')
+ if(step115<3)showGuide115(step115+1)
+ action.click()
+})
+// One compact, course-specific example. Student rehearsal stays on this page
+// and is never registered as a scored assignment or a knowledge assessment.
+const passages112=[["柳铁迎新日","Welcome to Campus","1","Welcome to Liuzhou! What’s your major?","用两句话介绍专业，再问一句对方的兴趣。","新同学问你学什么专业。","I study railway engineering.","I’m from Liuzhou.","It starts at nine.","听到 major 就回答所学专业。说完可以追问 What about you?"],["窑埠古镇","Yaobu Ancient Town","9","I usually study on campus, but last Sunday I showed a friend around Yaobu.","把日常活动改写成上周日的一次经历，圈出两个时间词。","Last Sunday, we ___ a visitor around Yaobu.","showed","show","will show","last Sunday 指过去发生并结束的事。show 的过去式是 showed。"],["室外轨道综合实训场","Track Training Ground","p1-8","She noticed a mistake in her notes and measured the distance again.","用一次复测的行动说明“认真”，让同伴指出证据。","Which action shows that she was careful?","She checked the distance again.","She wrote down the time.","She took a photo.","measured … again 说明她重新测量，和 checked … again 对应。"],["柳州站志愿岗","Liuzhou Railway Station","6","The visitors arrive in ten minutes. Let’s meet them first.","听两件待办事项，按紧急程度说出先做哪一件。","The poster is due tomorrow. What should we do first?","Meet the visitors.","Finish tomorrow’s poster.","Choose a poster font.","in ten minutes 比 tomorrow 更紧迫，先去接人。"],["铁道运输与信号实训中心","Railway Operations and Signalling","p0-4","By the time the session began, we had checked the timetable.","把核对时刻表与实训开始画在时间轴上，再写一句实训日志。","Which happened earlier?","The timetable check.","The start of the session.","Both happened at once.","had checked 是过去完成时，核对时刻表发生在实训开始之前。"],["柳江晨跑","Along the Liujiang River","9","I used to put off my reading. Now I read for ten minutes before my run.","对比两周的时间记录，找出改变拖延习惯的具体做法。","What has changed?","Reading is now part of the morning routine.","The run takes ten minutes.","Reading has been put off again.","used to 与 now 提示前后对比。ten minutes 修饰 read。"],["龙潭公园志愿服务","Longtan Park","7","Would you like to help visitors at Longtan Park this Saturday?","先邀请同伴，再让对方礼貌婉拒并提出另一个时间。","你周六没空，希望改到周日。","I’d love to, but I’m busy. How about Sunday?","Yes, Saturday works for me.","You’re welcome.","I’d love to, but … 表示婉拒。How about …? 提议改期。"],["柳铁开放日","Campus Open Day","8","Our train models will be displayed in the hall on Friday.","把主动句改成海报标题，保留时间与地点。","The club will display the models. → The models ___ by the club.","will be displayed","will display","were displayed","模型是被展出的对象，will be 加过去分词表示将来被动。"],["柳江河畔公益行动","Liujiang River Cleanup","9","A volunteer made a bilingual map so that more people could join the cleanup.","找出专业能力、志愿行动与受益者之间的关系。","Why did the volunteer make the map?","To help more people take part.","To count the volunteers.","To change the meeting point.","so that 引出目的。take part 对应原句中的 join。"],["柳州站问询台","Station Information Desk","p0-10","The tour was set for 9:15, but it now starts at 9:50.","先遮住原句读两遍，让学生记下原时间和改后时间，再核对尾音。","What time does the tour start now?","9:50","9:15","9:05","听到 but 和 now 后更新记录。fifteen 与 fifty 的重音和词尾不同。"],["轨道测量实训","Track Surveying","p1-8","Our group recorded the results accurately.","先看空格修饰谁，再由形容词变为副词。","The team recorded the results ___ (accurate).","accurately","accurate","accuracy","修饰动词 recorded 的方式用副词 accurately，不能选形容词或名词。"],["柳州站失物招领","Lost and Found","p0-8","Found a bag? Please take it to the service desk by Gate 3.","圈出地点词，辨别服务台与检票口之间的位置关系。","Where should a found bag be taken?","To the service desk near Gate 3.","To the ticket office.","To Platform 3.","by 表示在旁边。Gate 3 是定位线索，目的地是服务台。"],["柳铁实训通知","Training Notice","p4-3","Please confirm your visit by Friday and bring your student ID on Monday.","先圈出截止时间，再把通知改写为一封英文确认邮件。","哪句准确传达两项要求？","最迟周五确认，周一带学生证。","周五带学生证，周一确认。","周五以后确认，周一领学生证。","by Friday 表示最迟周五。区分 confirm 和 bring 对应的动作及日期。"],["铁道运输与信号实训中心","Railway Operations and Signalling","p0-4","I’m good at explaining things. Could I show visitors how the simulator works?","两人打电话，一人说兴趣和长处，另一人推荐合适的实训岗位。","Which role best matches this strength?","A guide for the training centre.","A photographer for the school paper.","A designer for the event poster.","explaining things 对应讲解工作。推荐时可用 You’d make a good guide."],["机车检修实训","Locomotive Maintenance","p4-3","I worked with an engineer. The engineer taught me to keep a maintenance log.","用两句求职信写明实训经历，区分首次提到与再次提到的人。","I met ___ engineer. ___ engineer showed me the log.","an / The","a / The","the / An","engineer 以元音音素开头，初次提到用 an，再次指同一人用 the。"],["柳州洋紫荆观察","Bauhinia in Liuzhou","16","She recorded the flowering dates every spring. Now she wants to study plant science.","把长期行动和职业意向连起来，用文中证据说明判断。","What supports her interest in plant science?","Keeping a record of when the trees flower.","Reading a train timetable.","Making a station announcement.","flowering dates 指花期。持续记录是判断她对植物感兴趣的依据。"]]
+function story112(n,faculty,asset){
+ const line=passages112[n-1]
+ if(!line)return ''
+ const [place,en,pic,say,task,q,answer,alt1,alt2,why]=line
+ const file=/^p/.test(pic)?'pix'+pic[1]:'study97-'+pic
+ const cell=Number(pic.split('-')[1])
+ const pos=Number.isFinite(cell)?(cell%4*100/3)+'% '+Math.floor(cell/4)*50+'% / 402% 302%':'center / cover'
+ const image='<div class="pic112" aria-hidden="true" style="background:url('+asset+'yingqi/'+file+'.webp) '+pos+'"></div>'
+ const phrase='<div class="copy112"><div class="spot112"><span>柳铁英语 · 第 '+String(n).padStart(2,'0')+' 课</span><b>'+place+'</b><em lang="en">'+en+'</em></div><div lang="en" class="line112">'+say+'</div></div>'
+ const opts=[alt1,alt2]
+ opts.splice((n*2+Math.floor(n/3))%3,0,answer)
+ const sample=faculty?'<div class="coach112"><p>'+task+'</p><button type="button" data-plan112="'+n+'">带入备课室 <span aria-hidden="true">→</span></button></div>':
+ '<details class="try112"><summary>试答一题</summary><strong>'+q+'</strong><div class="answers112">'+opts.map((s,j)=>'<button type="button" data-answer112="'+(s===answer?'yes':'no')+'" aria-pressed="false"><span>'+('ABC'[j])+'</span>'+s+'</button>').join('')+'</div><p role="status"></p><small>课外自练 · 不计分</small></details>'
+ return '<section class="local112" data-lesson112="'+n+'" aria-label="柳铁英语情境">'+image+phrase+sample+'</section>'
+}
+const css110=document.createElement('style')
+css110.textContent=".local112{--pine112:#086b62;--ink112:#103549;border-radius:19px;border:1px solid #d6e5e5;display:grid;grid-template-columns:118px minmax(0,1fr) minmax(220px,26%);align-items:center;gap:21px;padding:12px 22px 12px 12px;background:linear-gradient(100deg,#edf7f5,#fff 63%);color:var(--ink112);overflow:hidden;position:relative;isolation:isolate}\n.local112 .pic112{min-height:96px;align-self:stretch;border-radius:12px;box-shadow:inset 0 0 0 1px #0032400a}\n.local112 .spot112{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;line-height:1.42}\n.local112 .spot112 span{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:750;color:var(--pine112)}\n.local112 .spot112 span:before{content:'';background:#078679;border:3px solid #b4e3db;border-radius:50%;width:12px;height:12px;box-sizing:border-box}\n.local112 .spot112 b{font-size:14px;color:#193d49}\n.local112 .spot112 em{font:600 11px/1.4 Arial,sans-serif;color:#536d78;letter-spacing:.06em;text-transform:uppercase}\n.local112 .line112{font:500 clamp(18px,1.48vw,23px)/1.32 Georgia,'Times New Roman',serif;text-wrap:pretty;margin-top:7px;letter-spacing:.003em;max-width:64ch}\n.local112 .coach112{border-left:1px dashed #b5cecd;padding:4px 0 4px 20px}\n.local112 .coach112 p{color:#365664;font-size:14px;line-height:1.5;margin:0 0 3px}\n.local112 .coach112 button,.local112 .try112 summary{background:none;border:0;padding:4px 0;margin:0;min-height:30px;color:var(--pine112);font-size:14px;font-weight:700;border-radius:0;cursor:pointer}\n.local112 .coach112 button:hover,.local112 .try112 summary:hover{text-decoration:underline;color:#044943}\n.local112 .coach112 button span{margin-left:6px}\n.start97+.lab97+.local112{margin-top:17px;grid-template-columns:108px 1fr auto}\n.local112 .try112 summary{border:1px solid #b9ddd8;background:#f3faf9;padding:10px 17px;border-radius:12px;list-style:none;width:max-content}\n.local112 summary::-webkit-details-marker{display:none}\n.local112 .try112 summary:after{content:' ＋';font-weight:500}\n.local112 .try112[open] summary:after{content:' －'}\n.local112 .try112[open]{grid-column:1/-1;border-top:1px solid #d7e8e7;padding:11px 4px 2px}\n.local112 .try112[open] summary{float:right;background:none;border:0;padding:2px 10px}\n.local112 .try112 strong{font-size:16px;display:block;padding:5px 0 12px;line-height:1.6}\n.local112 .answers112{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;clear:both}\n.local112 .answers112 button{background:white;display:flex;gap:9px;align-items:center;text-align:left;color:#133d50;border:1px solid #c8dcd9;border-radius:11px;padding:11px 12px;line-height:1.5;font-size:15px;font-weight:500;min-height:44px;cursor:pointer}\n.local112 .answers112 button span{color:#087365;font-size:13px;font-weight:700}\n.local112 .answers112 button:hover{border-color:#128071}\n.local112 .answers112 button[aria-pressed=true]{background:#fff3de;border-color:#b1691e}\n.local112 .answers112 button[data-answer112=yes][aria-pressed=true]{background:#e1f7ec;border-color:#00776b}\n.local112 .try112 p{margin:12px 0 4px;color:#824009;font-weight:600}\n.local112 .try112 p.hit112{color:#016756}\n.local112 .try112 small{display:block;font-weight:500;color:#59717b;margin-top:7px}\n.local112 :is(button,summary):focus-visible{outline:3px solid #c7841c;outline-offset:2px}\n@media(max-width:980px){\n .local112{padding:12px;gap:13px;grid-template-columns:95px minmax(0,1fr) minmax(184px,28%)}\n .local112 .coach112{padding-left:13px}\n .local112 .spot112 em{display:none}\n .local112 .line112{font-size:18px}\n}\n@media(max-width:740px){\n .local112,.start97+.lab97+.local112{grid-template-columns:76px minmax(0,1fr);gap:10px 13px;padding:13px}\n .local112 .coach112,.local112 .try112{grid-column:1/-1}\n .local112 .pic112{min-height:80px;max-height:111px}\n .local112 .coach112{border:0;border-top:1px dashed #bed8d5;padding:8px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n .local112 .coach112 p{margin:0;font-size:13px;flex:1 1 155px}\n .local112 .coach112 button{margin-left:auto;min-height:38px}\n .local112 .spot112{gap:1px 9px}\n .local112 .spot112 span{font-size:12px}\n .local112 .line112{font-size:17px;margin-top:3px}\n .local112 .answers112{grid-template-columns:1fr;gap:6px}\n .local112 .try112:not([open]) summary{width:100%;text-align:center;box-sizing:border-box}\n .local112 .try112[open] summary{padding-right:0}\n .local112 .try112 strong{font-size:15px}\n}\n.desk .hub97 .stages97{align-items:start;gap:16px}\n.desk .hub97 .stages97 .booth97{padding:18px 20px 16px;gap:11px 9px;border-radius:18px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 44px auto;align-items:center;overflow:visible;box-shadow:0 3px 9px #08253405}\n.desk .hub97 .stages97 .mark97{grid-area:1/1/2/3}\n.desk .hub97 .stages97 .mark97 i{width:34px;height:34px;border-radius:10px}\n.desk .hub97 .stages97 .mark97 i svg{width:20px;height:20px}\n.desk .hub97 .stages97 .mark97 h2{font-size:19px;letter-spacing:.02em}\n.desk .hub97 .stages97 .mark97 small{display:flex;align-items:center;gap:6px;letter-spacing:.12em;font:700 11px/1.5 Arial,sans-serif;color:var(--color97);opacity:.85}\n.desk .hub97 .stages97 .mark97 small:before{content:attr(data-en110)}\n.desk .hub97 .stages97 .nextStep100 .mark97 small{color:#fff;font:700 12px/1.5 system-ui;background:var(--color97);opacity:1;letter-spacing:0;border-radius:8px}\n.desk .hub97 .stages97 .nextStep100 .mark97 small:before{content:\"\";height:6px;width:6px;border-radius:100%;background:#ffdf96}\n.desk .hub97 .stages97 .booth97>p{grid-area:2/1/3/3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0;line-height:21px;align-self:start;font-size:14px;letter-spacing:.005em}\n.desk .hub97 .stages97 .booth97 .main97{grid-area:3/1/4/2;min-height:44px;padding:7px 8px;font-size:15px;line-height:1.4;transition:filter .2s}\n.desk .hub97 .stages97 .booth97 .main97:hover{filter:brightness(.93)}\n.desk .hub97 .stages97 .more110{grid-area:3/2/4/3;align-self:stretch}\n.desk .hub97 .stages97 .more110>.trigger110{display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;border-radius:10px;padding:0 13px;height:100%;min-height:44px;font-size:14px;font-weight:670;color:var(--color97);background:var(--tint97);gap:10px}\n.more110>.trigger110::-webkit-details-marker{display:none}\n.more110>.trigger110:after{content:'';width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}\n.more110[open]>.trigger110:after{transform:translateY(1px) rotate(-135deg)}\n.more110[open]>.trigger110,.more110>.trigger110:hover{box-shadow:inset 0 0 0 1px currentColor}\n.desk .hub97 .stages97 .more110{display:contents}\n.desk .hub97 .stages97 .more110>.trigger110{grid-area:3/2/4/3;border:none}\n.desk .hub97 .stages97 .more110 .tool97[hidden]{display:none}\n.desk .hub97 .stages97 .more110 .tool97{grid-area:4/1/5/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-top:11px;border-top:1px solid #dce8e9}\n.desk .hub97 .stages97 .tool97 :is(button,a){font-size:14px;min-height:40px;line-height:1.4;font-weight:600;border-color:transparent;color:var(--deep97);background:#f4f8f9;padding:6px}\n.desk .hub97 .stages97 .tool97 :is(button,a):hover{border-color:var(--color97);background:var(--tint97)}\n.desk .hub97 .stages97 :is(summary,button,a):focus-visible{outline:3px solid #d3922d;outline-offset:3px}\n.desk .hub97 .stages97 .booth97:has(.more110[open]){border-color:var(--color97);transform:none}\n.desk .hub97 .stages97 .booth97:active{transform:none}\n.desk .hub97 .term95{margin-top:0}\n@media(min-width:761px) and (max-width:1090px){\n .desk .hub97 .stages97{gap:10px}\n .desk .hub97 .stages97 .booth97{padding:14px;gap:10px 6px}\n .desk .hub97 .stages97 .booth97 .main97{font-size:14px;letter-spacing:-.02em}\n .desk .hub97 .stages97 .more110>.trigger110{padding:0 10px;gap:7px;font-size:13px}\n .desk .hub97 .stages97 .mark97{gap:6px}\n .desk .hub97 .stages97 .mark97 small:before{content:none}\n}\n@media(max-width:760px){\n .desk .hub97 .stages97{grid-template-columns:1fr;gap:10px}\n .desk .hub97 .stages97 .booth97{padding:13px 15px;gap:8px;grid-template-rows:auto auto auto}\n .desk .hub97 .stages97 .mark97 h2{font-size:17px}\n .desk .hub97 .stages97 .booth97>p{font-size:14px}\n .desk .hub97 .stages97 .mark97 i{display:grid;width:29px;height:29px}\n .desk .hub97 .stages97 .booth97 .main97{font-size:14px}\n .desk .hub97 .stages97 .booth97:hover{transform:none}\n}\n@media(prefers-reduced-motion:no-preference){\n .more110[open] .tool97{animation:open110 .19s ease-out}\n @keyframes open110{from{opacity:.2;transform:translateY(-5px)}to{opacity:1;transform:none}}\n}"
+scope.append(css110)
+function more110(b,visible){
+ const menu=b.closest('.more110')
+ const pane=menu.querySelector('.tool97')
+ b.setAttribute('aria-expanded',String(visible))
+ menu.toggleAttribute('open',visible)
+ pane.hidden=!visible
+}
+function close110(except){
+ for(const other of scope.querySelectorAll('.more110[open] button[data-menu110]'))if(other!==except)more110(other,false)
+}
+scope.addEventListener('click',e=>{
+ const open=e.target.closest('button[data-menu110]')
+ close110(open)
+ if(open){
+  more110(open,open.getAttribute('aria-expanded')!=='true')
+  if(open.getAttribute('aria-expanded')==='true')open.closest('.booth97')?.scrollIntoView({block:'nearest',behavior:'instant'})
+ }
+ const plan=e.target.closest('[data-plan112]')
+ if(!plan||tab!==14||+plan.dataset.plan112!==+l)return
+ const n=Number(l),i=pointAt98(),point=window.yqAtlas?.units95()[n-1]?.options.find(k=>k.i===i)
+ if(!point||!startStation98)return toast('本课尚在载入，请稍后再试。')
+ const [place,en,,line,activity,question,answer,alt1,alt2,notes]=passages112[n-1]
+ const prompt=['第 '+n+' 课，聚焦「'+point.name+'」，用柳州铁道职业技术学院的校园或城市情境做课堂导入。','地点为'+place+'（'+en+'）。示范句 '+line,activity,'参考题 '+question,'正确答案 '+answer+'  干扰项 '+alt1+' / '+alt2,'讲评要点 '+notes,'请围绕当前知识点调整示例，再用新题做一次复测。举例的时间与任务仅供课堂模拟。'].join('\n')
+ scope.host.dispatchEvent(new CustomEvent('comparison-design91',{detail:{c:one,i,prompt}}))
+})
+scope.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return
+ const b=scope.querySelector('.more110[open] button[data-menu110]')
+ if(!b)return
+ more110(b,false)
+ b.focus({preventScroll:true})
+})
+function tools110(i,links){
+ const title=['备课','讲练','复盘'][i-1]+'工具'
+ return '<div class="more110"><button class="trigger110" type="button" data-menu110 aria-label="'+title+'" aria-controls="phaseMenu110-'+i+'" aria-expanded="false">更多</button><div class="tool97" hidden id="phaseMenu110-'+i+'" role="group" aria-label="'+title+'">'+links+'</div></div>'
+}
+// On small screens give the bottom action room, leaving manual drag in control.
+let pending110=false,raised110=0
+function clearControls110(){
+ if(pending110)return
+ pending110=true
+ requestAnimationFrame(()=>{
+   pending110=false
+   const robot=document.getElementById('rail-companion87')?.shadowRoot?.querySelector('#dock87')
+   if(!robot)return
+   const reset=()=>{if(raised110){robot.style.removeProperty('translate');raised110=0}}
+   if(innerWidth>740||tab!==14||robot.style.left||robot.hidden||!robot.offsetWidth)return reset()
+   const frame=robot.getBoundingClientRect(),baseTop=frame.top+raised110,baseBottom=frame.bottom+raised110
+   const spots=Array.from(scope.querySelectorAll('.stages97 button,.intro95 button,.report95 button,.coach112 button')).map(x=>x.getBoundingClientRect()).filter(x=>x.right>frame.left-4&&x.bottom>0&&x.top<=baseBottom+3).sort((a,b)=>b.top-a.top)
+   let y=0
+   for(const r of spots)if(r.bottom>=baseTop-y-3&&r.top<baseBottom-y+3)y=baseBottom-r.top+5
+   if(y===raised110)return
+   if(y<=0||y>innerHeight*.47)return reset()
+   robot.style.translate='0 -'+y+'px';raised110=y
+ })
+}
+window.addEventListener('scroll',clearControls110,{passive:true})
+window.addEventListener('resize',clearControls110)
+scope.addEventListener('click',clearControls110)
+scope.addEventListener('change',clearControls110)
+scope.addEventListener('keydown',clearControls110)
 function welcome91({options,choice,list,total,live,caption,lessons,field,name}){
  const all=window.yqAtlas.units95(),n=Number(l),c=all[n-1],x=c?.options.find(a=>a.i===focus95)||c?.options[n===8?1:0]
  focus95=x?.i??null
@@ -1357,16 +1583,16 @@ function welcome91({options,choice,list,total,live,caption,lessons,field,name}){
  const intro=c?(c.exam?'B 级解题方法':c.code+'　·　'+c.kind):'课堂任务'
  const headline='<div class="top95"><div class="hi95">'+esc(name.charAt(0).toUpperCase()+name.slice(1))+' 老师，'+timeName92()+'<small><svg class="bau99" aria-hidden="true" width="22" height="22" viewBox="0 0 26 26"><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(0 13 13)" fill="#E9679A"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(72 13 13)" fill="#F7B0C7"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(144 13 13)" fill="#E590BA"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(216 13 13)" fill="#EC7CAA"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(288 13 13)" fill="#FFC5D7"/><circle cx="13" cy="13" r="2.4" fill="#FFDA84"/></svg>柳州铁道职业技术学院　/　公共英语 Ⅰ</small></div><div class="switch95">'+field('班级','class69',pairs(allowedClasses()),one)+field('课次','lesson69',lessons.map(k=>[k,lesson(k)]),l)+'<rail-sound92></rail-sound92></div></div>'
  const art=c?'<img class="cover97" alt="" src="'+path+'yingqi/study97-'+n+'.webp" fetchpriority="high">':''
- const hero='<section class="intro95">'+art+'<div class="flag95"><span>第 '+String(n).padStart(2,'0')+' 课</span>'+esc(intro)+'<span class="place99">LIUZHOU</span></div><h1>'+esc(title)+'</h1><p>'+esc(c?.exam?c.title:c?.steps?.[0]||caption)+'</p><div class="pick95">'+(c?field(c.exam?'解题方法':'知识点','point95',c.options.map(a=>[a.i,a.name]),focus95)+rail('presets97',glyph('play')+' 本课示范 PPT'):'')+go(12,'图谱与原页 ↗')+'</div></section>'
- const phase=(i,t,icon,head,action,links)=>'<article class="booth97 b97-'+i+'"><div class="mark97"><i>'+glyph(icon)+'</i><h2>'+t+'</h2><small>0'+i+'</small></div><p>'+esc(head)+'</p>'+action+'<div class="tool97">'+links+'</div></article>'
+ const hero='<section class="intro95">'+art+'<div class="flag95"><span>第 '+String(n).padStart(2,'0')+' 课</span>'+esc(intro)+'<span class="place99">LIUZHOU · RAIL ENGLISH</span></div><h1>'+esc(title)+'</h1><p>'+esc(c?.exam?c.title:c?.steps?.[0]||caption)+'</p><div class="pick95">'+(c?field(c.exam?'解题方法':'知识点','point95',c.options.map(a=>[a.i,a.name]),focus95)+rail('presets97',glyph('play')+' 本课示范 PPT'):'')+go(12,'图谱与原页 ↗')+'</div></section>'
+ const phase=(i,t,icon,head,action,links)=>'<article class="booth97 b97-'+i+'"><div class="mark97"><i>'+glyph(icon)+'</i><h2>'+t+'</h2><small data-en110="'+['PLAN','TEACH','REVIEW'][i-1]+'">0'+i+'</small></div><p>'+esc(head)+'</p>'+action+tools110(i,links)+'</article>'
  const center=live||!options.length?3:'teach69'
- const stages=phase(1,'课前备课','page','围绕「'+(x?.name||caption)+'」设计导入和练习。',rail('design','制作交互 PPT 与教案　→','main97'),rail('shelf93','课件库')+rail('ppt','上传课件点评')+rail('lib','AI 题库')+(options.length?go('faculty69','同课异构')+go('prep69','课件工坊'):go(12,'看教学路径')))+
+ const stages=phase(1,'课前备课','page','围绕「'+(x?.name||caption)+'」设计导入和练习。',rail('design','制作交互 PPT 与教案　→','main97'),rail('shelf93','课件库')+rail('ppt','上传课件点评')+rail('lib','AI 题库')+(options.length?go('faculty69','同课异构'):go(12,'看教学路径')))+
  phase(2,'课中讲练','play',c?.steps?.[1]||'学生先作答，再讲评和复测。',(c?rail('teach100',live?.point100===focus95?'继续课件随堂测　→':'互动课件与随堂测　→','main97'):go(center,'进入互动课堂　→','main97')),rail('lesson93','班级课件')+rail('board','图词投屏')+go(8,'课堂任务')+go(3,'课堂记录'))+
  phase(3,'课后复盘','chart',c?.steps?.[2]||'核对作答情况，给出下一次练习。',go(7,'查看本课反馈　→','main97'),'<button data-manage99="marks">个人成绩</button>'+go(9,'能力画像')+go(11,'课堂验证')+rail('report','实训数据'))
  const recent=saved92?'<div class="last95"><b>最近课件</b>'+esc(saved92.label)+rail('resume','继续编辑或放映 →')+'</div>':''
  const manage=management99()
  const foot='<footer class="foot97"><button data-tour="0">使用引导</button><span id="syncInfo">'+esc(db.sync||'')+'</span><a target="_blank" rel="noopener" href="'+backupHref73+'">'+(location.origin===backup73?'返回主站':'备用站')+' ↗</a></footer>'
- return '<div class="hall69 today95 hub97">'+headline+'<section id="totals100" aria-label="全校英语匿名汇总">'+totalsView100()+'</section>'+'<div class="pairTop95">'+hero+panel89()+'</div><section aria-label="教学展台" class="stages97">'+stages+'</section>'+recent+window.yqAtlas.ribbon95(c?n:1,true)+manage+foot+'</div>'
+ return '<div class="hall69 today95 hub97">'+headline+lessonGuide115()+'<section id="totals100" aria-label="全校英语匿名汇总">'+totalsView100()+'</section>'+'<div class="pairTop95">'+hero+panel89()+'</div><section aria-label="教学展台" class="stages97">'+stages+'</section>'+recent+story112(n,true,path)+window.yqAtlas.ribbon95(c?n:1,true)+manage+foot+'</div>'
 }
 
 function landing69(){
@@ -1380,7 +1606,7 @@ function landing69(){
  const step=(id,key,title,desc,tag,icon)=>'<button type="button" data-go="'+key+'"><span class="route69"><i>'+glyph(icon)+'</i><small>'+id+'　'+tag+'</small></span><strong>'+title+' '+moreIcon+'</strong><span>'+esc(desc)+'</span></button>'
  const name=String(db.staff.name||db.staff.code)
  app.innerHTML=welcome91({options,choice,list,total,live,caption,lessons,field,name})
- loadTotals100();updatePhase100()
+ loadTotals100();updatePhase100();clearControls110()
 }
 scope.addEventListener('change',e=>{
  const f=e.target.id
@@ -1392,6 +1618,18 @@ scope.addEventListener('change',e=>{
  remember();landing69();$('#'+f)?.focus({preventScroll:true})
 })
 async function routeFrom69(target){
+ if(target==='prep69'&&startStation98&&pointAt98()!=null){
+  if(!leave())return
+  const detail=handoff78
+  if(detail&&detail.c===one&&detail.text){
+    handoff78=null
+    scope.host.dispatchEvent(new CustomEvent('comparison-design91',{detail:{i:pointAt98(),c:one,prompt:detail.text}}))
+  }else{
+    launchPoint98=pointAt98()
+    try{startStation98('design')}finally{launchPoint98=null}
+  }
+  return
+ }
  const chosen=group69().some(x=>x.k===selected69)
  if(target==='data69'){
   if(currentRows().length)return changeView(7)
@@ -1470,18 +1708,21 @@ function installStation98(){
  const mast=$('.mast'),stage=$('.stage')
  const style=document.createElement('style')
  style.textContent="main>header{position:static;background:#f4f7f6;border:0;box-shadow:none}\nmain>header .max.bar{min-height:52px;gap:8px;justify-content:space-between;padding-block:7px}\nmain>header .brand,main>header .teachname{display:none}\nmain>header .max.bar:before{content:'备课室';font-weight:750;color:#153946;font-size:19px}\nmain>header .account{margin-left:auto;flex-wrap:wrap}\nmain>header .account button{font-size:14px}\nmain>.max.main{padding-top:6px}\nmain{scroll-padding-top:15px}\n@media(max-width:600px){main>header .max.bar:before{display:none}main>header .account{width:100%;justify-content:space-between}}\n"
+ style.textContent+='main.studio111>header .max.bar:before{content:"柳铁英语　/　备课室";font-size:16px;color:#10394b}main.studio111>header .max.bar{min-height:55px}main.studio111>header .x{background:#e1ebeb;color:#184957}main.studio111>header .max.bar .account{gap:8px}'
  tools.append(style)
  main.setAttribute('role','region')
  main.removeAttribute('aria-modal')
  main.setAttribute('aria-label','备课室')
  const align=()=>{
   if(!stationShown98())return
-  const offset=Math.ceil(mast.getBoundingClientRect().height)+'px'
-  if(station98.style.top!==offset)station98.style.top=offset
+  const ticket111=document.getElementById('mode99')
+  if(ticket111)mast.style.top=Math.ceil(ticket111.getBoundingClientRect().height)+'px'
+  const offset=Math.ceil(mast.getBoundingClientRect().bottom)+'px'
+  if(station98.style.top!==offset)station98.style.setProperty('top',offset,'important')
  }
  const reflect=()=>{
   const shown=stationShown98()
-  mast.classList.toggle('studio98',shown)
+  mast.classList.toggle('studio98',shown);if(!shown)mast.style.removeProperty('top')
   stage.inert=shown
   rootNode.inert=shown
   align()
@@ -2347,11 +2588,11 @@ scope.addEventListener('click',async e=>{
  const target=b.dataset.go;b.disabled=true
  try{
   if(['prep69','teach69','faculty69','data69'].includes(target)){await routeFrom69(target)}else if(target==='update'){
-   if(tab===14){statusCache100.clear();loadTotals100(true)}
-    const note=$('#syncNote')
+   if(tab===14){statusCache100.clear();updatePhase100()}
+    const note=$('#syncNote')||$('#sync89')
     if(note)note.textContent='正在核对云端记录…'
-    try{await syncDesk();if(tab===14)landing69();if(tab===6)dashboard();if(tab===10||tab===1)await show(tab);toast('已同步云端学情。')}
-    catch(e){if(note)note.textContent='同步未完成，当前仍为上次统计。';throw e}
+    try{await syncDesk();if(tab===14){paint114();lastPull100=0;loadTotals100();updatePhase100()}if(tab===6)dashboard();if(tab===10||tab===1)await show(tab);toast('已同步云端学情。')}
+    catch(e){if(note)note.textContent=(db.sync||'')+' · 同步未完成，保留上次统计。';throw e}
   }else if(target.startsWith('analysis:')){
     const box=b.nextElementSibling
     box.textContent='正在生成本班讲评…'
@@ -2380,18 +2621,25 @@ function showMetrics(r){
 async function boot(){
  const feed73=window.railCourse98?.feed()||rawApi('courseFeed')
  feed73.then(x=>{if(x)catalog=x}).catch(()=>{})
- db=await call('home')
+ db=await call('home');homeRead114=Date.now()
  selectStart()
  if(!rootNode.querySelector('main header'))throw Error('请在统一登录页选择教师账号。')
  speechStop=bindVoice(scope,v=>call('voice',v))
  await render(lastView)
- if((tab===6||tab===0||tab===12||tab===14)&&(!db.termVersion||!db.syncedMs||Date.now()-db.syncedMs>1800000||Object.values(db.classes).some(x=>!x.track56)||db.pairs?.some(x=>!x.spreads)||db.bins.some(x=>x.l>=11&&x.l<=13&&x.scored68==null))){
+ if((tab===6||tab===0||tab===12)&&(!db.termVersion||!db.syncedMs||Date.now()-db.syncedMs>1800000||Object.values(db.classes).some(x=>!x.track56)||db.pairs?.some(x=>!x.spreads)||db.bins.some(x=>x.l>=11&&x.l<=13&&x.scored68==null))){
  const note=$('#syncNote')||$('#syncInfo');if(note)note.textContent+=' · 正在核对云端…'
  syncDesk().then(()=>{if(tab===14)landing69();if(tab===10)show(10);if(tab===12)showRail(12);if(tab===6)dashboard();if(tab===0)home()}).catch(()=>{if(note)note.textContent=db.sync+' · 同步未完成，请重试。'})
  }
  guideCourse()
  document.body.classList.add('desk-ready');window.yqAtlas?.install({
  token:staffToken,
+ workshop111(n,point,run){
+   const xs=topic69.map((x,i)=>x[2]===n?i:null).filter(k=>k!=null)
+   if(!run||!xs.length)return !!xs.length
+   l=n;focus95=point
+   selected69=xs.includes(selected69)?selected69:xs[0]
+   remember();return routeFrom69('workshop111')
+ },
  statusCourse100,liveCall100:call,changedCourse100,
  remember92(t){
  if(!t||!Number.isInteger(t.lesson)||!Number.isInteger(t.point)||t.c!==one)return
@@ -2448,7 +2696,7 @@ function training(start){
  el.onclose=()=>{el.remove();try{localStorage.setItem(guideKey(),'yes')}catch{}if(tab===6)dashboard()}
  el.showModal();display()
 }
-scope.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b)training(+b.dataset.tour)})
+scope.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b){if(trialHome115()&&tab===14){showGuide115(1,true);return}training(+b.dataset.tour)}})
 const time38=t=>Number.isFinite(t)?new Date(t+28800000).toISOString().slice(5,16).replace('T',' '):'未记录时间'
 async function evidence(t){
  const d=await call('center',{...teachCtx(),single:true})

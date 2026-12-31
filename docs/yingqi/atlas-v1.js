@@ -270,11 +270,11 @@ function taskShell93(){
 function chooseTime93(){
  return '<div class="timing93"><span>课时</span><div>'+[15,30,45,90].map(m=>btn('time93:'+m,m+'′',minutes93===m?'picked93':'','aria-label="'+m+' 分钟" aria-pressed="'+(m===minutes93)+'"')).join('')+'</div></div>'
 }
-function mapBrief93(x,lens95=lens){
- if(x.exam95){const c=course94(x);return ('第'+x.lesson+'课 B级'+c.kind+'，'+minutes93+'分钟。先教“'+x.name+'”的方法。'+(lens95?x.challenge:x.teach95)+'易错点：'+x.trap95+'用同类题迁移复测。').slice(0,140)}
- if(x.book94){const c=course94(x);return (c.code+" · "+c.kind+"《"+c.title+"》。"+minutes93+" 分钟，聚焦“"+x.name+"”。"+(lens95?x.challenge:c.task)+" 产出："+c.output).replace(/姓名/g,"称呼").slice(0,140)}
+function mapBrief93(x,lens95=lens,mins111=minutes93){
+ if(x.exam95){const c=course94(x);return ('第'+x.lesson+'课 B级'+c.kind+'，'+mins111+'分钟。先教“'+x.name+'”的方法。'+(lens95?x.challenge:x.teach95)+'易错点：'+x.trap95+'用同类题迁移复测。').slice(0,140)}
+ if(x.book94){const c=course94(x);return (c.code+" · "+c.kind+"《"+c.title+"》。"+mins111+" 分钟，聚焦“"+x.name+"”。"+(lens95?x.challenge:c.task)+" 产出："+c.output).replace(/姓名/g,"称呼").slice(0,140)}
  const r=routeBrief93(x,lens)
- return (r.project+'，第'+r.lesson+'课《'+r.task+'》。'+minutes93+'分钟，围绕“'+r.point+'”'+(flow92?'，侧重'+(lens?['情境观察','辨析选择','角色换位','行动检验']:['情境导入','辨析讲练','岗位演练','迁移检验'])[phase92]:'')+'。'+(lens?'思政案例“'+caseNames93[x.i]+'”。'+x.challenge+' '+r.act:'目标成果：'+r.output+'。'+r.story+method92(x)[1])).slice(0,140)
+ return (r.project+'，第'+r.lesson+'课《'+r.task+'》。'+mins111+'分钟，围绕“'+r.point+'”'+(flow92?'，侧重'+(lens?['情境观察','辨析选择','角色换位','行动检验']:['情境导入','辨析讲练','岗位演练','迁移检验'])[phase92]:'')+'。'+(lens?'思政案例“'+caseNames93[x.i]+'”。'+x.challenge+' '+r.act:'目标成果：'+r.output+'。'+r.story+method92(x)[1])).slice(0,140)
 }
 function library93(){
  const list=pool94().filter(q=>row87(q)===row87(p))
@@ -1088,7 +1088,7 @@ let paintSeq=0;function startRail88(){
 if(teacher)document.getElementById('desk-host')?.addEventListener('comparison-design91',event=>{
  const t=event.detail
  if(opened88||!t||t.c!==teacherAPI.read().c||!bank[t.i]||typeof t.prompt!=='string')return
- initial89={i:t.i,k:'design',brief91:t.prompt.slice(0,1000)}
+ initial89={i:t.i,k:'design',explicit111:true,brief91:t.prompt.slice(0,1000)}
  init()
 })
 
@@ -1155,6 +1155,7 @@ game:'M4 8Q5 5 9 6H15Q19 5 20 8L22 17Q20 21 16 16H8Q4 21 2 17ZM6 11H10M8 9V13M16
 arrow:'M8 4L16 12L8 20',redo:'M4 11A8 8 0 1 1 6 18M4 4V11H11',
 pin:'M12 22Q4 14 4 10A8 8 0 1 1 20 10Q20 14 12 22ZM9 10A3 3 0 1 1 15 10A3 3 0 1 1 9 10',
 }[name]||'')+'"/></svg>'
+if(teacher){app.classList.add('studio111');shadow.append(Object.assign(document.createElement('style'),{textContent:".studio111{--ink:#10384a;--teal:#006d66;--line:#d9e6e6;--paper:#f3f7f6}\n.studio111 .tabs89{margin-bottom:14px;padding:5px;display:flex;gap:5px;border-radius:15px;background:#e4efed;flex-wrap:wrap}\n.studio111 .tabs89 button{border-radius:11px;padding:10px 16px;color:#335762;background:transparent;font-size:14px;font-weight:700}\n.studio111 .tabs89 button.primary{background:#10394b;color:#fff;box-shadow:0 4px 9px #04263820}\n.studio111 .tabs89 button:not(.primary):hover{background:#fff}\n.studio111 .tabs89 .short111{display:none}\n.studio111 .rail111,.rail111>div,.response111{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.studio111 .rail111{font-weight:750;font-size:16px;margin:17px 4px 14px}\n.studio111 .rail111 .link{font-size:14px}\n.studio111 .prep111{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:18px;align-items:start}\n.studio111 .prep111 .box,.studio111 .revise111 .make111{margin:0;border-radius:19px;overflow:hidden}\n.studio111 .make111 h2{font-size:23px;color:#10394b;margin:0 0 18px;line-height:1.4}\n.studio111 .make111 .filters89{display:grid;grid-template-columns:1fr 1.3fr;gap:13px 17px;margin-bottom:19px}\n.studio111 .make111 label{display:block;color:#335765;font-weight:700;font-size:14px;min-width:0}\n.studio111 .make111 .filters89 select{width:100%;display:block;min-width:0;color:#143747;background:#f7faf9;font-size:15px;margin-top:6px;padding:10px 7px;border:1px solid #ccdede}\n.studio111 .make111 textarea{display:block;color:#163b4d;background:#fcfefd;line-height:1.65;min-height:116px;margin:6px 0 4px;font-size:15px;resize:vertical}\n.studio111 .make111 .slots93{flex-wrap:nowrap;gap:8px;margin-bottom:18px}\n.studio111 .make111 .slots93 button{flex:1;padding-inline:4px}\n.studio111 .make111 .slots93 button.on93{background:#10756d}\n.studio111 .make111>.between{margin-top:18px}\n.studio111 .make111>.between .primary{flex:1;min-height:48px;font-size:16px;justify-content:center;background:#006d66}\n.studio111 .make111>.between .primary:hover{background:#05564f}\n.studio111 .preview111{padding:0 0 19px}\n.studio111 .hero111{position:relative;background:#163c46;min-height:140px;display:grid;align-items:center;padding:25px 23px}\n.studio111 .hero111 img,.studio111 .hero111:after{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:center 45%}\n.studio111 .hero111:after{content:\"\";background:linear-gradient(90deg,#062536ed,#083642bd 42%,#0b35421c 94%)}\n.studio111 .hero111>div{position:relative;z-index:1}\n.studio111 .hero111 h3{color:#fff;font-size:22px;margin:5px 0 0}\n.studio111 .hero111 small{color:#bfebe6;font-size:12px;font-weight:700;letter-spacing:.08em}\n.studio111 .preview111 ol{list-style:none;padding:0 22px;margin:10px 0 6px}\n.studio111 .preview111 li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:start;line-height:1.68;padding:12px 0;font-size:14px;overflow-wrap:anywhere;color:#314e5a}\n.studio111 .preview111 li+li{border-top:1px solid #e2eceb}\n.studio111 .preview111 li span{font-size:14px;color:#0b706b;font-weight:700}\n.studio111 .preview111 li small{display:block;color:#53717a;font:600 13px/1.4 Arial}\n.studio111 .preview111 button{width:calc(100% - 44px);margin:0 22px;justify-content:center;color:#104c55}\n.studio111 .revise111{padding:14px 20px;border-radius:14px}\n.studio111 .revise111 summary{font-weight:700;color:#0b655f;cursor:pointer}\n.studio111 .revise111 .make111{border:0;box-shadow:none;margin-top:12px;padding:8px 0}\n.studio111 .revise111 .make111 h2{display:none}\n.studio111 .revise111 .make111 .filters89{grid-template-columns:1.1fr 1.3fr 1fr 1fr}\n.studio111 .response111{position:relative;overflow:hidden;background:#e2f3f0;color:#0a4a4d;border-radius:15px;padding:16px;margin:15px 0}\n.studio111 .response111:not(.failed111):after{position:absolute;content:\"\";bottom:0;left:0;height:3px;width:44%;background:#007464;animation:move111 1.6s ease-in-out infinite alternate}\n@keyframes move111{to{transform:translateX(130%)}}\n.studio111 .response111 small{display:block;font-size:13px;line-height:1.65;margin-top:4px;color:#405d64}\n.studio111 .failed111{color:#854510;background:#fff5e6;border:1px solid #ebd0b0}\n.studio111 .response111 .light{background:white}\n.studio111 .response111 .buttons{flex-wrap:wrap}\n@media(prefers-reduced-motion:reduce){.studio111 .response111:not(.failed111):after{animation:none}}\n@media(max-width:870px){\n.studio111 .prep111{grid-template-columns:1fr}\n.studio111 .revise111 .make111 .filters89{grid-template-columns:1fr 1.3fr}\n.studio111 .tabs89{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}\n.studio111 .tabs89 button{flex:none;white-space:nowrap;padding:9px 12px}\n}\n@media(max-width:550px){\n.studio111 .tabs89{gap:2px;padding:4px}\n.studio111 .tabs89 button{font-size:13px;padding:9px 2px;min-width:0;flex:auto}\n.studio111 .tabs89 button>span:first-child{display:none}\n.studio111 .tabs89 .short111{display:inline}\n.studio111 .make111 textarea{min-height:90px}\n.studio111 .make111 h2{font-size:19px;margin-bottom:13px}\n.studio111 .make111 .filters89,.studio111 .revise111 .make111 .filters89{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}\n.studio111 .make111 .filters89 select{font-size:13px;padding:10px 4px}\n.studio111 .make111 .slots93{gap:4px}\n.studio111 .make111 .slots93 button{font-size:12px;white-space:nowrap}\n.studio111 .rail111{gap:6px;font-size:15px}\n.studio111 .rail111>div{width:100%}\n.studio111 .make111 textarea{font-size:14px}\n.studio111 .make111>.between .primary{font-size:15px}\n.studio111 .make111 small{font-size:12px}\n.studio111 .revise111{padding:12px}\n}"}))}
 const button=(a,x,k='plain',attrs='')=>'<button type="button" data-j="'+a+'" class="'+k+'" '+attrs+'>'+x+'</button>'
 const heading=(s,t,extra='')=>'<div class="heading"><div><small>'+s+'</small><h2>'+t+'</h2></div>'+extra+'</div>'
 const empty=()=>({today:day(Date.now()),count:0,total:0,right:0,days:{},levels:[0,0,0,0],vocab:{},topics:{},logs:[],completed:{},route:1})
@@ -1206,7 +1207,21 @@ if(isArchive97){
   }
  }
  const root97=document.querySelector('#root')
- if(root97){new MutationObserver(nav97).observe(root97,{childList:true,subtree:true});nav97()}
+ if(root97){
+   const posted114=new WeakSet()
+   new MutationObserver(()=>{
+    nav97()
+    if(window.isTrial99)return
+    const done=root97.querySelector('.archive-modal .archive-quiz-result')
+    if(done&&!posted114.has(done)){
+      posted114.add(done)
+      tell114('score')
+      coursePending114=true
+      if(opened88)resume114('score')
+    }
+   }).observe(root97,{childList:true,subtree:true})
+   nav97()
+ }
  document.addEventListener('click',e=>{
   if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!e.target.closest?.(links97))return
   e.preventDefault();e.stopPropagation()
@@ -1219,27 +1234,139 @@ if(isArchive97){
 let data=empty(),sample=empty(),tab='home',route=1,zone=1,token='',c='',auth=false,info='',msg='',opened88=false,busy='',qid=0,quiz=null,round=null,focusWord=0,prevOverflow='',currentClass='',review=null,pending=null,returnFocus,scenePick=false
 const res=()=>routes[route]
 const ask=(str)=>{talk(false);const t=Q('#chat87 textarea');if(!t.disabled){t.value=str;t.dispatchEvent(new Event('input'));t.focus()}}
-async function updateInbox(){
- if(!opened88||!auth||teacher||busy||document.hidden||!['home','inbox','growth'].includes(tab)||identity()!==token)return
- const epoch=qid,page=tab
- try{
- const r=await call({mode:'home'})
- if(qid!==epoch||page!==tab||busy||token!==identity()||r.count<data.count)return
- synced89=clock89(Date.now())+' 已同步';net89='';const changed=JSON.stringify(r.voice)!==JSON.stringify(data.voice)||r.card?.id!==data.card?.id||r.notice?.id!==data.notice?.id||r.count!==data.count||r.today!==data.today||r.trails93?.[0]?.at!==data.trails93?.[0]?.at
- if(changed){if(r.notice&&r.notice.id!==data.notice?.id)msg='收到新的班级任务，点「消息」查看。';data=r;full(true)}else if(el('.ribbon89 small'))el('.ribbon89 small').textContent=synced89
- }catch{net89='更新失败 · 上次 '+synced89;if(el('.ribbon89 small'))el('.ribbon89 small').textContent=net89}
+
+// A signal is only an invalidation. Authenticated data is always read from
+// the server. Never pass identifiers, content, tokens or scores between tabs.
+const channel114=(()=>{
+ try{return new BroadcastChannel('yingqi.114.'+(window.isTrial99?'trial':'course'))}catch{return null}
+})()
+const tell114=type=>{try{channel114?.postMessage(type)}catch{}}
+if(teacher)window.addEventListener('catalog98',e=>{
+ const d=e.detail
+ if(!d?.tasks)return
+ const stamp=JSON.stringify([d.current,d.tasks.map(x=>[x.id,x.version,x.status])])
+ if(lastCatalog114&&lastCatalog114!==stamp)tell114('course')
+ lastCatalog114=stamp
+})
+let lastCatalog114='',lastTraining114=0,lastCourse114=0,lastShelf114=0,training114=null,courseReq114=null,recheck114=false,unread114=false,coursePending114=false,shelf114=false,studio114=false
+const automatic114=[]
+const awake114=()=>opened88&&auth&&!!token&&token===identity()&&!document.hidden&&navigator.onLine!==false
+function paintClock114(){
+ const stamp=el('.ribbon89 small')
+ if(stamp)stamp.textContent=(teacher?'课后实训 · ':'')+(net89||synced89)
 }
-setInterval(async()=>{
- if(!teacher)return updateInbox()
- if(!opened88||document.hidden||!auth||busy||busy89||tab==='board'||!el('.ribbon89'))return
- const epoch=qid;busy89=true
- try{let fresh=await call({mode:'report'});if(epoch!==qid||busy||identity()!==token)return
- synced89=clock89(Date.now())+' 已同步';net89=''
- if(work==='report'){data=fresh;if(snapshot93?.c===c&&snapshot93.token===token){const r=await call({mode:'trainingReport93'});if(epoch!==qid||identity()!==token)return;snapshot93.rows=r.stats}full(true)}
- else{for(let k of ['students','active','count','right','total'])data[k]=fresh[k];if(el('.ribbon89'))el('.ribbon89').outerHTML=stats89()}
- }catch{if(el('.ribbon89 small'))el('.ribbon89 small').textContent='更新失败 · '+synced89}finally{busy89=false}
-},45000)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateInbox()})
+async function updateInbox(force=false){
+ if(!awake114()||busy||teacher||!['home','inbox','growth'].includes(tab))return
+ if(training114){if(force)unread114=true;return training114}
+ if(!force&&Date.now()-lastTraining114<15000)return
+ const epoch=qid,authKey=token
+ const valid=()=>epoch===qid&&awake114()&&authKey===token&&!busy&&['home','inbox','growth'].includes(tab)
+ lastTraining114=Date.now();unread114=false
+ const pull=call({mode:'home'}).then(r=>{
+  if(!valid()||r.count<data.count)return
+  if(!r.completed||!r.days||!Number.isFinite(r.count))throw Error()
+  const changed=JSON.stringify(r.voice)!==JSON.stringify(data.voice)||r.card?.id!==data.card?.id||r.notice?.id!==data.notice?.id||r.count!==data.count||r.today!==data.today||r.trails93?.[0]?.at!==data.trails93?.[0]?.at||!!r.completed[r.notice?.id]!==!!data.completed[r.notice?.id]
+  synced89=clock89(Date.now())+' 已同步';net89=''
+  if(!changed)return paintClock114()
+  if(r.notice&&r.notice.id!==data.notice?.id)msg='收到新的班级任务，点「消息」查看。'
+  else if(!r.notice&&data.notice)msg='班级任务已撤回。'
+  if(trailMsg93&&data.trails93?.some(row=>row.local))r.trails93=[...data.trails93.filter(row=>row.local),...(r.trails93||[])].slice(0,100)
+  data=r;full(true)
+ }).catch(()=>{
+  if(!valid())return
+  net89='更新失败 · 上次 '+synced89;paintClock114()
+ }).finally(()=>{
+  if(training114===pull)training114=null
+  if(unread114&&valid())setTimeout(()=>updateInbox(true),350)
+ })
+ training114=pull
+ return pull
+}
+async function trainingReport114(force=false){
+ if(!awake114()||!teacher||busy||busy89||tab==='board'||frame91||(!el('.ribbon89')&&!el('.assign small')))return
+ const view=work,epoch=qid,cls=c
+ if(!force&&Date.now()-lastTraining114<(view==='report'||data.notice?14000:45000))return
+ const valid=()=>epoch===qid&&awake114()&&!busy&&c===cls&&teacherAPI.read().c===cls&&view===work&&tab!=='board'&&!frame91
+ busy89=true;studio114=false;lastTraining114=Date.now()
+ try{
+  const fresh=await call({mode:'report'})
+  if(!valid())return
+  let stats
+  if(work==='report'&&snapshot93?.c===c&&snapshot93.token===token){
+   const r=await call({mode:'trainingReport93'})
+   if(!valid())return
+   stats=r.stats
+  }
+  synced89=clock89(Date.now())+' 已同步';net89=''
+  if(work==='report'){
+   if(shadow.activeElement?.matches('textarea,input,select,[contenteditable=true]'))return
+   const changed=JSON.stringify(data)!==JSON.stringify(fresh)||!!stats&&JSON.stringify(stats)!==JSON.stringify(snapshot93.rows)
+   if(stats)snapshot93.rows=stats
+   data=fresh
+   if(changed)full(true);else paintClock114()
+  }else{
+   for(const k of ['students','active','count','right','total'])data[k]=fresh[k]
+   if(data.notice?.id===fresh.notice?.id){
+    data.done=fresh.done
+    const done=el('.assign small')
+    if(done)done.textContent=done.textContent.replace(/已完成\s*\d+\s*人/,'已完成 '+data.done+' 人')
+   }
+   if(el('.ribbon89'))el('.ribbon89').outerHTML=stats89()
+  }
+ }catch{if(valid()){net89='更新失败 · '+synced89;paintClock114()}}
+ finally{busy89=false}
+}
+async function shelfUpdate114(force=false){
+ if(!awake114()||teacher||tab!=='shelf93'||busy||shelfRows93===null||shelf114)return
+ if(!force&&Date.now()-lastShelf114<30000)return
+ const n=shelfLoad93,epoch=qid
+ shelf114=true;lastShelf114=Date.now()
+ try{
+  const r=await call({mode:'shelf93',scope:'class'})
+  if(n!==shelfLoad93||epoch!==qid||!awake114()||tab!=='shelf93'||!Array.isArray(r.items))return
+  if(JSON.stringify(shelfRows93)===JSON.stringify(r.items))return
+  shelfRows93=r.items;shelfPage93=0;full(true)
+ }catch{
+  if(n===shelfLoad93&&epoch===qid&&awake114()&&tab==='shelf93'&&!el('#retryShelf114')){
+   const holder=document.createElement('div');holder.id='retryShelf114';holder.className='notice'
+   holder.innerHTML='课件库暂未更新，保留上次列表。'+button('list93:class','重试','link')
+   el('.main')?.prepend(holder)
+  }
+ }finally{shelf114=false}
+}
+function resume114(reason='timer'){
+ if(!awake114())return
+ const since=Date.now()-lastTraining114,age=Date.now()-lastCourse114
+ if(teacher)return trainingReport114(studio114&&since>2500||reason==='online')
+ if(busy)return
+ if(tab==='shelf93')return shelfUpdate114(reason==='library'||reason==='online')
+ if(!['home','inbox','growth','activities100'].includes(tab))return
+ if(unread114&&since>=1000||since>=(reason==='timer'?20000:12000)||reason==='online')updateInbox(unread114||reason!=='timer')
+ if(tab==='inbox'||courseReq114||!(coursePending114&&age>=1000||age>=45000||reason==='online'||reason==='focus'&&age>=4500))return
+ // Reserve part of the course service's allowance for direct user actions.
+ const now=Date.now()
+ while(automatic114.length&&now-automatic114[0]>=900000)automatic114.shift()
+ if(automatic114.length>=23)return
+ automatic114.push(now)
+ course89(coursePending114)
+}
+if(channel114)channel114.onmessage=({data:k})=>{
+ if(!['course','practice','room','score','notice','library'].includes(k))return
+ document.dispatchEvent(new CustomEvent('yq-signal114',{detail:k}))
+ if(teacher){if(k==='practice'||k==='notice')studio114=true}
+ else{
+  if(k==='notice'||k==='practice')unread114=true
+  if(k==='score'||k==='course')coursePending114=true
+ }
+ resume114(k)
+}
+setInterval(()=>resume114(),5000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!teacher)coursePending114=true;resume114('focus')}})
+window.addEventListener('focus',()=>resume114('focus'))
+window.addEventListener('online',()=>resume114('online'))
+window.addEventListener('pageshow',e=>{if(e.persisted){if(!teacher)coursePending114=true;resume114('focus')}})
+
+
 function show(){if(!teacher){if(tab==='activities100')return activities100();if(tab==='survey100')return surveyPage100();if(tab==='quiz100')return trialQuiz100();if(tab==='sounds93')return lessonP93();if(tab==='call93')return phoneView93();if(tab==='shelf93')return viewShelf93();if(tab==='reader93')return reader93();if(tab==='news96')return newsToday93();if(tab==='inbox')return inbox()+newsToday93()}if(!teacher&&tab==='exam93')return viewExam93();if(!teacher&&tab==='self')return self89();return teacher?(tab==='board'?board():desk89()):tab==='home'?home():tab==='scene'?scenes():tab==='words'?words():tab==='match'?matchView():tab==='quiz'?quizView():tab==='done'?done():tab==='growth'?(auth?summary89():'')+progressDetails100()+trailView93()+growth():inbox()}
 function full(keep=false){if(tab!=='exam93')stopExam93();
  if(!opened88)return
@@ -1250,12 +1377,15 @@ function full(keep=false){if(tab!=='exam93')stopExam93();
  (info&&!(['news96','home'].includes(tab)&&info.startsWith('体验模式'))?'<div class="info">'+esc(info)+''+'</div>':'')+(msg?'<div class="notice" role="status">'+esc(msg)+'</div>':'')+
  (busy==='home'?'<div class="box loading">正在读取学习档案…</div>':show())+
  '<footer>柳州铁道职业技术学院　·　公共英语教学团队　 /　AI 仿真配图 · 模拟实训，非真实运营通知</footer></div>'
+ if(teacher&&job111){
+  for(const n of app.querySelectorAll('.main :is(button,input,select,textarea):not([data-j="pause111"])'))n.disabled=true
+ }
  app.scrollTop=keep?scroll:0
 }
 const newTask=()=>!teacher&&[data.notice,data.card].some(x=>x&&!data.completed[x.id])
 function init(){
  if(opened88)return
- launch93(initial89);work=initial89?.k||'design';idea=''
+ reset111();launch93(initial89);work=initial89?.k||'design';idea=''
  const ctx91=teacher&&teacherAPI.history?.(),match91=ctx91&&bank[[42,0,24,18,28,45,7,52,55,29,48,10,26,56][ctx91.t]]
  pick89=initial89?.i??(teacher?(match91?.lesson===Number(ctx91.l)?match91.i:bank.find(x=>x.lesson===Number(ctx91.l))?.i):undefined)??7
  reset89();adopted89.clear();source89=[];current89=0
@@ -1268,17 +1398,20 @@ function init(){
 }
 function leave(){
  if(!opened88)return
- silence96();stopExam93();examState93=null
+ keep111();reset111();silence96();stopExam93();examState93=null
  if(teacher&&lesson89)flush93(versions93.get(lesson89));stopVoice93();finish93(true);lessonRead93=phon93=null;trailMsg93='';stash92();window.railSounds92?.quiet(false);closeDeck91()
  courseSummary89=null;personal89='';opened88=false;host.style.display='none';app.innerHTML='';qid++;busy='';msg='';quiz=round=review=pending=null
+ pull89++;courseReq114=training114=null;lastTraining114=lastCourse114=0
+ recheck114=unread114=coursePending114=studio114=false
+ if(teacher)window.dispatchEvent(new Event('courseexit114'))
  document.body.style.overflow=prevOverflow;chatRoot.classList.remove('atStation')
  if(viewURL.get('view')==='rail'){const u=new URL(location.href);u.searchParams.delete('view');if(u.searchParams.get('study')==='news')u.searchParams.delete('study');history.replaceState(null,'',u)}
  if(window.speechSynthesis)speechSynthesis.cancel()
  returnFocus?.focus()
  if(returnMap94){returnMap94=false;studentMap()}
 }
-async function call(kwargs){
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),45000)
+async function call(kwargs,controller111){
+ const ctrl=controller111||new AbortController(),timer=setTimeout(()=>ctrl.abort(),45000)
  try{
  const body=teacher?{...kwargs,action:'englishStudio',op:'rail88',token,c}:{...kwargs,action:'englishRail88',studentToken:token}
  const r=await fetch(backend,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl.signal})
@@ -1290,7 +1423,7 @@ async function call(kwargs){
 const warn=e=>e.status?e.message:'网络繁忙，请稍后重试。'
 async function load(first){
  if(token!==identity())ed96=choose96()
- const epoch=++qid;idea=(initial89?.brief91||'').replace(/姓名/g,'称呼')
+ const reload111=teacher&&!!initial89?.resume92;const epoch=++qid;idea=(initial89?.brief91||'').replace(/姓名/g,'称呼')
  token=identity();c=teacher?teacherAPI.read().c:''
  data=empty();info='';msg='';auth=false;busy='home';tab='home';quiz=round=review=pending=null
  full()
@@ -1298,20 +1431,21 @@ async function load(first){
  try{
  const r=await call({mode:teacher?'report':'home'})
  if(epoch!==qid||identity()!==token)return
- data=r;auth=true;synced89=clock89(Date.now())+' 已同步';net89='';if(!teacher){course89();restore100()}
+ data=r;auth=true;lastTraining114=Date.now();synced89=clock89(Date.now())+' 已同步';net89='';if(!teacher){course89();restore100()}
  }catch(e){if(epoch!==qid)return;info=teacher?warn(e):(e.status===401?'请先在学习档案确认身份。':'云端暂时未连接。')+' 现在为体验模式，仅本页保留。'}
  }
  if(epoch!==qid)return
  if(!auth&&!teacher){data=sample;data.today=day(Date.now());data.rec=plan(data,null);if(!info)info='体验模式　·　可直接闯关，记录仅在本页保留。登录学习档案后可保存进度、接收班级任务和 DeepSeek 加练。'}
  if(teacher&&!auth&&!info)info='请先登录教师工作台。'
  route=data.rec?.route??data.route??1;zone=data.rec?.zone??1
+ if(teacher&&auth){if(!initial89?.explicit111&&!reload111&&!initial89?.teach100&&!initial89?.example97)read111();if(initial89?.explicit111)keep111()}
  if(!teacher&&first&&viewURL.get('study')==='news'){initial89=null;busy='';ed96.topic=0;return pressNav96(-1,false)}
  if(!teacher&&first&&['b','4','6'].includes(viewURL.get('exam'))){initial89=null;busy='';return openExam93(['b','4','6'].indexOf(viewURL.get('exam')))}
  if(!teacher&&first&&viewURL.has('scene')&&routes[+viewURL.get('scene')]){route=+viewURL.get('scene');if(zones[+viewURL.get('zone')])zone=+viewURL.get('zone')}
- if(teacher&&auth&&initial89?.teach100){const edit=initial89.teach100==='edit100';initial89=null;busy='';return teach100(edit)}if(teacher&&auth&&initial89?.example97){const n=initial89.example97;initial89=null;busy='';return example97(n)}if(teacher&&auth&&initial89?.bucket93){const sc=initial89.bucket93;initial89=null;busy='';return list93(sc)}if(!teacher&&first&&['call','phonics','library'].includes(viewURL.get('study'))){initial89=null;busy='';if(viewURL.get('study')==='call')return phoneNav93('call93');if(viewURL.get('study')==='phonics')return soundNav93('sounds93');return list93('class')}if(teacher&&auth&&initial89?.resume92&&!resume92()){msg='本页课件已重置，请重新选择知识点。'}if(teacher&&auth&&initial89?.project91){initial89=null;busy='';return project()}if(!teacher&&initial89)tab='self';initial89=null;focusWord=data.rec?.start||0;busy='';full()
+ if(teacher&&auth&&initial89?.teach100){const edit=initial89.teach100==='edit100';initial89=null;busy='';return teach100(edit)}if(teacher&&auth&&initial89?.example97){const n=initial89.example97;initial89=null;busy='';return example97(n)}if(teacher&&auth&&initial89?.bucket93){const sc=initial89.bucket93;initial89=null;busy='';return list93(sc)}if(!teacher&&first&&['call','phonics','library'].includes(viewURL.get('study'))){initial89=null;busy='';if(viewURL.get('study')==='call')return phoneNav93('call93');if(viewURL.get('study')==='phonics')return soundNav93('sounds93');return list93('class')}if(teacher&&auth&&initial89?.resume92&&!resume92()){msg='本页课件已重置，请重新选择知识点。'}if(teacher&&auth&&reload111)read111();if(teacher&&auth&&initial89?.project91){initial89=null;busy='';return project()}if(!teacher&&initial89)tab='self';initial89=null;focusWord=data.rec?.start||0;busy='';full()
  if(!teacher&&tab==='home'&&auth&&(data.count>0||data.rec.why.startsWith('根据以往'))&&(!data.card||data.card.day!==data.today))suggest(true)
 }
-function navTo(k){msg='';tab=k;full()}
+function navTo(k){msg='';tab=k;full();resume114('nav')}
 const styleExam93=document.createElement('style');styleExam93.textContent=".fastE93,.fastE93 section,.fastE93 section div,.hubsE93,.qsE93{display:flex;align-items:center;flex-wrap:wrap;gap:8px}\n.fastE93{margin:8px 0 12px;padding:10px 14px;border:1px solid #cfe3e0;border-radius:16px;background:white;justify-content:space-between;gap:10px}\n.fastE93 section{gap:16px}.fastE93 .light{min-height:36px;padding:6px 14px;background:#e3f2ec;color:#135953;border-radius:20px}\n.fastE93 section+section .light{background:#eef1fa;color:#2b4d78}\n.hubsE93,.qsE93{margin:10px 0 16px}.hubsE93 button{min-width:82px}\n.focusE93{margin:16px 0}.focusE93 summary,.exam93 summary{cursor:pointer;font-weight:650}.focusE93 .between{margin-top:14px}.termE93 b{font-size:16px;color:#006b61}.termE93 span{font-weight:500}\n.termsE93,.exgrid93,.colsE93{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.termE93{background:#f4f8f7;border-radius:12px;text-align:left;align-items:stretch;flex-direction:column;padding:14px}.termE93 p{font:400 15px/1.45 Arial;margin:0}\n.exgrid93 article{background:linear-gradient(125deg,#fff,#f0f7f5);overflow:hidden;position:relative}.exgrid93 article:before{content:\"\";height:3px;background:#39ac9d;width:32px;position:absolute;top:0;left:20px}.exgrid93 article:nth-child(2n):before{background:#e3af51}.exgrid93 h3{margin:6px 0 14px}.exgrid93 .between>b{color:#517072;font-size:13px}\n.exam93{overflow-wrap:anywhere}.exam93 h3{font-size:19px;line-height:1.45;margin:14px 0}.exam93 input,.exam93 textarea{border:1px solid #bfcfcf;width:100%;background:white;border-radius:12px;padding:12px;color:var(--ink);font:17px/1.55 Arial,sans-serif}.exam93 textarea{resize:vertical;margin:12px 0}\n.exam93 .qsE93 button{min-width:34px;min-height:34px;font-size:13px;padding:6px;border-radius:9px}.greenE93{background:#d7f3e7;color:#0a6750}.redE93{background:#ffe5d9;color:#854025}\n.exam93 .colsE93{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}\n.docE93,.promptE93{font:17px/1.72 Georgia,\"Microsoft YaHei\",serif;white-space:pre-line;color:#193f4b}.docE93 mark{background:#ffdf92;padding:3px;border-radius:5px;color:#523815;font-weight:700}\n.listE93{display:grid;gap:7px}.denseE93{grid-template-columns:repeat(2,minmax(0,1fr))}.ansE93{justify-content:flex-start;text-align:left;border:1px solid #d7e5e4;padding:11px 14px;border-radius:12px;font:500 16px/1.4 Arial,sans-serif;color:#22424a}.ansE93 i{font-size:13px;font-style:normal;color:#547272;font-weight:600}.ansE93.picked,.ansE93.good{border-color:#168776;color:#005f56;background:#e3f6ef}.ansE93.bad{color:#9b3c19;border-color:#cf966e;background:#fff0e7}.ansE93:disabled{opacity:1}.ansE93:disabled:not(.good):not(.bad){opacity:.65}\n.noteE93{background:#e9f5ee;padding:14px;border-radius:12px;margin:15px 0;white-space:pre-line}.missE93{background:#fff4e5}.noteE93 p,.summaryE93 p{margin:6px 0}.endE93{margin:18px 0 10px}.exam93 details{margin-top:14px}.exam93 summary{color:#2c6565}.scoreE93{background:linear-gradient(120deg,#112c46,#076a69);padding:24px;border-radius:18px;color:#fff}.scoreE93 h1,.scoreE93 p,.scoreE93 small{color:#fff}.exam93 .scoreE93 h1{font-size:30px}\n@media(max-width:880px){.exgrid93{grid-template-columns:repeat(2,minmax(0,1fr))}.termsE93,.exam93 .colsE93{grid-template-columns:1fr}.colsE93>.docE93{max-height:39vh;overflow:auto}}\n@media(max-width:560px){.exgrid93{grid-template-columns:1fr;gap:9px}.exgrid93 article{padding:14px}.exgrid93 h3{font-size:17px;margin:6px 0 8px}.fastE93{padding:10px;gap:8px}.fastE93 section{gap:8px;justify-content:space-between;width:100%}.fastE93 section b{font-size:13px}.fastE93 .light{font-size:13px;padding:6px 10px}.fastE93 section div,.qsE93{gap:5px}.exam93 .qsE93 button{min-width:28px;min-height:32px}.ansE93{font-size:16px;padding:10px}.denseE93 .ansE93{font-size:14px;padding:8px 6px}.exam93 .docE93{font-size:16px;padding:14px}.exam93 .buttons{gap:6px}}\n@media(max-width:370px){.denseE93{grid-template-columns:1fr}}\r\n";shadow.append(styleExam93)
 const fieldsExam93=[
 [
@@ -1688,7 +1822,7 @@ async function track93(kind,title,score){
   const reply=await call({mode:'track93',...record})
   if(sess!==qid||identity()!==token)return
   if(!Array.isArray(reply.trails93))throw Error()
-  data.trails93=reply.trails93;trailMsg93=''
+  data.trails93=reply.trails93;trailMsg93='';tell114('practice')
  }catch{if(qid!==sess)return;trailMsg93='本次记录未同步，请检查网络。';data.trails93=[{...record,at:Date.now(),local:true},...(data.trails93||[])]}
  if(tab==='growth')full(true)
  else if(trailMsg93){const p=document.createElement('p');p.className='notice';p.textContent=trailMsg93;app.querySelector('footer')?.before(p)}
@@ -1736,7 +1870,7 @@ async function flush93(rec){
   try{
    const result=await call({...patch,rev:rec.rev})
    if(!result.rev)throw Error()
-   rec.rev=result.rev;rec.error=false;teacherAPI.changedCourse100()
+   rec.rev=result.rev;rec.error=false;teacherAPI.changedCourse100();if(rec.scope==='class')tell114('library')
    if(!rec.next)mark93(rec,rec.scope==='class'?'已同步 · '+rec.c:'已自动保存到个人库')
   }catch(e){rec.error=true;mark93(rec,(e.status===400?warn(e):'保存失败，请重试'))}
  }
@@ -1758,7 +1892,7 @@ async function share93(toClass){
   const id=toClass?(record.shareId||shelfId93()):shelfId93()
   mark93(record,'正在保存副本…')
   const reply=await call({mode:'save93',scope:toClass?'class':'mine',id,rev:toClass?record.shareRev||0:0,pack:original,point:pick89,route,zone,style:style89,title:bank[pick89].name+' · '+original.slides[0].title})
-  if(!reply.rev)throw Error();teacherAPI.changedCourse100()
+  if(!reply.rev)throw Error();teacherAPI.changedCourse100();if(toClass)tell114('library')
   if(toClass){record.shareId=id;record.shareRev=reply.rev}
   mark93(record,toClass?'已共享至 '+record.c+' · 再次共享可更新':'个人库已保存副本')
  }catch(e){mark93(record,warn(e));if(e.status===400)record.shareId=record.shareRev=null}
@@ -1773,7 +1907,7 @@ async function list93(scope){
  try{
   const r=await call({mode:'shelf93',scope})
   if(session!==qid||stamp!==shelfLoad93||identity()!==token)return
-  shelfRows93=r.items||[]
+  shelfRows93=r.items||[];lastShelf114=Date.now()
  }catch(e){if(session!==qid||stamp!==shelfLoad93)return;shelfRows93=[];msg=warn(e)}
  if(teacher?work==='shelf93':tab==='shelf93')full(true)
 }
@@ -1796,7 +1930,7 @@ async function fetchBook93(r,del){
   if(qid!==session||token!==identity()||(teacher?work!=='shelf93':tab!=='shelf93'))return
   msg=''
   if(del){
-   teacherAPI.changedCourse100();if(rec?.id===r.id){rec.retired=true;lesson89=null;latest92=null}
+   teacherAPI.changedCourse100();if(menu93==='class')tell114('library');if(rec?.id===r.id){rec.retired=true;lesson89=null;latest92=null}
    if(rec?.shareId===r.id){rec.shareId=null;rec.shareRev=null}
    return list93(scope)
   }
@@ -2298,6 +2432,49 @@ function myLine92(){
  return '<div class="box learn92"><div><small>MY PROGRESS　/　前后变化</small><h3>'+esc(routes[last.route].place)+' · '+esc(zones[last.zone])+'</h3><b>'+change+'</b><p>'+label+' '+esc(next)+'</p>'+button('again92:'+last.route+'-'+last.zone,'同场景再练 →','primary')+'</div><div><div class="bars92" aria-label="最近练习答对题数">'+recent.map((v,i)=>'<div><b>'+v.score+'/5</b><i style="height:'+Math.max(3,v.score*14)+'px"></i><small>第 '+(i+1)+' 轮</small></div>').join('')+'</div><p>取最近 '+recent.length+' 轮同场景同难度的闯关，题目可能不同。仅对比练习表现。</p></div></div>'
 }
 
+// One compact, course-specific example. Student rehearsal stays on this page
+// and is never registered as a scored assignment or a knowledge assessment.
+const passages112=[["柳铁迎新日","Welcome to Campus","1","Welcome to Liuzhou! What’s your major?","用两句话介绍专业，再问一句对方的兴趣。","新同学问你学什么专业。","I study railway engineering.","I’m from Liuzhou.","It starts at nine.","听到 major 就回答所学专业。说完可以追问 What about you?"],["窑埠古镇","Yaobu Ancient Town","9","I usually study on campus, but last Sunday I showed a friend around Yaobu.","把日常活动改写成上周日的一次经历，圈出两个时间词。","Last Sunday, we ___ a visitor around Yaobu.","showed","show","will show","last Sunday 指过去发生并结束的事。show 的过去式是 showed。"],["室外轨道综合实训场","Track Training Ground","p1-8","She noticed a mistake in her notes and measured the distance again.","用一次复测的行动说明“认真”，让同伴指出证据。","Which action shows that she was careful?","She checked the distance again.","She wrote down the time.","She took a photo.","measured … again 说明她重新测量，和 checked … again 对应。"],["柳州站志愿岗","Liuzhou Railway Station","6","The visitors arrive in ten minutes. Let’s meet them first.","听两件待办事项，按紧急程度说出先做哪一件。","The poster is due tomorrow. What should we do first?","Meet the visitors.","Finish tomorrow’s poster.","Choose a poster font.","in ten minutes 比 tomorrow 更紧迫，先去接人。"],["铁道运输与信号实训中心","Railway Operations and Signalling","p0-4","By the time the session began, we had checked the timetable.","把核对时刻表与实训开始画在时间轴上，再写一句实训日志。","Which happened earlier?","The timetable check.","The start of the session.","Both happened at once.","had checked 是过去完成时，核对时刻表发生在实训开始之前。"],["柳江晨跑","Along the Liujiang River","9","I used to put off my reading. Now I read for ten minutes before my run.","对比两周的时间记录，找出改变拖延习惯的具体做法。","What has changed?","Reading is now part of the morning routine.","The run takes ten minutes.","Reading has been put off again.","used to 与 now 提示前后对比。ten minutes 修饰 read。"],["龙潭公园志愿服务","Longtan Park","7","Would you like to help visitors at Longtan Park this Saturday?","先邀请同伴，再让对方礼貌婉拒并提出另一个时间。","你周六没空，希望改到周日。","I’d love to, but I’m busy. How about Sunday?","Yes, Saturday works for me.","You’re welcome.","I’d love to, but … 表示婉拒。How about …? 提议改期。"],["柳铁开放日","Campus Open Day","8","Our train models will be displayed in the hall on Friday.","把主动句改成海报标题，保留时间与地点。","The club will display the models. → The models ___ by the club.","will be displayed","will display","were displayed","模型是被展出的对象，will be 加过去分词表示将来被动。"],["柳江河畔公益行动","Liujiang River Cleanup","9","A volunteer made a bilingual map so that more people could join the cleanup.","找出专业能力、志愿行动与受益者之间的关系。","Why did the volunteer make the map?","To help more people take part.","To count the volunteers.","To change the meeting point.","so that 引出目的。take part 对应原句中的 join。"],["柳州站问询台","Station Information Desk","p0-10","The tour was set for 9:15, but it now starts at 9:50.","先遮住原句读两遍，让学生记下原时间和改后时间，再核对尾音。","What time does the tour start now?","9:50","9:15","9:05","听到 but 和 now 后更新记录。fifteen 与 fifty 的重音和词尾不同。"],["轨道测量实训","Track Surveying","p1-8","Our group recorded the results accurately.","先看空格修饰谁，再由形容词变为副词。","The team recorded the results ___ (accurate).","accurately","accurate","accuracy","修饰动词 recorded 的方式用副词 accurately，不能选形容词或名词。"],["柳州站失物招领","Lost and Found","p0-8","Found a bag? Please take it to the service desk by Gate 3.","圈出地点词，辨别服务台与检票口之间的位置关系。","Where should a found bag be taken?","To the service desk near Gate 3.","To the ticket office.","To Platform 3.","by 表示在旁边。Gate 3 是定位线索，目的地是服务台。"],["柳铁实训通知","Training Notice","p4-3","Please confirm your visit by Friday and bring your student ID on Monday.","先圈出截止时间，再把通知改写为一封英文确认邮件。","哪句准确传达两项要求？","最迟周五确认，周一带学生证。","周五带学生证，周一确认。","周五以后确认，周一领学生证。","by Friday 表示最迟周五。区分 confirm 和 bring 对应的动作及日期。"],["铁道运输与信号实训中心","Railway Operations and Signalling","p0-4","I’m good at explaining things. Could I show visitors how the simulator works?","两人打电话，一人说兴趣和长处，另一人推荐合适的实训岗位。","Which role best matches this strength?","A guide for the training centre.","A photographer for the school paper.","A designer for the event poster.","explaining things 对应讲解工作。推荐时可用 You’d make a good guide."],["机车检修实训","Locomotive Maintenance","p4-3","I worked with an engineer. The engineer taught me to keep a maintenance log.","用两句求职信写明实训经历，区分首次提到与再次提到的人。","I met ___ engineer. ___ engineer showed me the log.","an / The","a / The","the / An","engineer 以元音音素开头，初次提到用 an，再次指同一人用 the。"],["柳州洋紫荆观察","Bauhinia in Liuzhou","16","She recorded the flowering dates every spring. Now she wants to study plant science.","把长期行动和职业意向连起来，用文中证据说明判断。","What supports her interest in plant science?","Keeping a record of when the trees flower.","Reading a train timetable.","Making a station announcement.","flowering dates 指花期。持续记录是判断她对植物感兴趣的依据。"]]
+function story112(n,faculty,asset){
+ const line=passages112[n-1]
+ if(!line)return ''
+ const [place,en,pic,say,task,q,answer,alt1,alt2,why]=line
+ const file=/^p/.test(pic)?'pix'+pic[1]:'study97-'+pic
+ const cell=Number(pic.split('-')[1])
+ const pos=Number.isFinite(cell)?(cell%4*100/3)+'% '+Math.floor(cell/4)*50+'% / 402% 302%':'center / cover'
+ const image='<div class="pic112" aria-hidden="true" style="background:url('+asset+'yingqi/'+file+'.webp) '+pos+'"></div>'
+ const phrase='<div class="copy112"><div class="spot112"><span>柳铁英语 · 第 '+String(n).padStart(2,'0')+' 课</span><b>'+place+'</b><em lang="en">'+en+'</em></div><div lang="en" class="line112">'+say+'</div></div>'
+ const opts=[alt1,alt2]
+ opts.splice((n*2+Math.floor(n/3))%3,0,answer)
+ const sample=faculty?'<div class="coach112"><p>'+task+'</p><button type="button" data-plan112="'+n+'">带入备课室 <span aria-hidden="true">→</span></button></div>':
+ '<details class="try112"><summary>试答一题</summary><strong>'+q+'</strong><div class="answers112">'+opts.map((s,j)=>'<button type="button" data-answer112="'+(s===answer?'yes':'no')+'" aria-pressed="false"><span>'+('ABC'[j])+'</span>'+s+'</button>').join('')+'</div><p role="status"></p><small>课外自练 · 不计分</small></details>'
+ return '<section class="local112" data-lesson112="'+n+'" aria-label="柳铁英语情境">'+image+phrase+sample+'</section>'
+}
+const localSheet112=document.createElement('style')
+localSheet112.textContent=".local112{--pine112:#086b62;--ink112:#103549;border-radius:19px;border:1px solid #d6e5e5;display:grid;grid-template-columns:118px minmax(0,1fr) minmax(220px,26%);align-items:center;gap:21px;padding:12px 22px 12px 12px;background:linear-gradient(100deg,#edf7f5,#fff 63%);color:var(--ink112);overflow:hidden;position:relative;isolation:isolate}\n.local112 .pic112{min-height:96px;align-self:stretch;border-radius:12px;box-shadow:inset 0 0 0 1px #0032400a}\n.local112 .spot112{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;line-height:1.42}\n.local112 .spot112 span{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:750;color:var(--pine112)}\n.local112 .spot112 span:before{content:'';background:#078679;border:3px solid #b4e3db;border-radius:50%;width:12px;height:12px;box-sizing:border-box}\n.local112 .spot112 b{font-size:14px;color:#193d49}\n.local112 .spot112 em{font:600 11px/1.4 Arial,sans-serif;color:#536d78;letter-spacing:.06em;text-transform:uppercase}\n.local112 .line112{font:500 clamp(18px,1.48vw,23px)/1.32 Georgia,'Times New Roman',serif;text-wrap:pretty;margin-top:7px;letter-spacing:.003em;max-width:64ch}\n.local112 .coach112{border-left:1px dashed #b5cecd;padding:4px 0 4px 20px}\n.local112 .coach112 p{color:#365664;font-size:14px;line-height:1.5;margin:0 0 3px}\n.local112 .coach112 button,.local112 .try112 summary{background:none;border:0;padding:4px 0;margin:0;min-height:30px;color:var(--pine112);font-size:14px;font-weight:700;border-radius:0;cursor:pointer}\n.local112 .coach112 button:hover,.local112 .try112 summary:hover{text-decoration:underline;color:#044943}\n.local112 .coach112 button span{margin-left:6px}\n.start97+.lab97+.local112{margin-top:17px;grid-template-columns:108px 1fr auto}\n.local112 .try112 summary{border:1px solid #b9ddd8;background:#f3faf9;padding:10px 17px;border-radius:12px;list-style:none;width:max-content}\n.local112 summary::-webkit-details-marker{display:none}\n.local112 .try112 summary:after{content:' ＋';font-weight:500}\n.local112 .try112[open] summary:after{content:' －'}\n.local112 .try112[open]{grid-column:1/-1;border-top:1px solid #d7e8e7;padding:11px 4px 2px}\n.local112 .try112[open] summary{float:right;background:none;border:0;padding:2px 10px}\n.local112 .try112 strong{font-size:16px;display:block;padding:5px 0 12px;line-height:1.6}\n.local112 .answers112{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;clear:both}\n.local112 .answers112 button{background:white;display:flex;gap:9px;align-items:center;text-align:left;color:#133d50;border:1px solid #c8dcd9;border-radius:11px;padding:11px 12px;line-height:1.5;font-size:15px;font-weight:500;min-height:44px;cursor:pointer}\n.local112 .answers112 button span{color:#087365;font-size:13px;font-weight:700}\n.local112 .answers112 button:hover{border-color:#128071}\n.local112 .answers112 button[aria-pressed=true]{background:#fff3de;border-color:#b1691e}\n.local112 .answers112 button[data-answer112=yes][aria-pressed=true]{background:#e1f7ec;border-color:#00776b}\n.local112 .try112 p{margin:12px 0 4px;color:#824009;font-weight:600}\n.local112 .try112 p.hit112{color:#016756}\n.local112 .try112 small{display:block;font-weight:500;color:#59717b;margin-top:7px}\n.local112 :is(button,summary):focus-visible{outline:3px solid #c7841c;outline-offset:2px}\n@media(max-width:980px){\n .local112{padding:12px;gap:13px;grid-template-columns:95px minmax(0,1fr) minmax(184px,28%)}\n .local112 .coach112{padding-left:13px}\n .local112 .spot112 em{display:none}\n .local112 .line112{font-size:18px}\n}\n@media(max-width:740px){\n .local112,.start97+.lab97+.local112{grid-template-columns:76px minmax(0,1fr);gap:10px 13px;padding:13px}\n .local112 .coach112,.local112 .try112{grid-column:1/-1}\n .local112 .pic112{min-height:80px;max-height:111px}\n .local112 .coach112{border:0;border-top:1px dashed #bed8d5;padding:8px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n .local112 .coach112 p{margin:0;font-size:13px;flex:1 1 155px}\n .local112 .coach112 button{margin-left:auto;min-height:38px}\n .local112 .spot112{gap:1px 9px}\n .local112 .spot112 span{font-size:12px}\n .local112 .line112{font-size:17px;margin-top:3px}\n .local112 .answers112{grid-template-columns:1fr;gap:6px}\n .local112 .try112:not([open]) summary{width:100%;text-align:center;box-sizing:border-box}\n .local112 .try112[open] summary{padding-right:0}\n .local112 .try112 strong{font-size:15px}\n}\n"
+shadow.append(localSheet112)
+function now112(){
+ const current=window.yqStudent100?.()
+ const n=Number(current?.lesson||window.yqTrial100?.lesson||1)
+ return passages112[n-1]?n:1
+}
+function updateStudy112(){
+ if(teacher||!opened88||tab!=='home')return
+ const item=app.querySelector('.local112'),n=now112()
+ if(item&&+item.dataset.lesson112!==n)item.outerHTML=story112(n,false,base)
+}
+document.addEventListener('yq-student100',updateStudy112)
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-answer112]')
+ if(!b)return
+ const card=b.closest('.local112')
+ if(!card||card.dataset.lesson112!=now112())return updateStudy112()
+ const group=b.closest('.try112')
+ for(const choice of group.querySelectorAll('[data-answer112]'))choice.setAttribute('aria-pressed',String(choice===b))
+ const result=group.querySelector('p'),ok=b.dataset.answer112==='yes'
+ result.classList.toggle('hit112',ok)
+ result.textContent=(ok?'答对了。':'再试一次。')+passages112[+card.dataset.lesson112-1][9]
+})
 function routeStatus100(j){
  const now=window.yqStudent100?.()
  if(!auth||!now?.ready)return ['找知识点，先做自测','跟随老师完成任务','看成绩，订正后再练'][j]
@@ -2337,7 +2514,7 @@ function home(){
  return '<section class="start97"><div class="ribbon89 intro97"><div class="hello97"><div><span class="city99"><svg class="bau99" aria-hidden="true" width="22" height="22" viewBox="0 0 26 26"><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(0 13 13)" fill="#E9679A"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(72 13 13)" fill="#F7B0C7"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(144 13 13)" fill="#E590BA"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(216 13 13)" fill="#EC7CAA"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(288 13 13)" fill="#FFC5D7"/><circle cx="13" cy="13" r="2.4" fill="#FFDA84"/></svg>LIUZHOU · RAIL ENGLISH</span><h2>'+title+'</h2><p>'+intro+'</p>'+(auth?'<small>'+esc(net89||synced89)+'</small>':'')+'</div><rail-sound92></rail-sound92></div>'+
  '<div class="data97">'+metrics((data.days[data.today]?.n||0),'今日实训')+metrics(streak()+' 天','连续打卡')+metrics(data.count,'累计轮次')+metrics(rate(data.right,data.total),'答对比例')+'</div></div>'+
  (auth?summary89():'')+'<section class="steps97" aria-label="学习任务">'+steps+'</section></section>'+
- '<div class="lab97"><section class="practice97"><div><small>'+icon('pin',16)+esc(r.place)+' · '+esc(zones[zone])+' · 5 题</small><h2>'+esc(r.title)+'</h2><div class="buttons">'+button('base','情境闯关 '+icon('go',17),'primary')+button('scene','换场景','light')+'</div></div>'+button('word:0',picture(route,0)+'<span>'+esc(r.words[0].en)+'  ↗</span>','photo97')+'</section>'+entranceExam93()+'</div>'+
+ '<div class="lab97"><section class="practice97"><div><small>'+icon('pin',16)+esc(r.place)+' · '+esc(zones[zone])+' · 5 题</small><h2>'+esc(r.title)+'</h2><div class="buttons">'+button('base','情境闯关 '+icon('go',17),'primary')+button('scene','换场景','light')+'</div></div>'+button('word:0',picture(route,0)+'<span>'+esc(r.words[0].en)+'  ↗</span>','photo97')+'</section>'+entranceExam93()+'</div>'+story112(now112(),false,base)+
  '<section class="student91">'+heading('RAIL ENGLISH','专业英语',button('match',icon('game')+' 翻牌配对','link'))+rowZone()+
  '<div class="split"><section>'+majorE93()+'<div class="strip">'+r.words.slice(1,4).map((w,i)=>button('word:'+(i+1),picture(route,i+1)+'<b>'+w.en+'</b><span>'+w.cn+'</span>','mini')).join('')+'</div></section><div class="right">'+suggestPanel()+'</div></div></section>'+newsToday93()
 }
@@ -2428,7 +2605,7 @@ async function finish(){
  try{
  const r=await call({mode:'finish',id,start,zone,route,type,setId,choices})
  if(epoch!==qid||identity()!==token)return
- data=r;busy='';pending=null;full()
+ data=r;busy='';pending=null;tell114('practice');lastTraining114=Date.now();synced89=clock89(lastTraining114)+' 已同步';net89='';full()
  if(type==='base'&&(!data.card||data.card.day!==data.today))suggest(true)
  }catch(e){if(epoch!==qid)return;busy='';msg=warn(e)+' 本轮尚未确认保存，请重试同步。';pending=x;full()}
 }
@@ -2510,7 +2687,7 @@ function handoff(){
 
 let work='design',pick89=7,style89=0,lesson89=null,review89=null,slide89=0,source89=[],current89=0,upload89='',exam89=null,initial89=null,synced89='',school89=null,net89='',busy89=false
 const clock89=x=>new Date(x).toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Shanghai'})
-const tabs89=()=>'<div class="buttons tabs89">'+[['design','教案与交互课件'],['shelf93','课件库'],['lib','题库与推送'],['ppt','PPT 点评'],['report','实训数据']].map(([k,v])=>button('pane:'+k,v,work===k||work==='examples97'&&k==='shelf93'?'primary':'light')).join('')+'</div>'
+const tabs89=()=>'<div class="buttons tabs89">'+[['design','教案与交互课件'],['shelf93','课件库'],['lib','题库与推送'],['ppt','PPT 点评'],['report','实训数据']].map(([k,v])=>button('pane:'+k,'<span>'+v+'</span><span class="short111">'+({design:'备课',shelf93:'课件库',lib:'题库',ppt:'PPT 点评',report:'实训'})[k]+'</span>',work===k||work==='examples97'&&k==='shelf93'?'primary':'light')).join('')+'</div>'
 function stats89(){
  const x=data.voice||[],vx=x.filter(Boolean)
  if(teacher)return '<div class="ribbon89"><div><b>'+esc(c)+'</b><small>课后实训 · '+(net89||synced89)+'</small></div><div><b>'+data.students+'</b>参与人数</div><div><b>'+data.count+'</b>实训轮次</div><div><b>'+rate(data.right,data.total)+'</b>答对比例</div>'+button('board','图词投屏 ↗','light')+'</div>'
@@ -2528,8 +2705,120 @@ function pickers89(){
 function note89(title){
  return '<textarea aria-label="补充要求" id="idea88" rows="'+(teacher&&work==='design'&&idea.length>135?5:2)+'" maxlength="'+(teacher&&work==='design'?1000:140)+'" placeholder="'+title+'">'+esc(idea)+'</textarea>'
 }
+// Keep only the active teacher's unsent instructions in memory, isolated by class and point.
+let draftUser111='',draft111=new Map(),failure111=null,job111=null,revise111=false
+const jobNames111={design:'教案与交互课件',ppt:'单页点评',game:'限时闯关',quiz:'随堂三题',draft:'课后练习'}
+function draftKey111(view=work){return JSON.stringify([c,pick89,view])}
+function keep111(){
+ if(!teacher||!auth||!opened88||!token||identity()!==token||!['design','ppt','lib'].includes(work))return
+ if(draftUser111!==token){draft111.clear();draftUser111=token}
+ draft111.set(draftKey111(),{text:idea,minutes:studioMins93,values:studioValues93,route,zone})
+}
+function read111(){
+ if(!teacher||!token||identity()!==token||draftUser111!==token)return
+ const note=draft111.get(draftKey111())
+ if(!note)return
+ idea=note.text
+ if(work==='design'&&!lesson89){
+   studioMins93=note.minutes;studioValues93=note.values;route=note.route;zone=note.zone
+ }
+}
+function reset111(){
+ abort111();failure111=null;revise111=false
+ if(draftUser111!==identity()){draft111.clear();draftUser111=''}
+}
+function abort111(){
+ const j=job111
+ if(!j)return
+ clearInterval(j.timer);job111=null;j.ctrl?.abort()
+}
+async function assist111(payload,k){
+ if(!teacher||!jobNames111[k])return call(payload)
+ const j=job111={start:Date.now(),k,view:work,epoch:qid,ctrl:new AbortController()}
+ failure111=null;keep111();full(true)
+ const box=el('.response111')
+ if(box)box.scrollIntoView({block:'nearest'})
+ j.timer=setInterval(()=>{
+   if(job111!==j||j.epoch!==qid||!opened88){clearInterval(j.timer);return}
+   const time=el('#time111')
+   if(time)time.textContent=Math.floor((Date.now()-j.start)/1000)+' 秒'
+ },1000)
+ try{
+  const r=await call(payload,j.ctrl)
+  if(j.ctrl.signal.aborted)throw Error()
+  if(k==='design'&&(!Array.isArray(r.slides)||r.slides.length!==5||warning91(r.slides)))throw Object.assign(Error('课件内容不完整。'),{status:422})
+  if(k==='ppt'&&!r.slides?.[0])throw Error()
+  return r
+ }catch(e){
+  if(job111===j&&qid===j.epoch&&identity()===token){
+    fail111(k,j.interrupted?'已停止等待。':j.ctrl.signal.aborted?'响应超时。':warn(e))
+  }
+  throw e
+ }finally{
+  clearInterval(j.timer)
+  if(job111===j)job111=null
+ }
+}
+function fail111(k,note){
+ if(!teacher||!jobNames111[k])return
+ failure111={k,note,c,i:pick89,view:work}
+}
+function response111(){
+ const f=failure111
+ const j=job111
+ if(j&&j.view===work)return '<div class="response111" role="status" aria-live="polite"><div><b>DeepSeek 正在生成'+jobNames111[j.k]+'</b><small>已等待 <span id="time111">0 秒</span> · 生成后请核对内容</small></div>'+button('pause111','停止等待','light')+'</div>'
+ if(!f||f.i!==pick89||f.c!==c||f.view!==work)return ''
+ const retry={design:'design89',ppt:'crit89',draft:'draft',game:'add93:game',quiz:'add93:quiz'}[f.k]
+ return '<div class="response111 failed111" role="alert"><div><b>'+jobNames111[f.k]+'暂未生成</b><small>'+esc(f.note)+' 输入已保留，可修改后重试。</small></div><div class="buttons">'+(f.k==='design'&&!lesson89?button('sample111','先用本课示范','light'):'')+button(retry,'重新生成','primary')+'</div></div>'
+}
+function studio111(p){
+ const title=caption94(p)+'　'+p.name
+ const lesson=p.lesson,cls=esc(c)
+ const brief=routeBrief93(p,studioValues93)
+ const spare=teacherAPI.workshop111?.(lesson)
+ const back=spare?button('workshop111','共备工坊','link'):''
+ const head='<div class="rail111"><span>'+esc(title)+'</span><div>'+back+button('changeClass',cls+'　切换班级','link')+'</div></div>'
+ if(lesson89)return head+'<details class="box revise111" '+(revise111||failure111?.k==='design'||job111?.k==='design'?'open':'')+'><summary>调整备课要求，生成新课件</summary>'+task89()+'</details>'+editor89(lesson89)
+ const parts=({15:[2,3,5,5],30:[4,8,12,6],45:[5,12,18,10],90:[10,25,35,20]})[studioMins93]
+ const context=passages112[lesson-1],local=context&&idea.includes(context[3])&&idea.includes(context[0])
+ const steps=local?[['导入',context[0]+' · '+context[3]],['示范',p.teach95||p.rule],['练习',context[4]],['验收',context[5]+' 请学生先作答，再说明理由。']]:[['导入',p.challenge],['示范',p.teach95||p.rule],['练习',brief.task||p.q],['验收',brief.output||p.rule]]
+ const note=steps.map(([k,v],i)=>'<li><span>'+k+'<small>'+parts[i]+'′</small></span>'+esc(v)+'</li>').join('')
+ const hero='<div class="hero111"><img alt="" src="'+base+'yingqi/study97-'+lesson+'.webp"><div><small>LESSON PLAN　/　'+studioMins93+' MIN</small><h3>课堂安排预览</h3></div></div>'
+ return head+'<div class="prep111">'+task89()+'<aside class="box preview111">'+hero+'<ol>'+note+'</ol>'+button('sample111',icon('book')+' 打开本课示范课件','light')+'</aside></div>'
+}
+async function sample111(){
+ if(busy||!teacher||!auth||lesson89||!opened88||work!=='design'||identity()!==token)return
+ const p=bank[pick89],minutes=studioMins93,brief=idea,lens=studioValues93,epoch=qid,prevZone=zone
+ keep111();failure111=null;msg='';revise111=false
+ if(p.book94&&alternates100[p.i-96]&&examples97[p.lesson-1]?.point!==p.i)fallbackDeck100(p)
+ else await example97(p.lesson)
+ if(qid!==epoch||identity()!==token||!lesson89||!samplePacks97.has(lesson89))return
+ if(p.i===pick89){
+   // A demonstration is never attributed to the teacher's pending AI request.
+   zone=prevZone;idea=brief;studioValues93=lens;studioMins93=minutes
+   slot93(lesson89,minutes)
+   location93().label='示范课件 · 修改后另存个人副本'
+   full();el('.editor89')?.scrollIntoView({block:'start'})
+ }
+}
+function pick111(p){
+ const sel=(key,label,items,current)=>'<label>'+label+'<select id="'+key+'" '+(busy?'disabled':'')+'>'+items.map(([v,name])=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>'
+ const ordered=[...new Set(text94.map(x=>x.lesson))].sort((a,b)=>a-b)
+ const pts=(p.book94?text94:origin94).filter(x=>x.lesson===p.lesson)
+ const lessons=ordered.map(n=>[n,'第 '+pad(n)+' 课 · '+course94(text94.find(x=>x.lesson===n)).kind])
+ if(!p.book94)lessons.unshift(['h'+p.lesson,'原课堂第 '+p.lesson+' 课'])
+ return '<div class="filters89">'+sel('lesson111','教学课次',lessons,p.book94?p.lesson:'h'+p.lesson)+sel('point89','知识点',pts.map(x=>[x.i,x.name]),p.i)+sel('routeSelect','职业情境',routes.map((x,i)=>[i,x.name]),route)+sel('zone89','练习难度',zones.map((x,i)=>[i,x]),zone)+'</div>'
+}
+function form111(p){
+ const form=form93(p)
+ const text=form.slice(form.indexOf('<div class="slots93"'))
+ const hint='例如，42 人，学生容易漏听时间。先示范，再让同桌互问，最后换题复测。'
+ return '<section class="box form89 make111"><h2>教案与交互课件</h2>'+pick111(p)+'<label>课堂时长</label>'+text+'<label for="idea88">班情与教学要求</label>'+note89(hint)+'<small>可粘贴教材段落，请勿填写姓名、学号等个人信息。</small>'+(job111?.k==='design'||failure111?.k==='design'?response111():'<div class="between">'+button('design89',icon('ai')+' DeepSeek 生成教案与课件','primary',busy||!auth?'disabled':'')+'</div>')+'</section>'
+}
+
 function task89(){
  const p=bank[pick89]
+ if(teacher&&work==='design')return form111(p)
  return '<section class="box form89">'+pickers89()+form93(p)+note89(teacher?'填写班情、难点、活动要求或粘贴教材原文。例如 42 人，基础薄弱，先读站内通知，再小组改写，不依赖手机。':'可选，例如我总分不清车次和时间，多练日常对话')+'<div class="between"><small>请勿输入姓名、学号等个人信息</small>'+button(teacher?'design89':'make89',busy?'正在生成…':teacher?'DeepSeek 生成教案与交互课件':'DeepSeek 为我出 3 题','primary',busy||!auth?'disabled':'')+'</div></section>'
 }
 function question89(){
@@ -2586,17 +2875,17 @@ async function example97(n){
 
 function desk89(){
  if(!auth)return button('reload','重新加载','primary')
- let p=bank[pick89],bar=stats89()+tabs89()
+ let p=bank[pick89],bar=tabs89()+(work==='report'?stats89():'')
  if(work==='examples97')return tabs89()+samples97();if(work==='shelf93')return bar+viewShelf93();if(work==='report')return bar+panelTeacher93()+teacherView()
- if(work==='lib')return bar+library89()+shelf89()+question89()
- if(work==='ppt')return bar+uploadView89()
- return bar+heading('TEACHING STUDIO　/　课前','制作教案与交互课件',button('changeClass','切换班级','link'))+(lesson89?'':guide92())+(samplePacks97.has(lesson89)?'<details class="box"><summary>调整备课要求，使用 DeepSeek 重新生成</summary>'+task89()+'</details>':task89())+(lesson89?editor89(lesson89):outline93(p))+evidence()
+ if(work==='lib')return bar+response111()+library89()+shelf89()+question89()
+ if(work==='ppt')return bar+response111()+uploadView89()
+ return bar+studio111(p)
 }
 let returnMap94=false
 function openPoint(p,k,advice97=''){
  if(opened88)return
  returnMap94=!teacher&&sheetOpen; if(sheetOpen)closeSheet(true)
- initial89={i:p.i,k,values93:lens,minutes93,brief91:teacher&&k==='design'?(advice97?('围绕「'+p.name+'」。'+advice97).slice(0,140):briefNet92(p)):''};init()
+ initial89={i:p.i,k,values93:lens,minutes93,explicit111:true,brief91:teacher&&k==='design'?(advice97?('围绕「'+p.name+'」。'+advice97).slice(0,1000):briefNet92(p)):''};init()
 }
 function reset89(){lesson89=null;exam89=null;review89=null;slide89=0}
 async function run89(mode,id){
@@ -2604,14 +2893,14 @@ async function run89(mode,id){
  const epoch=qid
  busy=mode;msg='';full(true)
  try{
- const r=await call({mode,id,point:pick89,route,zone,idea:idea.trim().slice(0,140),custom:mode==='recommend',text:mode==='ppt'?source89[current89]:undefined,...(mode==='design'?{minutes93:studioMins93,curriculum93:route93(),text:idea.trim().slice(0,1000)}:{})})
+ const r=await assist111({mode,id,point:pick89,route,zone,idea:idea.trim().slice(0,140),custom:mode==='recommend',text:mode==='ppt'?source89[current89]:undefined,...(mode==='design'?{minutes93:studioMins93,curriculum93:route93(),text:idea.trim().slice(0,1000)}:{})},mode)
  if(qid!==epoch||identity()!==token)return
  if(mode==='recommend'){data.card=r.card;busy='';return start('ai')}
  if(mode==='reuse'){data.draft=r.draft;msg='已取用题组，请检查后再推送。'}
- if(mode==='design'){saveNew93(r)}
+ if(mode==='design'){revise111=false;saveNew93(r);keep111()}
  if(mode==='ppt'){review89=r;slide89=0}
- }catch(e){if(epoch===qid)msg=warn(e)}
- finally{if(qid===epoch){busy='';full(!msg);if(!msg)el('.editor89')?.scrollIntoView({block:'start'})}}
+ }catch(e){if(epoch===qid){if(teacher&&jobNames111[mode]){if(!failure111)fail111(mode,warn(e));msg=''}else msg=warn(e)}}
+ finally{if(qid===epoch){busy='';full(!msg);if(failure111)el('.response111')?.scrollIntoView({block:'nearest'});else if(!msg)el('.editor89')?.scrollIntoView({block:'start'})}}
 }
 
 
@@ -2646,8 +2935,22 @@ function progressDetails100(){
   (me.done<me.total?'<p>还有 '+(me.total-me.done)+' 项，建议先完成「'+esc(me.next)+'」。</p>':'')+
   '</section>'
 }
-async function course89(){
- if(!auth||teacher||!opened88||!token||document.hidden||!['home','growth','activities100','quiz100'].includes(tab))return
+function course89(force=false){
+ if(!auth||teacher||!opened88||!token||document.hidden||identity()!==token||!['home','growth','activities100','quiz100'].includes(tab)){
+  if(force)coursePending114=true
+  return
+ }
+ if(courseReq114){if(force)recheck114=true;return courseReq114}
+ coursePending114=false;lastCourse114=Date.now()
+ const current114=readCourse114().finally(()=>{
+  if(courseReq114!==current114)return
+  courseReq114=null
+  if(recheck114){recheck114=false;course89(true)}
+ })
+ courseReq114=current114
+ return current114
+}
+async function readCourse114(){
  const t=token,nonce=++pull89,ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),26000)
  try{
   const res=await fetch(backend,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'courseStudentScores',studentToken:t,path100:true}),signal:ctrl.signal}),body=await res.json()
@@ -2665,12 +2968,6 @@ async function course89(){
    document.dispatchEvent(new Event('yq-student100'))
   }
  }
-}
-if(!teacher){
- let refreshed100=0
- const back100=()=>{if(!document.hidden&&Date.now()-refreshed100>30000){refreshed100=Date.now();course89()}}
- document.addEventListener('visibilitychange',back100)
- setInterval(back100,60000)
 }
 
 const trialStudent100=()=>!teacher&&!!window.isTrial99&&auth
@@ -2798,7 +3095,7 @@ async function submitTrial100(){
  try{
   s.result=await trialPost100({action:'submitQuiz',taskId:t.id,taskVersion:t.version,answers:s.answers,requestId:s.requestId})
   s.note='已写入本次模拟班级记录。'
-  course89()
+  tell114('score');course89(true)
  }catch(e){s.note=e.name==='AbortError'?'暂未收到提交结果，请重试。':e.message}
  finally{s.sending=false;if(s===activityState100&&tab==='quiz100'&&identity()===token)full(true)}
 }
@@ -2904,10 +3201,10 @@ function slot93(pack,m){
 function switch93(m){
  if(!times93.includes(m)||busy||!teacher||work!=='design')return
  const pack=lesson89
- const withTime=v=>v?.startsWith(route93().split(' · ').slice(0,2).join(' · '))?v.replace(/。(?:15|30|45|90)分钟，围绕/,'。'+m+'分钟，围绕'):v
+ const withTime=v=>v?.replace(/([。，])(?:15|30|45|90)\s*分钟([，。])(?=围绕|聚焦|先教)/,(_,a,b)=>a+m+' 分钟'+b)
  idea=withTime(idea)
  if(pack)pack.brief93=withTime(pack.brief93)
- studioMins93=m
+ studioMins93=m;revise111=true;keep111()
  if(pack){
   const slide=pack.slides[slide89]
   slot93(pack,m)
@@ -2948,7 +3245,7 @@ function widget93(pack){
  if(work!=='design')return ''
  const has=k=>pack.slides.some(x=>x.activity93===k)
  const option=(k,name)=>button('add93:'+k,busy===k?'正在生成…':(has(k)?'重做':'＋ ')+name,'chip93',busy?'disabled':'')
- return '<div class="add93"><div><b>DeepSeek 随堂互动</b><small>依据当前课件与要求，加入本课并自动分配时间</small></div><div>'+option('game','限时闯关')+option('quiz','随堂三题')+'</div></div>'
+ return (['game','quiz'].includes(job111?.k||failure111?.k)?response111():'')+'<div class="add93"><div><b>DeepSeek 随堂互动</b><small>依据当前课件与要求，加入本课并自动分配时间</small></div><div>'+option('game','限时闯关')+option('quiz','随堂三题')+'</div></div>'
 }
 function removeActivity93(){
  const pack=lesson89,kind=pack?.slides[slide89]?.activity93
@@ -2965,7 +3262,7 @@ async function addActivity93(kind){
  const brief=idea.trim().slice(0,1000)
  busy=kind;msg='';full(true)
  try{
-  const out=await call({mode:'activity93',activity93:kind,point:pick89,route,zone,text,brief93:brief})
+  const out=await assist111({mode:'activity93',activity93:kind,point:pick89,route,zone,text,brief93:brief},kind)
   if(qid!==epoch||token!==identity()||lesson89!==pack)return
   if(out.questions?.length!==3||out.questions.some(q=>!checkOK91({check:q})))throw Error()
   const slides=out.questions.map((q,i)=>({
@@ -2980,8 +3277,8 @@ async function addActivity93(kind){
   const pos=game&&where>=0?where:base.length-(studioMins93>=45?2:1)
   base.splice(pos,0,...slides)
   pack.slides=base;pack.brief93=brief;slide89=pos;saveEdit93()
- }catch(e){if(qid===epoch)msg=warn(e)}
- finally{if(qid===epoch){busy='';full(!msg);if(!msg)el('.steps91')?.scrollIntoView({block:'center'})}}
+ }catch(e){if(qid===epoch&&!failure111)fail111(kind,warn(e))}
+ finally{if(qid===epoch){busy='';full(!msg);if(failure111)el('.response111')?.scrollIntoView({block:'nearest'});else if(!msg)el('.steps91')?.scrollIntoView({block:'center'})}}
 }
 
 function flow92(pack){
@@ -3276,7 +3573,10 @@ async function liveMessage100(ev){
      else x.r=(await teacherAPI.statusCourse100(cls,p.lesson,p.i,true)).room
    }else return
    if(!ok())return
-   if(x.r&&x.r.step!==x.last){x.last=x.r.step;teacherAPI.changedCourse100(x.r)}
+   if(x.r&&x.r.step!==x.last){
+     x.last=x.r.step;teacherAPI.changedCourse100(x.r)
+     if(op==='open'||op==='step')tell114('room')
+   }
    if(x.r&&x.r.step<3&&x.qr?.id!==x.r.id)x.qr={...await teacherAPI.liveCall100('qr',{room:x.r.id}),id:x.r.id}
    const r=x.r
    post({room:r?{step:r.step,id:r.id,mode:r.mode,questions:r.questions,results:r.results,finished:r.finished100,paired:r.paired,before:r.before,after:r.after,up:r.up,pages:r.page100,created:r.created}:null,qr:r?.step<3?x.qr:null,initial:op==='ready'})
@@ -3299,7 +3599,7 @@ function enableLive100(html,deck,status){
  if(pool.length<2)return html
  live100={p,c,ticket:token,status,pool,deck:rec?.rev&&!rec.retired&&work==='design'?rec.id:''}
  const model={title:c+'　·　第 '+p.lesson+' 课　·　'+p.name,trial:!!window.isTrial99,origin:!rec?.rev?'示范或当前编辑稿':rec.scope==='class'?'班级课件':'个人课件',rows:pool.map(q=>({page:q.page,stem:q.stem,choices:q.choices}))}
- const bundle={"head":"<style>#launch100,#live100 .cta100{background:#fdd477;color:#133c4c;font-weight:800}#launch100{box-shadow:inset 0 0 0 1px #e4be58}\n#live100[hidden]{display:none}#live100{position:fixed;inset:0;background:#f3f7f7;color:#103749;z-index:50;display:flex;flex-direction:column;overflow:auto;font-size:clamp(15px,1.45vw,22px);line-height:1.55}\n#live100 button,#live100 select{font:bold 16px \"Microsoft Yahei\",sans-serif;min-height:44px;padding:10px 17px;border:1px solid #cadcde;border-radius:12px;background:white;color:#12424e;max-width:100%}\n#live100 button:disabled{opacity:.55}#live100 button:hover{box-shadow:0 0 0 2px #25847f}\n#live100 .top100,#live100 .meta100,#live100 .act100{display:flex;align-items:center;gap:12px;flex-wrap:wrap}\n#live100 .top100{background:#0c3543;color:white;padding:14px 3.5vw}\n#live100 .top100 small{color:#8ee4d6;font-size:14px}\n#live100 #title100{margin-right:auto}\n#live100 #stage100,#live100 #tip100{width:min(1480px,94vw);margin-inline:auto}\n#live100 #tip100{color:#9c4c10;padding:5px 0;font-size:16px}\n#live100 #stage100{overflow:auto;flex:1;padding:0 4px 16px}\n#live100 .meta100{padding:0 0 12px;font-size:16px}\n#live100 .meta100 span{margin-right:auto}\n#live100 .meta100 b{padding:5px 14px;background:#e4edee;border-radius:99px}\n#live100 .meta100 .current100{background:#016f68;color:#fff}\n#live100 .board100,#live100 .choose100{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(230px,31%)}\n#live100 .choose100{grid-template-columns:repeat(2,minmax(0,1fr));margin-block:14px}\n#live100 .board100>div,#live100 .choose100>*,#live100 .review100,#live100 .picker100{background:white;border:1px solid #d7e3e5;border-radius:18px;padding:clamp(15px,2vw,36px);overflow-wrap:anywhere;min-width:0}\n#live100 .choose100 label{background:#f2f7f7}#live100 select[id^=\"q100\"]{display:block;width:100%;margin:10px 0 18px}\n#live100 h2{font-size:clamp(20px,2.2vw,40px);margin:0 0 15px;line-height:1.35;white-space:pre-line}#live100 .choose100 h2{font-size:1.16em;margin-top:12px}\n#live100 .join100{text-align:center;align-self:start}#live100 .join100 img{width:min(100%,43vh);margin:auto;display:block}#live100 .join100 b{display:block;margin:8px auto}\n#live100 .act100{margin-top:12px;padding:16px 20px;background:#103749;color:white;border-radius:16px;position:sticky;bottom:0}\n#live100 .act100 label,#live100 .act100 span{margin-right:auto;color:#bde2de}\n#live100 .option100{margin-top:12px}#live100 .option100 div{display:flex;gap:10px;align-items:center}\n#live100 .option100 span{flex:1}#live100 .option100 strong{font-variant-numeric:tabular-nums;white-space:nowrap}#live100 em{color:#007a72;font-weight:bold}\n#live100 .right100{color:#007d70}#live100 progress{height:13px;width:100%;accent-color:#27779b}#live100 .right100 progress{accent-color:#007d70}\n#live100 .reason100{background:#eaf6ef;padding:16px;border-radius:14px;margin-top:14px}#live100 .reason100 p,#live100 p{margin:6px 0 0;line-height:1.5;font-size:1em}\n#live100 .review100{background:#0d414c;color:white}#live100 .review100 button{margin-left:15px}\n#live100 .review100 h2{font-size:clamp(32px,4vw,60px);color:#90ead5;margin:4px 0}\n#live100 .review100 span{font-size:.8em;color:#bde2de}\n#live100 .picker100>span{margin-left:18px;color:#53727d;font-size:.8em}\n@media(max-width:760px){\n#live100 .board100,#live100 .choose100{grid-template-columns:1fr}#live100 .act100,#live100 .top100{padding:10px;gap:6px}#live100 .act100 span,#live100 .top100 small{display:none}\n#live100 .act100 b{margin-right:auto}#live100 .meta100{font-size:13px;gap:4px}#live100 .meta100 b{padding:5px 9px}\n#live100 button,#live100 select{font-size:14px;padding:8px}#live100 .top100 #title100{width:100%}#live100 .meta100 span{width:100%}#live100 .join100 img{max-width:225px}\n#room>header nav{flex-wrap:wrap}#room>header nav #tally{display:none}\n#live100 .act100{position:static}#live100 .join100{padding:10px}\n}\n</style>","body":"<div id=\"live100\" role=\"region\" aria-label=\"课件随堂测\" hidden><div class=\"top100\"><small id=\"source100\"></small><b id=\"title100\"></b><button data-live=\"reload\">刷新</button><button id=\"back100\" data-live=\"close\">回到课件 ↗</button></div><div id=\"tip100\" role=\"status\"></div><div id=\"stage100\"></div></div>","main":"function liveClass100(model){\n 'use strict'\n const el=id=>document.getElementById(id),mask=el('live100'),body=el('stage100'),gate=el('launch100')\n const esc=x=>String(x??'').replace(/[&<>\"]/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[t]))\n let room=null,qr=null,wait=0,ok=false,setup=false,confirmation=false,mistake=false,seq=0,queued=null\n const pct=(num,n)=>n?(num*100/n).toFixed(1).replace(/\\.0$/,'')+'%':'—'\n const btn=(id,label,kind='')=>'<button type=\"button\" data-live=\"'+id+'\" class=\"'+kind+'\">'+label+'</button>'\n const steps=['初测','讲评','换题复测','复盘']\n function send(op,x={}){\n   if(wait){\n     if(op==='step')queued=()=>{if(room&&x.from===room.step)send(op,x)}\n     return\n   }\n   if(op!=='read')el('tip100').textContent='正在连接课堂…'\n   wait=setTimeout(()=>{wait=0;queued=null;el('tip100').textContent='云端响应较慢，请稍后刷新。'},60000)\n   window.parent.postMessage({channel:'live100',op,...x},'*')\n }\n function show(v){\n   mask.hidden=!v\n   if(v){if(navigator.userActivation?.isActive)el('back100').focus();render();if(!setup)send('read')}\n   else gate.focus()\n }\n const item=(r,i)=>{\n   const title=r.page?'课件第 '+r.page+' 页':'知识点补充题'\n   return '<option value=\"'+i+'\">'+esc(title+'　'+r.stem.split('\\n').at(-1).slice(0,56))+'</option>'\n }\n function picker(){\n   body.innerHTML='<div class=\"picker100\"><b>选择两道不同的题</b><span>初测后先讲评，再用同一二维码复测。按同一浏览器配对，单独记录，不计入平时分。</span><div class=\"choose100\">'+['初测','复测'].map((x,i)=>'<label>'+x+'<select id=\"q100'+i+'\">'+model.rows.map(item).join('')+'</select><div class=\"show100\" id=\"show100'+i+'\"></div></label>').join('')+'</div><div class=\"act100\">'+(model.trial?'<strong>体验课堂 · 隔离演练</strong>':'<label>课堂类型 <select id=\"mode100\"><option>演练</option><option>实课</option></select></label>')+(room?btn('last','上轮复盘'):'')+btn('start','确认开启并显示二维码','cta100')+'</div></div>'\n   el('q1001').value=String(model.rows.length-1)\n   for(const i of [0,1]){\n      const select=el('q100'+i)\n      const paint=()=>{\n        const s=model.rows[+select.value]\n        el('show100'+i).innerHTML='<b>'+esc(s.stem)+'</b>'+s.choices.map((x,j)=>'<p>'+'ABC'[j]+'　'+esc(x)+'</p>').join('')\n        const disabled=el('q1000').value===el('q1001').value\n        body.querySelector('[data-live=start]').disabled=disabled\n        el('tip100').textContent=disabled?'初测和复测需要选不同的题。':''\n      }\n      select.onchange=paint\n      paint()\n   }\n }\n function outcome(i){\n   const q=room.questions[i],z=room.results[i],right=q.key\n   const most=z.counts.reduce((k,n,j)=>j!==right&&n>(k<0?0:z.counts[k])?j:k,-1)\n   return '<div class=\"reason100\"><b>答案 '+'ABCD'[right]+'　'+esc(q.choices[right])+'</b><p>'+esc(q.reason)+'</p>'+(z.n?'<p>'+(most>=0?'误选 '+('ABCD'[most])+' 的有 '+z.counts[most]+' 组。请同伴解释这一项与题目哪条信息冲突。':'已交答案均正确，请学生再说出判断依据。')+'</p>':'')+'</div>'\n }\n function answers(i,reveal){\n   const q=room.questions[i],z=room.results[i]\n   return '<h2>'+esc(q.stem)+'</h2>'+q.choices.map((x,j)=>'<div class=\"option100 '+(reveal&&q.key===j?'right100':'')+'\"><div><em>'+'ABCD'[j]+'</em><span>'+esc(x)+'</span><strong>'+z.counts[j]+'　'+pct(z.counts[j],z.n)+'</strong></div><progress max=\"'+Math.max(z.n,1)+'\" value=\"'+z.counts[j]+'\"></progress></div>').join('')+(reveal?outcome(i):'')\n }\n function render(){\n   if(!ok){body.innerHTML='<div class=\"picker100\">正在核对课件与课堂记录…</div>';return}\n   if(setup||!room){setup=true;return picker()}\n   const {step,results,paired:n,before,after,up,finished}=room,i=Number(step>1),z=results[i]\n   const back=body.scrollTop\n   const head='<div class=\"meta100\"><span>'+esc(room.mode)+' · '+esc(room.created)+'</span>'+steps.map((s,j)=>'<b class=\"'+(j===step?'current100':'')+'\">'+(j+1)+'　'+s+'</b>').join('')+'</div>'\n   if(step===3){\n     body.innerHTML=head+'<div class=\"review100\"><b>'+(finished?'本轮已结束':'本轮已到期')+'　·　两次都作答 '+n+' 组</b>'+\n       (n?'<h2>'+pct(before,n)+'　→　'+pct(after,n)+'</h2><p>同一批设备答对 '+before+' → '+after+' 组　｜　错转对 '+up+' 组　｜　对转错 '+(before+up-after)+' 组</p>':'<p>暂无同一浏览器两次作答，暂不判断变化。</p>')+\n       '<span>仅按同一浏览器配对，不计入平时分。</span>'+btn('new','再开一轮','cta100')+'</div><div class=\"choose100\">'+[0,1].map(j=>'<div><b>'+(j?'复测':'初测')+'　'+results[j].correct+' / '+results[j].n+' 组答对</b>'+answers(j,true)+'</div>').join('')+'</div>'\n   }else{\n     const phase=!step?'结束初测，开始讲评':step===1?'开始换题复测':'结束并查看复盘'\n     body.innerHTML=head+'<div class=\"board100\"><div>'+answers(i,step===1)+'</div><div class=\"join100\">'+(qr?'<img alt=\"本轮学生答题二维码\" src=\"'+esc(qr.image)+'\"><b>扫码参与 · 请留在原页面</b>'+btn('copy','复制答题链接'):'二维码读取中…')+'</div></div>'+\n     '<div class=\"act100\"><b>'+esc(steps[step])+'　'+z.n+' 组已交'+(step===1?'，答对 '+z.correct+' 组':'')+'</b><span>每 4 秒更新</span>'+(confirmation?btn('cancel','再等等')+btn('yes',step===2?'确认结束本轮':'确认继续','cta100'):btn('advance',phase+' →','cta100'))+'</div>'\n   }\n   body.scrollTop=back\n }\n function advance(){confirmation=false;send('step',{from:room.step})}\n mask.addEventListener('click',e=>{\n   e.stopPropagation()\n   const k=e.target.closest('button')?.dataset.live\n   if(!k)return\n   if(k==='close')return show(false)\n   if(k==='reload'){setup=false;send('read')}\n   if(k==='last'||k==='new'){setup=k==='new';render()}\n   if(k==='start'){send('open',{ids:[+el('q1000').value,+el('q1001').value],real:el('mode100')?.value==='实课'})}\n   if(k==='advance'){\n     if(room.step===2||(!room.step&&!room.results[0].n)){\n       confirmation=true;render()\n       el('tip100').textContent=room.step===2?'确认后将停止收取答案。':'还没有提交，是否继续讲评？'\n     }else advance()\n   }\n   if(k==='yes')advance()\n   if(k==='cancel'){confirmation=false;render();el('tip100').textContent=''}\n   if(k==='copy')send('copy')\n })\n gate.onclick=e=>{e.stopPropagation();show(true)}\n document.addEventListener('keydown',e=>{if(!mask.hidden){if(e.key==='Escape')show(false);e.stopImmediatePropagation()}},true)\n el('title100').textContent=model.title\n gate.title=model.origin+'　·　'+model.title\n el('source100').textContent=model.origin\n window.addEventListener('message',e=>{\n   if(e.source!==window.parent||e.data?.channel!=='teacher100')return\n   clearTimeout(wait);wait=0\n   const d=e.data\n   if(d.error||d.msg){\n     queued=null;mistake=!!d.error\n     el('tip100').textContent=d.error||d.msg\n     if(d.link){const a=document.createElement('input');a.readOnly=true;a.value=d.link;el('tip100').append(a);a.select()}\n     return\n   }\n   const before=room,changed=before?.id!==d.room?.id||before?.step!==d.room?.step||JSON.stringify(before?.results)!==JSON.stringify(d.room?.results)\n   ok=true;room=d.room;qr=d.qr\n   if(changed||mistake||d.initial||!seq){el('tip100').textContent='';mistake=false}\n   if(!before||before.id!==room?.id||before.step!==room?.step)confirmation=false\n   if(room?.step<3)setup=false\n   gate.textContent=room?.step<3?'进行中 · '+steps[room.step]:'扫码随堂测'\n   if(!mask.hidden&&(changed||!seq||!setup&&!room||d.initial))render()\n   if(d.initial&&room?.step<3)show(true)\n   seq++\n   if(queued){const again=queued;queued=null;again()}\n })\n setInterval(()=>{if(!document.hidden&&!mask.hidden&&!setup&&room?.step<3&&!wait&&!confirmation)send('read')},4000)\n send('ready')\n}\n"}
+ const bundle={"head":"<style>#launch100,#live100 .cta100{background:#fdd477;color:#133c4c;font-weight:800}#launch100{box-shadow:inset 0 0 0 1px #e4be58}\n#live100[hidden]{display:none}#live100{position:fixed;inset:0;background:#f3f7f7;color:#103749;z-index:50;display:flex;flex-direction:column;overflow:auto;font-size:clamp(15px,1.45vw,22px);line-height:1.55}\n#live100 button,#live100 select{font:bold 16px \"Microsoft Yahei\",sans-serif;min-height:44px;padding:10px 17px;border:1px solid #cadcde;border-radius:12px;background:white;color:#12424e;max-width:100%}\n#live100 button:disabled{opacity:.55}#live100 button:hover{box-shadow:0 0 0 2px #25847f}\n#live100 .top100,#live100 .meta100,#live100 .act100{display:flex;align-items:center;gap:12px;flex-wrap:wrap}\n#live100 .top100{background:#0c3543;color:white;padding:14px 3.5vw}\n#live100 .top100 small{color:#8ee4d6;font-size:14px}\n#live100 #title100{margin-right:auto}\n#live100 #stage100,#live100 #tip100{width:min(1480px,94vw);margin-inline:auto}\n#live100 #tip100{color:#9c4c10;padding:5px 0;font-size:16px}\n#live100 #stage100{overflow:auto;flex:1;padding:0 4px 16px}\n#live100 .meta100{padding:0 0 12px;font-size:16px}\n#live100 .meta100 span{margin-right:auto}\n#live100 .meta100 b{padding:5px 14px;background:#e4edee;border-radius:99px}\n#live100 .meta100 .current100{background:#016f68;color:#fff}\n#live100 .board100,#live100 .choose100{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(230px,31%)}\n#live100 .choose100{grid-template-columns:repeat(2,minmax(0,1fr));margin-block:14px}\n#live100 .board100>div,#live100 .choose100>*,#live100 .review100,#live100 .picker100{background:white;border:1px solid #d7e3e5;border-radius:18px;padding:clamp(15px,2vw,36px);overflow-wrap:anywhere;min-width:0}\n#live100 .choose100 label{background:#f2f7f7}#live100 select[id^=\"q100\"]{display:block;width:100%;margin:10px 0 18px}\n#live100 h2{font-size:clamp(20px,2.2vw,40px);margin:0 0 15px;line-height:1.35;white-space:pre-line}#live100 .choose100 h2{font-size:1.16em;margin-top:12px}\n#live100 .join100{text-align:center;align-self:start}#live100 .join100 img{width:min(100%,43vh);margin:auto;display:block}#live100 .join100 b{display:block;margin:8px auto}\n#live100 .act100{margin-top:12px;padding:16px 20px;background:#103749;color:white;border-radius:16px;position:sticky;bottom:0}\n#live100 .act100 label,#live100 .act100 span{margin-right:auto;color:#bde2de}\n#live100 .option100{margin-top:12px}#live100 .option100 div{display:flex;gap:10px;align-items:center}\n#live100 .option100 span{flex:1}#live100 .option100 strong{font-variant-numeric:tabular-nums;white-space:nowrap}#live100 em{color:#007a72;font-weight:bold}\n#live100 .right100{color:#007d70}#live100 progress{height:13px;width:100%;accent-color:#27779b}#live100 .right100 progress{accent-color:#007d70}\n#live100 .reason100{background:#eaf6ef;padding:16px;border-radius:14px;margin-top:14px}#live100 .reason100 p,#live100 p{margin:6px 0 0;line-height:1.5;font-size:1em}\n#live100 .review100{background:#0d414c;color:white}#live100 .review100 button{margin-left:15px}\n#live100 .review100 h2{font-size:clamp(32px,4vw,60px);color:#90ead5;margin:4px 0}\n#live100 .review100 span{font-size:.8em;color:#bde2de}\n#live100 .picker100>span{margin-left:18px;color:#53727d;font-size:.8em}\n@media(max-width:760px){\n#live100 .board100,#live100 .choose100{grid-template-columns:1fr}#live100 .act100,#live100 .top100{padding:10px;gap:6px}#live100 .act100 span,#live100 .top100 small{display:none}\n#live100 .act100 b{margin-right:auto}#live100 .meta100{font-size:13px;gap:4px}#live100 .meta100 b{padding:5px 9px}\n#live100 button,#live100 select{font-size:14px;padding:8px}#live100 .top100 #title100{width:100%}#live100 .meta100 span{width:100%}#live100 .join100 img{max-width:225px}\n#room>header nav{flex-wrap:wrap}#room>header nav #tally{display:none}\n#live100 .act100{position:static}#live100 .join100{padding:10px}\n}\n</style>","body":"<div id=\"live100\" role=\"region\" aria-label=\"课件随堂测\" hidden><div class=\"top100\"><small id=\"source100\"></small><b id=\"title100\"></b><button data-live=\"reload\">刷新</button><button id=\"back100\" data-live=\"close\">回到课件 ↗</button></div><div id=\"tip100\" role=\"status\"></div><div id=\"stage100\"></div></div>","main":"function liveClass100(model){\n 'use strict'\n const el=id=>document.getElementById(id),mask=el('live100'),body=el('stage100'),gate=el('launch100')\n const esc=x=>String(x??'').replace(/[&<>\"]/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[t]))\n let room=null,qr=null,wait=0,ok=false,setup=false,confirmation=false,mistake=false,seq=0,queued=null\n const pct=(num,n)=>n?(num*100/n).toFixed(1).replace(/\\.0$/,'')+'%':'—'\n const btn=(id,label,kind='')=>'<button type=\"button\" data-live=\"'+id+'\" class=\"'+kind+'\">'+label+'</button>'\n const steps=['初测','讲评','换题复测','复盘']\n function send(op,x={}){\n   if(wait){\n     if(op==='step')queued=()=>{if(room&&x.from===room.step)send(op,x)}\n     return\n   }\n   if(op!=='read')el('tip100').textContent='正在连接课堂…'\n   wait=setTimeout(()=>{wait=0;queued=null;el('tip100').textContent='云端响应较慢，请稍后刷新。'},60000)\n   window.parent.postMessage({channel:'live100',op,...x},'*')\n }\n function show(v){\n   mask.hidden=!v\n   if(v){if(navigator.userActivation?.isActive)el('back100').focus();render();if(!setup)send('read')}\n   else gate.focus()\n }\n const item=(r,i)=>{\n   const title=r.page?'课件第 '+r.page+' 页':'知识点补充题'\n   return '<option value=\"'+i+'\">'+esc(title+'　'+r.stem.split('\\n').at(-1).slice(0,56))+'</option>'\n }\n function picker(){\n   body.innerHTML='<div class=\"picker100\"><b>选择两道不同的题</b><span>初测后先讲评，再用同一二维码复测。按同一浏览器配对，单独记录，不计入平时分。</span><div class=\"choose100\">'+['初测','复测'].map((x,i)=>'<label>'+x+'<select id=\"q100'+i+'\">'+model.rows.map(item).join('')+'</select><div class=\"show100\" id=\"show100'+i+'\"></div></label>').join('')+'</div><div class=\"act100\">'+(model.trial?'<strong>体验课堂 · 隔离演练</strong>':'<label>课堂类型 <select id=\"mode100\"><option>演练</option><option>实课</option></select></label>')+(room?btn('last','上轮复盘'):'')+btn('start','确认开启并显示二维码','cta100')+'</div></div>'\n   el('q1001').value=String(model.rows.length-1)\n   for(const i of [0,1]){\n      const select=el('q100'+i)\n      const paint=()=>{\n        const s=model.rows[+select.value]\n        el('show100'+i).innerHTML='<b>'+esc(s.stem)+'</b>'+s.choices.map((x,j)=>'<p>'+'ABC'[j]+'　'+esc(x)+'</p>').join('')\n        const disabled=el('q1000').value===el('q1001').value\n        body.querySelector('[data-live=start]').disabled=disabled\n        el('tip100').textContent=disabled?'初测和复测需要选不同的题。':''\n      }\n      select.onchange=paint\n      paint()\n   }\n }\n function outcome(i){\n   const q=room.questions[i],z=room.results[i],right=q.key\n   const most=z.counts.reduce((k,n,j)=>j!==right&&n>(k<0?0:z.counts[k])?j:k,-1)\n   return '<div class=\"reason100\"><b>答案 '+'ABCD'[right]+'　'+esc(q.choices[right])+'</b><p>'+esc(q.reason)+'</p>'+(z.n?'<p>'+(most>=0?'误选 '+('ABCD'[most])+' 的有 '+z.counts[most]+' 组。请同伴解释这一项与题目哪条信息冲突。':'已交答案均正确，请学生再说出判断依据。')+'</p>':'')+'</div>'\n }\n function answers(i,reveal){\n   const q=room.questions[i],z=room.results[i]\n   return '<h2>'+esc(q.stem)+'</h2>'+q.choices.map((x,j)=>'<div class=\"option100 '+(reveal&&q.key===j?'right100':'')+'\"><div><em>'+'ABCD'[j]+'</em><span>'+esc(x)+'</span><strong>'+z.counts[j]+'　'+pct(z.counts[j],z.n)+'</strong></div><progress max=\"'+Math.max(z.n,1)+'\" value=\"'+z.counts[j]+'\"></progress></div>').join('')+(reveal?outcome(i):'')\n }\n function render(){\n   if(!ok){body.innerHTML='<div class=\"picker100\">正在核对课件与课堂记录…</div>';return}\n   if(setup||!room){setup=true;return picker()}\n   const {step,results,paired:n,before,after,up,finished}=room,i=Number(step>1),z=results[i]\n   const back=body.scrollTop\n   const head='<div class=\"meta100\"><span>'+esc(room.mode)+' · '+esc(room.created)+'</span>'+steps.map((s,j)=>'<b class=\"'+(j===step?'current100':'')+'\">'+(j+1)+'　'+s+'</b>').join('')+'</div>'\n   if(step===3){\n     body.innerHTML=head+'<div class=\"review100\"><b>'+(finished?'本轮已结束':'本轮已到期')+'　·　两次都作答 '+n+' 组</b>'+\n       (n?'<h2>'+pct(before,n)+'　→　'+pct(after,n)+'</h2><p>同一批设备答对 '+before+' → '+after+' 组　｜　错转对 '+up+' 组　｜　对转错 '+(before+up-after)+' 组</p>':'<p>暂无同一浏览器两次作答，暂不判断变化。</p>')+\n       '<span>仅按同一浏览器配对，不计入平时分。</span>'+btn('new','再开一轮','cta100')+'</div><div class=\"choose100\">'+[0,1].map(j=>'<div><b>'+(j?'复测':'初测')+'　'+results[j].correct+' / '+results[j].n+' 组答对</b>'+answers(j,true)+'</div>').join('')+'</div>'\n   }else{\n     const phase=!step?'结束初测，开始讲评':step===1?'开始换题复测':'结束并查看复盘'\n     body.innerHTML=head+'<div class=\"board100\"><div>'+answers(i,step===1)+'</div><div class=\"join100\">'+(qr?'<img alt=\"本轮学生答题二维码\" src=\"'+esc(qr.image)+'\"><b>扫码参与 · 请留在原页面</b>'+btn('copy','复制答题链接'):'二维码读取中…')+'</div></div>'+\n     '<div class=\"act100\"><b>'+esc(steps[step])+'　'+z.n+' 组已交'+(step===1?'，答对 '+z.correct+' 组':'')+'</b><span>每 4 秒更新</span>'+(confirmation?btn('cancel','再等等')+btn('yes',step===2?'确认结束本轮':'确认继续','cta100'):btn('advance',phase+' →','cta100'))+'</div>'\n   }\n   body.scrollTop=back\n }\n function advance(){confirmation=false;send('step',{from:room.step})}\n mask.addEventListener('click',e=>{\n   e.stopPropagation()\n   const k=e.target.closest('button')?.dataset.live\n   if(!k)return\n   if(k==='close')return show(false)\n   if(k==='reload'){setup=false;send('read')}\n   if(k==='last'||k==='new'){setup=k==='new';render()}\n   if(k==='start'){send('open',{ids:[+el('q1000').value,+el('q1001').value],real:el('mode100')?.value==='实课'})}\n   if(k==='advance'){\n     if(room.step===2||(!room.step&&!room.results[0].n)){\n       confirmation=true;render()\n       el('tip100').textContent=room.step===2?'确认后将停止收取答案。':'还没有提交，是否继续讲评？'\n     }else advance()\n   }\n   if(k==='yes')advance()\n   if(k==='cancel'){confirmation=false;render();el('tip100').textContent=''}\n   if(k==='copy')send('copy')\n })\n gate.onclick=e=>{e.stopPropagation();show(true)}\n document.addEventListener('keydown',e=>{if(!mask.hidden){if(e.key==='Escape')show(false);e.stopImmediatePropagation()}},true)\n el('title100').textContent=model.title\n gate.title=model.origin+'　·　'+model.title\n el('source100').textContent=model.origin\n window.addEventListener('message',e=>{\n   if(e.source!==window.parent||e.data?.channel!=='teacher100')return\n   clearTimeout(wait);wait=0\n   const d=e.data\n   if(d.error||d.msg){\n     queued=null;mistake=!!d.error\n     el('tip100').textContent=d.error||d.msg\n     if(d.link){const a=document.createElement('input');a.readOnly=true;a.value=d.link;el('tip100').append(a);a.select()}\n     return\n   }\n   const before=room,changed=before?.id!==d.room?.id||before?.step!==d.room?.step||JSON.stringify(before?.results)!==JSON.stringify(d.room?.results)\n   ok=true;room=d.room;qr=d.qr\n   if(changed||mistake||d.initial||!seq){el('tip100').textContent='';mistake=false}\n   if(!before||before.id!==room?.id||before.step!==room?.step)confirmation=false\n   if(room?.step<3)setup=false\n   gate.textContent=room?.step<3?'进行中 · '+steps[room.step]:'扫码随堂测'\n   if(!mask.hidden&&(changed||!seq||!setup&&!room||d.initial))render()\n   if(d.initial&&room?.step<3)show(true)\n   seq++\n   if(queued){const again=queued;queued=null;again()}\n })\n const refresh114=()=>{if(!document.hidden&&!mask.hidden&&!setup&&room?.step<3&&!wait&&!confirmation)send('read')};document.addEventListener('visibilitychange',refresh114);window.addEventListener('online',refresh114);setInterval(refresh114,4000)\n send('ready')\n}\n"}
  return html.replace('</head>',()=>bundle.head+'</head>').replace('<button id="tally">课堂投票</button>',()=>'<button id="launch100">扫码随堂测</button><button id="tally">手动计票</button>').replace('</body>',()=>bundle.body+'<script>('+bundle.main+')('+JSON.stringify(model).replace(/</g,'\\u003c')+')</script></body>')
 }
 
@@ -3500,7 +3800,7 @@ function ui89(a,k,i){
  if(teacher&&a==='cut93')return removeActivity93()
  if(actionsDeck91(a))return
  if(a==='self'){exam89=null;return navTo('self')}
- if(a==='pane'){work=k;msg='';slide89=0;idea=work==='design'?lesson89?.brief93||'':'';full()}
+ if(a==='pane'){if(k===work){app.scrollTop=0;return}work=k;msg='';slide89=0;idea=work==='design'?lesson89?.brief93||'':'';read111();full()}
  if(a==='try89'){exam89=i;full(true)}
  if(a==='make89')run89('recommend')
  if(a==='design89')run89('design')
@@ -3519,6 +3819,15 @@ app.addEventListener('change',e=>{
  const v=+e.target.value,key=e.target.id
  if(key==='file89')return import89(e.target.files[0])
  if(key==='page89'){current89=v;review89=null;msg='';full(true)}
+ if(teacher&&work==='design'&&['lesson111','point89','zone89','routeSelect'].includes(key)){
+   if(busy)return
+   const point=key==='lesson111'?text94.find(x=>x.lesson===v):key==='point89'?bank[v]:null
+   if(lesson89&&versions93.get(lesson89)?.error){msg='请先保存或导出当前课件。';full();return}
+   if(point){keep111();pick89=point.i;idea=mapBrief93(point,studioValues93,studioMins93);reset89();read111()}
+   if(key==='zone89')zone=v
+   if(key==='routeSelect')route=v
+   failure111=null;revise111=true;msg='';keep111();full(true);return
+ }
  if(['skill89','point89','zone89','routeSelect'].includes(key)){
  if(key==='skill89')pick89=(bank[pick89].book94?text94:origin94).find(x=>x.branch===unique(bank.map(z=>z.branch))[v]).i
  if(key==='point89')pick89=v
@@ -3563,18 +3872,18 @@ async function send(mode){
  if(mode!=='draft'&&!confirm((mode==='publish'?'确认将已预览的 3 道题推送至':'确认从以下班级撤回当前任务　')+c+'？'+(mode==='publish'&&prev?'将替换上一次的班级任务。':'')))return
  const epoch=qid;busy=mode;msg='';full(true)
  try{
- const r=await call({mode,prev,id,route,zone,idea,point:pick89})
+ const r=await assist111({mode,prev,id,route,zone,idea,point:pick89},mode)
  if(epoch!==qid||token!==identity())return
  if(mode==='draft'){data.draft=r.draft;data.library=r.library||[];msg='已生成草稿。核对题干、答案和解析后可推送给本班。'}
- else{data.notice=r.notice;data.done=0;msg=mode==='publish'?'已推送至'+c+'。学生进入实训站或刷新消息即可查看。':'已撤回本班任务。'}
- }catch(e){if(epoch===qid)msg=warn(e)}
- finally{if(epoch===qid){busy='';full();if(mode==='draft'&&data.draft&&msg.startsWith('已生成'))el('.draft')?.scrollIntoView({block:'start'})}}
+ else{data.notice=r.notice;data.done=0;tell114('notice');msg=mode==='publish'?'已推送至'+c+'。学生首页和消息会自动更新。':'已撤回本班任务。'}
+ }catch(e){if(epoch===qid&&!failure111)msg=warn(e)}
+ finally{if(epoch===qid){busy='';full();if(failure111)el('.response111')?.scrollIntoView({block:'nearest'});if(mode==='draft'&&data.draft&&msg.startsWith('已生成'))el('.draft')?.scrollIntoView({block:'start'})}}
 }
 function explain(i){
  const q=quiz.qs[i],pick=quiz.choices[i]
  ask('我在'+res().place+'练英语。题目是 '+q.stem+' 我选了 '+q.opts[pick]+'，参考答案是 '+q.opts[q.key]+'。请解释用法，再给一个不同的铁路场景让我尝试。')
 }
-app.addEventListener('input',e=>{if(e.target.id==='idea88')idea=e.target.value})
+app.addEventListener('input',e=>{if(e.target.id==='idea88'){idea=e.target.value;if(teacher){revise111=true;keep111()}}})
 app.addEventListener('change',e=>{if(e.target.id==='routeSelect'){route=+e.target.value;full(true)}})
 app.addEventListener('click',e=>{
  const b=e.target.closest('button[data-j]');if(!b||b.disabled)return
@@ -3592,7 +3901,18 @@ app.addEventListener('click',e=>{
  }
  if(!teacher&&a==='records97'){if((busy==='saving'||pending||tab==='quiz')&&!confirm('本轮尚未确认保存，确定离开吗？'))return;return trialStudent100()&&k==='tasks'?trials100():records97(k==='tasks')}
  if(a==='leave'){if(teacher&&lesson89&&versions93.get(lesson89)?.error){msg='尚未保存成功。可重试或下载后退出。';if(!confirm('课件未同步。仍要退出吗？'))return}if(busy==='saving'||pending||tab==='quiz'){if(!confirm('本轮尚未确认保存，确定离开吗？'))return}leave();return}
+ if(teacher&&a==='pause111'&&job111){job111.interrupted=true;job111.ctrl.abort();return}
  if(teacher&&busy)return
+ if(teacher&&a==='sample111')return sample111()
+ if(teacher&&a==='workshop111'){
+   const p=bank[pick89]
+   if(!teacherAPI.workshop111?.(p.lesson))return
+   if(lesson89&&versions93.get(lesson89)?.error){msg='请先保存或导出当前课件。';full();return}
+   leave();return teacherAPI.workshop111(p.lesson,p.i,true)
+ }
+ if(teacher&&['pane','list93','read93','examples97','example97','openShelf93','reload'].includes(a)){
+   keep111();failure111=null;revise111=false
+ }
  if(busy==='saving')return
  if(a==='mentor93'){talk(false);return}if(a==='classReport93'||a==='planFrom93')return reportNav93(a,i)
  if(teacher&&a==='example97')return example97(i);if(teacher&&a==='examples97'){work='examples97';msg='';return full()}if(a==='pane'&&k==='shelf93')return list93('mine')
@@ -3602,6 +3922,12 @@ app.addEventListener('click',e=>{
  if((tab==='quiz'||pending)&&['home','words','news96','inbox','growth','reload','stop'].includes(a)){
  if(!confirm(pending?'本轮尚未确认保存，仍要离开吗？':'离开将放弃本轮进度，确定退出吗？'))return
  pending=quiz=null
+ }
+ if(a==='reload'&&!teacher&&auth&&!busy&&['home','growth','inbox'].includes(tab)){
+  b.disabled=true
+  const clock=el('#me89 small');if(clock)clock.textContent='正在同步…'
+  Promise.all([updateInbox(true),course89()]).finally(()=>{b.disabled=false})
+  return
  }
  if(!busy)ui89(a,k,i);if(a==='reload'&&!busy){if(teacher&&lesson89){flush93(versions93.get(lesson89));stash92();initial89={k:'design',resume92:true}}return load()}
  if(!teacher&&a==='news96'){if(tab!=='news96')ed96.topic=0;return pressNav96()}
@@ -3634,7 +3960,7 @@ app.addEventListener('click',e=>{
  if(a==='finishBoard'){tab='home';msg='';full()}
  if(a==='prep')handoff()
  if(a==='plan')ask('请为'+res().place+'设计一页师生投屏活动，给出英文示例、分层练习和结束时的检测。'+(data.count?'实训累计 '+data.count+' 轮，优先讲解'+skills[data.focus]+'，可复习的词有 '+data.weak.map(x=>x[0]).join('、'):'还没有本班实训数据，请设计一次课前诊断。'))
- if(a==='changeClass'){leave();teacherAPI.home?.()}
+ if(a==='changeClass'){if(lesson89&&versions93.get(lesson89)?.error){msg='请先保存或导出当前课件。';full();return}leave();teacherAPI.home?.()}
  if(['draft','publish','withdraw'].includes(a))send(a)
 })
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened88&&!opened){e.stopImmediatePropagation();if(frame91)closeDeck91();else leave()}},true)
@@ -3800,7 +4126,7 @@ function install(api){
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
   if(!justMoved&&Math.hypot(dx,dy)<7)return
   if(!justMoved&&dock.isConnected)try{dock.setPointerCapture(e.pointerId)}catch{}
-  justMoved=true;place(drag.left+dx,drag.top+dy)
+  dock.style.removeProperty('translate');justMoved=true;place(drag.left+dx,drag.top+dy)
  })
  const finishDrag=e=>{if(drag?.id===e.pointerId){drag=null;setTimeout(()=>{justMoved=false},300)}}
  window.addEventListener('pointerup',finishDrag);window.addEventListener('pointercancel',finishDrag)
