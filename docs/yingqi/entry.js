@@ -8,7 +8,7 @@ function destination(restore){
  try{
   const key='yq.workbench.return.v1',q=new URLSearchParams(location.search)
   const target=new URLSearchParams()
-  if(['studio','map','legacy','profile','proof','center','impact','prep','analysis','teach','review'].includes(q.get('view')))target.set('view',q.get('view'))
+  if(['studio','map','legacy','profile','proof','center','compare','impact','prep','analysis','teach','review'].includes(q.get('view')))target.set('view',q.get('view'))
   if(q.get('mode')==='course')target.set('mode','course')
   if(/^[1-9]\d?$/.test(q.get('unit'))&&/^[1-3]$/.test(q.get('lesson'))){target.set('unit',q.get('unit'));target.set('lesson',q.get('lesson'))}
   if(!restore){
@@ -17,7 +17,7 @@ function destination(restore){
   }
   const saved=JSON.parse(sessionStorage.getItem(key)||'null')
   sessionStorage.removeItem(key)
-  if(!target.size&&saved&&Date.now()-saved.at<900000&&Date.now()>=saved.at&&/^(?:(?:view=(?:studio|map|legacy|profile|proof|center|impact|prep|analysis|teach|review)|mode=course|unit=[1-9]\d?|lesson=[1-3])(?:&|$)){1,4}$/.test(saved.q)){
+  if(!target.size&&saved&&Date.now()-saved.at<900000&&Date.now()>=saved.at&&/^(?:(?:view=(?:studio|map|legacy|profile|proof|center|compare|impact|prep|analysis|teach|review)|mode=course|unit=[1-9]\d?|lesson=[1-3])(?:&|$)){1,4}$/.test(saved.q)){
    const url=new URL(location.href)
    new URLSearchParams(saved.q).forEach((v,k)=>url.searchParams.set(k,v))
    history.replaceState(history.state,'',url)
@@ -48,7 +48,7 @@ function install(){
  host.id='desk-host';host.hidden=true
  document.body.insertBefore(host,document.getElementById('root'))
  const init=document.createElement('script')
- init.src=new URL('desk-v3.js?v=95.1',src).href
+ init.src=new URL('desk-v3.js?v=98.1',src).href
  init.onerror=()=>{window.dispatchEvent(new Event("desk-failed93"));a.textContent='重试加载智联课堂';a.onclick=e=>{e.preventDefault();location.reload()};const b=document.createElement('a');b.textContent='备用入口';b.href=document.querySelector('#backup73').href;b.target='_blank';b.rel='noopener noreferrer';a.after(b)}
  window.addEventListener('desk-loaded',()=>{
   host.hidden=false

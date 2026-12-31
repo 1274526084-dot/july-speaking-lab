@@ -90,8 +90,8 @@ async function oneCall73(op,values={},filename=''){
  active=dlg;dlg.id='compare91';dlg.setAttribute('aria-label','班级差异分析')
  const style=document.createElement('style');style.textContent=skins+extra92;scope.append(style,dlg)
  const startCode=db.staff?.code
- let a=one,b='',n=+l,task='',field=-1,metric='score',summary='',selection=[],briefs=[],loading=false
- const groups=()=>[...new Set([...(db.assigned||[]),...Object.keys(db.classes||{})])].filter(c=>c&&!/测试|演示/.test(c))
+ let a=trigger.dataset.classpair98||one,b='',n=Number(trigger.dataset.lessonpair98)||+l,task=trigger.dataset.taskpair98||'',field=-1,metric='score',summary='',selection=[],briefs=[],loading=false
+ const groups=()=>directoryRows98().map(x=>x.c)
  const list=(c,unit)=>db.bins.filter(x=>x.c===c&&+x.l>0&&(unit==null||+x.l===unit))
  function chooseB(){
  const aa=list(a,n),choices=groups().filter(c=>c!==a)
@@ -108,7 +108,7 @@ async function oneCall73(op,values={},filename=''){
  const who=(x,key,other)=>'<label><span>'+key+' 班</span><select aria-label="选择 '+key+' 班" data-filter91="'+key+'">'+groups().filter(c=>key==='A'||c!==other).map(c=>format(c,x)).join('')+'</select></label>'
  const nameOf=c=>db.classes?.[c]?.teachers||[]
  function assigned(c){
- const ids=nameOf(c)
+ const entry=directoryRows98().find(x=>x.c===c);if(entry?.teacher&&entry.teacher!=='待分配')return entry.teacher;const ids=nameOf(c)
  return ids.length?ids.map(k=>db.team?.find(t=>t.key===k)?.display||String(k).slice(0,1).toUpperCase()+String(k).slice(1)).join('、'):'暂无关联教师'
  }
  function keyFor(k){return JSON.stringify([k.l,k.kind,k.a,k.title])}
@@ -345,7 +345,7 @@ async function oneCall73(op,values={},filename=''){
  if(k==='sync'){
   if(loading)return
   loading=true;target.disabled=true;target.textContent='更新中…'
-  try{await syncDesk();if(tab===14)landing69()}catch{if(dlg.open)dlg.querySelector('#note91').textContent='同步失败，保留上次数据。';target.textContent='重试';target.disabled=false;loading=false;return}
+  try{await syncDesk();if(tab===14)landing69();if(tab===10&&panel79===1)draw79()}catch{if(dlg.open)dlg.querySelector('#note91').textContent='同步失败，保留上次数据。';target.textContent='重试';target.disabled=false;loading=false;return}
   loading=false;if(dlg.open)draw();return
  }
  if(k==='prepare'){
@@ -366,7 +366,7 @@ async function oneCall73(op,values={},filename=''){
  dlg.addEventListener('close',()=>{style.remove();dlg.remove();if(!handed){document.body.style.overflow=overflow;if(trigger.isConnected)trigger.focus({preventScroll:true})}active=null},{once:true})
  draw(true);dlg.showModal();document.body.style.overflow='hidden'
  }
- scope.addEventListener('click',e=>{const trigger=e.composedPath().find(b=>b?.matches?.('[data-compare91],[data-growth92]'));if(trigger)startCompare91(trigger)})
+ scope.addEventListener('click',e=>{const trigger=e.composedPath().find(b=>b?.matches?.('[data-compare91],[data-growth92]'));if(trigger){if(trigger.hasAttribute('data-compare91')&&!trigger.hasAttribute('data-classpair98'))openCompare98();else startCompare91(trigger)}})
 })()
 
 function applyData(d){db=d;if(!allowedClasses().includes(one))one=allowedClasses()[0];if(!available(l).includes(two)||one===two)two=available(l).find(x=>x!==one)}
@@ -858,7 +858,7 @@ const path='/july-speaking-lab/',classroom=path+'workbench/'
 const navBar=$('#topnav')
 const allowedDays=()=>[...db.summary.lessons.map(u=>+u.l),...(db.rooms||[]).map(x=>x.l)].filter(x=>x>0)
 const schoolDays=()=>[...new Set([...Array.from({length:16},(_,i)=>i+1),...allowedDays(),...topic69.map(x=>x[2]),...(catalog?.units||[]).flatMap(u=>u.lessons.map(x=>(u.number-1)*3+x))])].sort((a,b)=>a-b)
-const allowedClasses=()=>[...new Set([...((db.assigned||[]).filter(x=>x&&!x.includes('测试'))),...classes()])]
+const allowedClasses=()=>[...new Set([...((db.assigned||[]).filter(x=>x&&!x.includes('测试'))),...classes(),...(db.classDirectory98||[]).map(row=>row.c)])]
 const currentRows=()=>db.bins.filter(x=>x.c===one&&+x.l===+l)
 const currentRooms=(list=db.rooms)=>list.filter(x=>x.c===one&&+x.l===+l)
 const classroomKey=()=>one+'|'+l
@@ -870,6 +870,7 @@ const namesByLesson={1:'校园生活与自我介绍',2:'英语结构与校园表
 const escLesson=()=>esc(namesByLesson[l]||currentRows()[0]?.title||'公共英语')
 const moreIcon='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>'
 const icons={
+ network98:'M5 8a3 3 0 1 0 0-6 3 3 0 1 0 0 6M19 15a3 3 0 1 0 0-6 3 3 0 1 0 0 6M5 22a3 3 0 1 0 0-6 3 3 0 1 0 0 6M8 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8M12 12h4',
  dashboard:'M3 11l9-8 9 8M5 9v12h5v-6h4v6h5V9',
  page:'M4 5c3-2 6-2 8 0 2-2 5-2 8 0v14c-3-2-6-2-8 0-2-2-5-2-8 0zM12 5v14',
  play:'M3 4h18v13H3zM12 17v4M7 21h10M10 8l5 3-5 3z',
@@ -946,7 +947,7 @@ function panel89(){
  const amounts=Array.from({length:16},(_,i)=>sum(all.filter(r=>+r.l===i+1))),peak=Math.max(1,...amounts)
  const bar=amounts.map((v,i)=>'<button data-home95="'+(i+1)+'" title="第'+(i+1)+'课 · '+v+' 次提交" aria-label="第'+(i+1)+'课 · '+v+' 次提交" aria-pressed="'+(+l===i+1)+'"><i style="--h:'+Math.max(v?7:0,Math.round(v/peak*100))+'%"></i><span>'+(i+1)+'</span></button>').join('')
  const count=(key,v,n)=>'<button data-go="'+key+'"><small>'+n+'</small><strong>'+fmt(v)+'</strong></button>'
- return '<section id="snapshot89" aria-label="当前班级统计"><div class="snap95"><div class="signal95"><b><i></i>本班学情</b>'+go('update','刷新')+'</div><div class="counts95">'+count(7,sum(currentRows()),'第 '+esc(l)+' 课提交')+count(10,sum(all),'学期提交')+count(10,amounts.filter(Boolean).length,'有记录课次')+'</div><div class="bars95" aria-label="各课提交次数">'+bar+'</div><small id="sync89">'+esc(db.sync||'已读取')+' · 每 90 秒更新</small><div class="report95"><button data-compare91>班级对比 ↗</button><button data-growth92>进步追踪 ↗</button>'+go(10,'教学成效 →')+'</div></div></section>'
+ return '<section id="snapshot89" aria-label="当前班级统计"><div class="snap95"><div class="signal95"><b><i></i>本班学情</b>'+go('update','刷新')+'</div><div class="counts95">'+count(7,sum(currentRows()),'第 '+esc(l)+' 课提交')+count(10,sum(all),'学期提交')+count(10,amounts.filter(Boolean).length,'有记录课次')+'</div><div class="bars95" aria-label="各课提交次数">'+bar+'</div><small id="sync89">'+esc(db.sync||'已读取')+' · 每 90 秒更新</small><div class="report95"><button data-open-compare98 data-compare91>班级对比 →</button><button data-growth92>进步追踪 ↗</button>'+go(10,'教学成效 →')+'</div></div></section>'
 }
 scope.addEventListener('click',e=>{
  if(tab!==14)return
@@ -1052,12 +1053,92 @@ function selectStart(){
  else if(frozen.get('view')==='teach')lastView=3
  else if(frozen.get('view')==='impact')lastView=5
  else if(frozen.get('view')==='profile')lastView=9
+ else if(frozen.get('view')==='compare'){lastView=10;panel79=1;only79=false}
  else if(frozen.get('view')==='center')lastView=10
  else if(frozen.get('view')==='proof')lastView=11
 }
+// All seven destinations share one row of controls. Keep the same buttons mounted
+// when moving between routes so their positions and keyboard focus remain stable.
+const navStyle98=document.createElement('style')
+navStyle98.textContent=".desk .mast{background:#fff;border-bottom:1px solid #d9e7e5;color:#163a47}\n.desk .mast.studio98{position:fixed;inset:0 0 auto;z-index:100}\n.desk .mast .band{display:grid;width:min(1190px,94%);grid-template-columns:168px minmax(0,1fr) 168px;gap:12px;min-height:74px;padding:0;align-items:center}\n.desk .mast .logo{gap:10px;color:#0c3544;justify-self:start}\n.desk .mast .logo small{color:#577176;letter-spacing:.06em}\n.desk .mast .logo svg{width:41px;height:41px}\n.desk .mast .user{justify-content:flex-end;gap:9px;min-width:0}\n.desk .mast .user img,.desk .mast .user button{flex:none}\n.desk .mast button{transform:none!important;scale:none!important}\n.desk .mast .user img{width:35px;height:35px;box-shadow:0 0 0 2px #e1f1ec}\n.desk .mast #displayName{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px}\n.desk .mast #logout{height:32px;padding:0 0 0 9px;font-weight:600}\n.desk .mast #topnav{display:flex;justify-content:space-evenly;align-items:stretch;align-self:stretch;flex-wrap:nowrap;gap:2px;order:initial;width:auto;min-width:0}\n.desk .mast #topnav button{display:flex;flex:1 0 auto;position:relative;justify-content:center;height:auto;padding:0 6px;gap:7px;white-space:nowrap;letter-spacing:0;font:600 15px/1.35 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;color:#47616b;border:0;background:none;outline-offset:-4px;opacity:1}\n.desk .mast #topnav button svg{display:block;width:19px;height:19px}\n.desk .mast #topnav button:hover{background:#f5faf9;color:#06665e;filter:none}\n.desk .mast #topnav button.sel{background:linear-gradient(0deg,#e5f5f0,transparent 95%);color:#00685e}\n.desk .mast #topnav button.sel:after{content:\"\";height:3px;background:#008673;position:absolute;bottom:0;left:10px;right:10px;border-radius:4px 4px 0 0}\n@media(max-width:1080px){\n .desk .mast .band{grid-template-columns:138px minmax(0,1fr) 140px;gap:8px;min-height:68px}\n .desk .mast .logo{font-size:17px;gap:7px}\n .desk .mast .logo small{font-size:10px;letter-spacing:0}\n .desk .mast .logo svg{width:35px;height:35px}\n .desk .mast #displayName{font-size:13px}\n .desk .mast .user{gap:7px}\n .desk .mast .user img{width:30px;height:30px}\n .desk .mast #topnav button{padding-inline:4px;gap:5px;font-size:14px}\n .desk .mast #topnav button svg{width:17px;height:17px}\n}\n@media(max-width:946px){\n .desk .mast #topnav button{flex-direction:column;gap:4px;padding:8px 2px;font-size:13px}\n .desk .mast #topnav button svg{width:18px;height:18px}\n .desk .mast #topnav button.sel:after{left:4px;right:4px}\n}\n@media(max-width:760px){\n .desk .mast .band{grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:9px 0 0}\n .desk .mast .user{grid-column:2;grid-row:1}\n .desk .mast #topnav{grid-column:1/-1;gap:0;overflow-x:auto;overscroll-behavior-x:contain}\n .desk .mast #topnav button{flex-direction:row;gap:5px;padding:11px 3px;min-height:43px}\n .desk .mast .logo svg{width:32px;height:32px}\n}\n@media(max-width:545px){\n .desk .mast #topnav button{flex-direction:column;padding:6px 2px 9px;min-height:52px;gap:4px;font-size:clamp(12px,3.15vw,14px)}\n .desk .mast .band{width:calc(100% - 18px)}\n .desk .mast .user img{display:block;width:27px;height:27px}\n}\n@media(max-width:359px){\n .desk .mast .user img{display:none}\n .desk .mast #topnav button{letter-spacing:-.02em;padding-inline:1px}\n}\n@media(max-height:500px) and (max-width:760px){\n .desk .mast .band{padding-top:4px;row-gap:0}\n .desk .mast .logo small,.desk .mast #topnav button svg{display:none}\n .desk .mast #topnav button{min-height:34px;padding-block:5px}\n}\n"
+scope.append(navStyle98)
+const navItems98=[[14,'首页','dashboard'],[12,'教学图谱','network98'],[13,'备课室','page'],[3,'上课','play'],[7,'反馈','review'],[10,'学情数据','chart'],[8,'课程管理','book']]
+navBar.setAttribute('role','navigation')
+navBar.innerHTML=navItems98.map(([n,text,icon])=>go(n,glyph(icon)+'<span>'+text+'</span>')).join('')
+let startStation98,launchPoint98=null,station98
+const stationShown98=()=>station98?.style.display==='block'
+function pointAt98(){
+ const xs=window.yqAtlas?.units95?.()[Number(l)-1]?.options
+ if(!xs?.length)return null
+ return (xs.find(x=>x.i===focus95)||xs[+l===8?1:0]||xs[0]).i
+}
+function paintNav98(){
+ const here=stationShown98()?13:({0:10,1:13,2:13,4:7,5:10,6:14,9:10,11:10})[tab]??tab
+ for(const link of navBar.children){
+  const selected=Number(link.dataset.go)===here
+  link.classList.toggle('sel',selected)
+  if(selected)link.setAttribute('aria-current','page')
+  else link.removeAttribute('aria-current')
+ }
+}
+function installStation98(){
+ station98=document.getElementById('lrvtc-rail88')
+ const tools=station98?.shadowRoot,main=tools?.querySelector('main')
+ if(!main)return
+ const mast=$('.mast'),stage=$('.stage')
+ const style=document.createElement('style')
+ style.textContent="main>header{position:static;background:#f4f7f6;border:0;box-shadow:none}\nmain>header .max.bar{min-height:52px;gap:8px;justify-content:space-between;padding-block:7px}\nmain>header .brand,main>header .teachname{display:none}\nmain>header .max.bar:before{content:'备课室';font-weight:750;color:#153946;font-size:19px}\nmain>header .account{margin-left:auto;flex-wrap:wrap}\nmain>header .account button{font-size:14px}\nmain>.max.main{padding-top:6px}\nmain{scroll-padding-top:15px}\n@media(max-width:600px){main>header .max.bar:before{display:none}main>header .account{width:100%;justify-content:space-between}}\n"
+ tools.append(style)
+ main.setAttribute('role','region')
+ main.removeAttribute('aria-modal')
+ main.setAttribute('aria-label','备课室')
+ const align=()=>{
+  if(!stationShown98())return
+  const offset=Math.ceil(mast.getBoundingClientRect().height)+'px'
+  if(station98.style.top!==offset)station98.style.top=offset
+ }
+ const reflect=()=>{
+  const shown=stationShown98()
+  mast.classList.toggle('studio98',shown)
+  stage.inert=shown
+  rootNode.inert=shown
+  align()
+  paintNav98()
+ }
+ new MutationObserver(reflect).observe(station98,{attributes:true,attributeFilter:['style']})
+ if(window.ResizeObserver)new ResizeObserver(align).observe(mast)
+ else window.addEventListener('resize',align)
+ reflect()
+ mast.addEventListener('click',e=>{
+  const hit=e.target.closest('button')
+  if(!hit)return
+  const prep=hit.dataset.go==='13'
+  if(stationShown98()){
+   if(prep){
+    e.stopImmediatePropagation()
+    const first=tools.querySelector('[data-j="pane:design"]')
+    if(first&&!first.classList.contains('primary'))first.click()
+    main.scrollTop=0
+    return
+   }
+   // Use the tool's own exit action so an unsaved-work confirmation is honored.
+   tools.querySelector('[data-j="leave"]')?.click()
+   if(stationShown98()){e.stopImmediatePropagation();return}
+   reflect()
+  }
+  if(!prep||!startStation98)return
+  e.stopImmediatePropagation()
+  if(tab===8)syncCourse()
+  const point=pointAt98()
+  if(point==null){toast('该课尚未关联教材，请先在教学图谱中选择知识点。');return}
+  launchPoint98=point
+  try{startStation98('design')}finally{launchPoint98=null}
+ },true)
+}
+
 function setHeader(){
  const active=({6:12,1:2,4:7,5:0,9:0,10:0,11:0})[tab]??tab
- navBar.innerHTML=(tab===14?[]:[[14,'首页','dashboard']]).concat([[12,'教学图谱','dashboard'],[13,'备课室','page'],[3,'上课','play'],[7,'反馈','review'],[10,'学情数据','chart'],[8,'课程管理','book']].filter(([k])=>![14,0,9,10,11,5].includes(tab)||![13,3,7].includes(k))).map(([n,t,i])=>go(n,glyph(i)+t,n===(active===0?10:active)?'sel':'')).join('')
+ paintNav98()
  $('#displayName').textContent=db.staff.name.charAt(0).toUpperCase()+db.staff.name.slice(1)+' 老师'
  const avatar=rootNode.querySelector('main header img')
  if(avatar?.src&&$('#face').getAttribute('src')!==avatar.src){$('#face').src=avatar.src;$('#face').hidden=false}
@@ -1070,6 +1151,8 @@ function setHeader(){
  $('#subnav').hidden=!sub.length
  $('#app').hidden=tab===8||inRail
  document.body.classList.toggle('desk-course',tab===8)
+ if(tab!==8){window.railCourse98?.show({active:false,c:one,l,classes:[]});if(frozen.get('mode')==='course'){history.replaceState(null,'',classroom);frozen.delete('mode')}}
+ else document.title='智联课堂 · 课程管理'
  if(tab!==8)document.title='智联课堂 · '+(['全课统计','双班诊断','备课','上课','写作复核','课堂成效','教师工作台','本课反馈','课程管理','能力画像','教学成效','课堂验证','教学图谱','备课室','教师首页'][tab]||'公共英语')
  remember()
 }
@@ -1234,7 +1317,7 @@ function timesBlock(data){
  '<details><summary>记录 '+esc(one)+' 第 '+l+' 课用时</summary><div class="nxForm"><label>任务'+select('nxType',pairs(tasks),tasks[0])+'</label><label>工作量（课次或份数）<input id="nxUnits" type="number" min="1" max="999" value="1"></label><label>常规方式（分钟）<input id="nxBefore" type="number" min="1" max="1440"></label><label>平台辅助（分钟）<input id="nxAfter" type="number" min="1" max="1440"></label></div><label class="confirm"><input id="nxMeasured" type="checkbox">已核实两次工作量相同，均为实际用时</label>'+act('time','记录此次对照','','pri')+'</details></section>'
 }
 let nxSingle=false,nxMode='实课'
-const style79=document.createElement("style");style79.textContent=".work79{--pine:#105949;--ash:#536d66;color:#173c36;line-height:1.65;overflow-wrap:anywhere;min-width:0}\n.work79 header,.work79 .top79,.rows79>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.work79 header{background:#103c39;color:white;border-radius:20px;padding:18px 26px;position:relative;isolation:isolate;overflow:hidden;min-height:105px}\n.work79 header:after{content:\"\";position:absolute;inset:-44px 10% 0 33%;z-index:-1;opacity:.3;background:repeating-radial-gradient(ellipse at 100% 190%,transparent 0 25px,#61ab9733 26px 27px)}\n.work79 header h1{font-size:27px;margin:0;color:inherit}\n.work79 header small{color:#d7ede7;letter-spacing:.05em}\n#rail79{display:flex;gap:6px;flex-wrap:wrap;padding:16px 0}\n.work79 button{background:white;color:var(--pine);padding:9px 15px;border:1px solid #d7e6df;border-radius:12px;min-height:39px;font-size:14px;line-height:1.4;font-weight:650;cursor:pointer}\n.work79 button:disabled{opacity:.65}.work79 button.fill79,.work79 button:not(:disabled):hover{background:var(--pine);border-color:var(--pine);color:white}\n.work79 button:focus-visible,.work79 select:focus-visible{outline:3px solid #e79142;outline-offset:2px}\n#panel79{background:white;border:1px solid #dde6df;border-radius:20px;padding:22px 24px;min-width:0}\n.work79 .top79{margin:0 0 15px}\n.work79 :is(h2,h3,p){margin:0 0 5px}\n.work79 h2{font-size:21px;color:#133b32;letter-spacing:.012em}\n.work79 h3{font-size:18px;color:#143c34}\n.work79 .ex79,.work79 small{font-size:13px;color:var(--ash)}\n.work79 .stat79,.work79 .tiles79,.work79 .days79{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0 16px}\n.work79 .stat79{background:#eff6f0;padding:17px 20px;border-radius:16px}\n.stat79 strong,.work79 .rate79{display:block;color:#0e5c4e;line-height:1.4;font-size:24px;font-weight:750;font-variant-numeric:tabular-nums}\n.stat79>div+div{border-left:1px solid #cfe1d8;padding-left:16px}\n.work79 .days79{grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px}\n.days79>div{padding:10px;background:#f3f7f4;border-radius:10px}.days79 span{font-size:13px;display:block}\n.work79 details{padding:12px 1px;border-top:1px solid #e4ebe7;margin-bottom:13px}\n.work79 details summary{cursor:pointer;color:#135646;font-weight:650}\n.work79 article{box-shadow:0 5px 15px #28514007;border-radius:15px;border:1px solid #d9e5de;padding:17px;min-width:0}\n.work79 article>select,.work79 article>button{width:100%}\n.work79 select{font-size:15px;padding:8px;border-radius:9px;background:#f6faf7;border:1px solid #c8ddd0;color:#17483f;font-weight:600;min-width:0;max-width:100%}\n.work79 .ratebar79,.work79 .move79{font-size:13px;display:grid;grid-template-columns:auto 1fr 40px;align-items:center;text-align:right;gap:7px;margin:13px 0}\n.work79 .ratebar79{grid-template-columns:1fr auto;color:#994612}\n.scale79{background:#ecf2ef;border-radius:20px;overflow:hidden;height:10px}\n.scale79 span{height:100%;display:block;background:#227967;border-radius:20px}\n.move79 .scale79:nth-child(2) span{background:#8da8a7}.ratebar79 .scale79 span{background:#dd812f}\n.work79 .end79{font-size:13px;font-weight:650}.work79 .empty79{color:#61756e;padding:19px 0;font-size:14px}\n.work79 .label79{font-size:14px;margin-top:18px}.work79 aside{display:block;position:static;padding:12px 14px;color:#194e45;background:#f0f7f3;margin:14px 0;border-radius:12px;font-size:14px;min-height:116px;width:auto}\n.work79 aside p{margin-top:6px}.work79 article>button{margin-top:14px}\n.work79 .badges79{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.badges79 span{background:#eaf3ee;border-radius:8px;padding:3px 9px;color:var(--pine);font-size:13px;font-weight:650}\n.rows79{margin:10px 0 16px}.rows79>div{border-bottom:1px solid #dee8df;padding:14px 0}.rows79 .pass79{color:#087453;font-weight:bold}.rows79 p{margin-bottom:3px}\n@media(max-width:990px){.work79 .tiles79{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:740px){#panel79{padding:15px}.work79 header{padding:16px}.work79 header h1{font-size:23px}.work79 header small{color:#ecf4ef}.work79 .stat79{padding:12px}.work79 .stat79,.work79 .tiles79{grid-template-columns:minmax(0,1fr);gap:10px}.stat79>div+div{padding:8px 0 0;border-top:1px solid #cadbd1;border-left:none}.stat79>div{display:grid;grid-template-columns:1fr auto;align-items:center}.stat79>div small:last-child{grid-column:1/-1}.stat79 strong{font-size:19px}#rail79{display:grid;grid-template-columns:repeat(3,1fr)}#rail79 button{font-size:14px;padding:9px 3px}.work79 article{padding:14px}.work79 aside{min-height:auto}.work79 .top79>div{max-width:100%}}\n";scope.append(style79)
+const style79=document.createElement("style");style79.textContent=".work79{--pine:#105949;--ash:#536d66;color:#173c36;line-height:1.65;overflow-wrap:anywhere;min-width:0}\n.work79 header,.work79 .top79,.rows79>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.work79 header{background:#103c39;color:white;border-radius:20px;padding:18px 26px;position:relative;isolation:isolate;overflow:hidden;min-height:105px}\n.work79 header:after{content:\"\";position:absolute;inset:-44px 10% 0 33%;z-index:-1;opacity:.3;background:repeating-radial-gradient(ellipse at 100% 190%,transparent 0 25px,#61ab9733 26px 27px)}\n.work79 header h1{font-size:27px;margin:0;color:inherit}\n.work79 header small{color:#d7ede7;letter-spacing:.05em}\n#rail79{display:flex;gap:6px;flex-wrap:wrap;padding:16px 0}\n.work79 button{background:white;color:var(--pine);padding:9px 15px;border:1px solid #d7e6df;border-radius:12px;min-height:39px;font-size:14px;line-height:1.4;font-weight:650;cursor:pointer}\n.work79 button:disabled{opacity:.65}.work79 button.fill79,.work79 button:not(:disabled):hover{background:var(--pine);border-color:var(--pine);color:white}\n.work79 button:focus-visible,.work79 select:focus-visible{outline:3px solid #e79142;outline-offset:2px}\n#panel79{background:white;border:1px solid #dde6df;border-radius:20px;padding:22px 24px;min-width:0}\n.work79 .top79{margin:0 0 15px}\n.work79 :is(h2,h3,p){margin:0 0 5px}\n.work79 h2{font-size:21px;color:#133b32;letter-spacing:.012em}\n.work79 h3{font-size:18px;color:#143c34}\n.work79 .ex79,.work79 small{font-size:13px;color:var(--ash)}\n.work79 .stat79,.work79 .tiles79,.work79 .days79{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0 16px}\n.work79 .stat79{background:#eff6f0;padding:17px 20px;border-radius:16px}\n.stat79 strong,.work79 .rate79{display:block;color:#0e5c4e;line-height:1.4;font-size:24px;font-weight:750;font-variant-numeric:tabular-nums}\n.stat79>div+div{border-left:1px solid #cfe1d8;padding-left:16px}\n.work79 .days79{grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px}\n.days79>div{padding:10px;background:#f3f7f4;border-radius:10px}.days79 span{font-size:13px;display:block}\n.work79 details{padding:12px 1px;border-top:1px solid #e4ebe7;margin-bottom:13px}\n.work79 details summary{cursor:pointer;color:#135646;font-weight:650}\n.work79 article{box-shadow:0 5px 15px #28514007;border-radius:15px;border:1px solid #d9e5de;padding:17px;min-width:0}\n.work79 article>select,.work79 article>button{width:100%}\n.work79 select{font-size:15px;padding:8px;border-radius:9px;background:#f6faf7;border:1px solid #c8ddd0;color:#17483f;font-weight:600;min-width:0;max-width:100%}\n.work79 .ratebar79,.work79 .move79{font-size:13px;display:grid;grid-template-columns:auto 1fr 40px;align-items:center;text-align:right;gap:7px;margin:13px 0}\n.work79 .ratebar79{grid-template-columns:1fr auto;color:#994612}\n.scale79{background:#ecf2ef;border-radius:20px;overflow:hidden;height:10px}\n.scale79 span{height:100%;display:block;background:#227967;border-radius:20px}\n.move79 .scale79:nth-child(2) span{background:#8da8a7}.ratebar79 .scale79 span{background:#dd812f}\n.work79 .end79{font-size:13px;font-weight:650}.work79 .empty79{color:#61756e;padding:19px 0;font-size:14px}\n.work79 .label79{font-size:14px;margin-top:18px}.work79 aside{display:block;position:static;padding:12px 14px;color:#194e45;background:#f0f7f3;margin:14px 0;border-radius:12px;font-size:14px;min-height:116px;width:auto}\n.work79 aside p{margin-top:6px}.work79 article>button{margin-top:14px}\n.work79 .badges79{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.badges79 span{background:#eaf3ee;border-radius:8px;padding:3px 9px;color:var(--pine);font-size:13px;font-weight:650}\n.rows79{margin:10px 0 16px}.rows79>div{border-bottom:1px solid #dee8df;padding:14px 0}.rows79 .pass79{color:#087453;font-weight:bold}.rows79 p{margin-bottom:3px}\n@media(max-width:990px){.work79 .tiles79{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:740px){#panel79{padding:15px}.work79 header{padding:16px}.work79 header h1{font-size:23px}.work79 header small{color:#ecf4ef}.work79 .stat79{padding:12px}.work79 .stat79,.work79 .tiles79{grid-template-columns:minmax(0,1fr);gap:10px}.stat79>div+div{padding:8px 0 0;border-top:1px solid #cadbd1;border-left:none}.stat79>div{display:grid;grid-template-columns:1fr auto;align-items:center}.stat79>div small:last-child{grid-column:1/-1}.stat79 strong{font-size:19px}#rail79{display:grid;grid-template-columns:repeat(3,1fr)}#rail79 button{font-size:14px;padding:9px 3px}.work79 article{padding:14px}.work79 aside{min-height:auto}.work79 .top79>div{max-width:100%}}\n";style79.textContent+=".desk:has(#app:not([hidden]) #compare98) #context{display:none!important}\n#panel79 #compare98{color:#12384a;container-type:inline-size;font-variant-numeric:tabular-nums}\n#compare98 *,#poster98 *{box-sizing:border-box}\n#compare98 .intro98,#compare98 .caption98,#compare98 .band98{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}\n#compare98 .intro98 h2{font-size:21px;margin:0;line-height:1.3;color:#12384a}\n#compare98 .intro98 button{min-height:36px;padding:6px 13px;font-size:14px;color:#095f59;border:1px solid #caddde;background:#f6fbfa}\n#compare98 .filters98{display:grid;grid-template-columns:1fr 1fr 1.7fr 1.6fr;gap:10px;margin:12px 0 16px}\n#compare98 .filters98 label{min-width:0;display:flex;flex-direction:column;gap:4px;color:#496572;font-size:14px;font-weight:600;margin:0}\n#compare98 .filters98 select{width:100%;max-width:100%;min-width:0;min-height:43px;padding:7px 10px;border-radius:10px;border:1px solid #c8dadd;background:#fff;color:#12384a;font-size:15px;text-overflow:ellipsis;cursor:pointer}\n#compare98 .filters98 label:has(#task98){grid-column:1 / -1}\n#compare98 .kpis98{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}\n#compare98 .kpis98>div{display:flex;align-items:baseline;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;padding:15px 20px;border-radius:14px;background:#e8f6f1;color:#0b544c}\n#compare98 .kpis98>div:first-child{color:#fff;background:linear-gradient(115deg,#10384c,#075d58)}\n#compare98 .kpis98>div:last-child{background:#eef3f8;color:#275167}\n#compare98 .kpis98 span{font-weight:650;font-size:15px}\n#compare98 .kpis98 strong{color:inherit;font-weight:780;font-size:clamp(24px,3.5cqw,34px);line-height:1.18}\n#compare98 .kpis98>div:first-child strong{color:#ffdfa0}\n#compare98 .kpis98 small{font-size:14px;font-weight:600;color:inherit}\n#compare98 .caption98{margin-top:19px;gap:3px;font-size:16px}\n#compare98 .caption98 span,#compare98 .ex79{font-size:13px;color:#516c76;margin:3px 0}\n#compare98 .group98{margin:14px 0;border:1px solid #dbe6ea;border-radius:15px;overflow:hidden;background:#fff}\n#compare98 .band98{background:#edf4f5;color:#214654;padding:10px 18px;gap:5px 16px}\n#compare98 .band98 h3{font-size:17px;margin:0 auto 0 0;font-weight:780;line-height:1.35;color:#12394a}\n#compare98 .band98 span{font-size:13px;color:#466873}\n#compare98 .band98 strong{font-size:16px;color:#09675e}\n#compare98 button.row98{display:grid;gap:16px;grid-template-columns:minmax(190px,23%) minmax(0,1fr) 132px 15px;padding:10px 18px;align-items:center;text-align:left;width:100%;margin:0;border:none;border-top:1px solid #e6eeee;border-radius:0;cursor:pointer;background:white;color:#153e50;min-height:60px;}\n#compare98 .row98 b{font-size:15px;line-height:1.4;color:inherit}\n#compare98 .row98 small{display:block;color:#526e79;font-size:12px;font-weight:500;line-height:1.5}\n#compare98 .value98{text-align:right}\n#compare98 .value98 b{color:#086b61;font-size:17px}\n#compare98 .arr98{text-align:right;color:#45717c;font-size:22px}\n#compare98 .row98.empty98 .value98 b{color:#526e79}\n#compare98 button.row98.highlight98{box-shadow:inset 4px 0 #d09425;background:#fffaec}\n#compare98 button.row98:hover{background:#eff8f7}\n#compare98 button:focus-visible,#compare98 select:focus-visible{outline:3px solid #008678;outline-offset:-3px}\n#compare98 .bar98{height:12px;background:#ecf2f3;display:block;border-radius:8px;overflow:hidden}\n#compare98 .bar98 i{height:100%;display:block;border-radius:8px;background:linear-gradient(100deg,#067064,#19a192);animation:cmpGrow98 .36s ease-out;transform-origin:left center}\n#compare98 .highlight98 .bar98 i{background:linear-gradient(100deg,#945012,#d6931f)}\n#compare98 .none98{display:grid;place-items:center;min-height:110px;background:#f2f6f7;border-radius:14px;padding:18px}\n#panel79 #poster98{border-top:1px solid #dbe5e6;padding-top:15px;margin-top:20px}\n#poster98>summary{border-radius:10px;cursor:pointer;background:#eef5f6;font-weight:bold;font-size:16px;line-height:1.55;color:#194859;padding:11px 16px}\n#poster98[open]>summary{margin-bottom:20px}\n@keyframes cmpGrow98{from{transform:scaleX(0)}}\n@media(prefers-reduced-motion:reduce){#compare98 .bar98 i{animation:none}}\n@container(max-width:780px){\n #compare98 .filters98{grid-template-columns:1fr 1fr;gap:8px}\n #compare98 .kpis98>div{padding:12px}\n #compare98 button.row98{padding:10px 12px;gap:10px;grid-template-columns:minmax(160px,29%) minmax(0,1fr) 110px 12px}\n}\n@media(max-width:680px){\n .desk .work79:has(#compare98) header{min-height:0;padding:9px 14px;gap:4px}\n .desk .work79:has(#compare98) header h1{font-size:17px;line-height:1.3}\n .desk .work79:has(#compare98) header>div:first-child small{display:none}\n .desk .work79:has(#compare98) header button{min-height:32px;padding:4px 7px;font-size:13px}\n .desk .work79 #panel79:has(#compare98){padding:14px 11px}\n}\n@container(max-width:540px){\n #compare98 .intro98 h2{font-size:18px}\n #compare98 .intro98 button{font-size:13px;padding:4px 9px}\n #compare98 .kpis98{gap:7px;grid-template-columns:1fr 1fr}\n #compare98 .kpis98>div:first-child{grid-column:1/-1}\n #compare98 .kpis98>div{border-radius:10px;padding:10px 12px}\n #compare98 .kpis98>div:not(:first-child){display:grid}\n #compare98 .kpis98 span{font-size:13px}\n #compare98 .filters98 select{font-size:14px;padding:5px 6px}\n #compare98 .band98{padding:9px 11px;gap:3px 14px}\n #compare98 .band98 h3{width:100%;font-size:16px}\n #compare98 button.row98{grid-template-columns:minmax(0,1fr) minmax(70px,35%) 10px;grid-template-areas:\"left right arrow\" \"bar bar bar\";gap:5px 6px;padding:10px}\n #compare98 .row98 b{font-size:14px}\n #compare98 .row98 .key98{grid-area:left}\n #compare98 .row98 .value98{grid-area:right}\n #compare98 .row98 .arr98{grid-area:arrow}\n #compare98 .row98 .bar98{grid-area:bar;height:7px}\n}\n@container(max-width:325px){#compare98 .filters98 label:nth-child(3){grid-column:1 / -1;order:3}#compare98 .filters98 label:nth-child(5){order:4}#compare98 .filters98 label:nth-child(4){grid-column:1/-1}#compare98 .kpis98 small{font-size:12px}}\n\n";scope.append(style79)
 let handoff78=null,notes78=[],panel79=0,only79=false,clean79=false,compare78=[],focus78=0,checks80={},testing80=false
 const labels79=['学期学情','班级对比','教师实践','数据核对','AI 自检','本课实录','教学改进']
 const b79=(k,v,cls='')=>'<button type="button" class="'+cls+'" data-report="'+esc(k)+'">'+esc(v)+'</button>'
@@ -1285,7 +1368,108 @@ function lessons79(list){
  '<div class="top79"><div>'+heading79('六项能力 · 同任务首末次均分','按百分制统计。每组按同班、同名、同课、同任务配对。')+'</div>'+b79('filter',clean79?'恢复含待核的配对':'配对排除身份待核')+'</div>'+
  '<div class="tiles79">'+skills+'</div><p class="ex79">配对要求有同一会话或已核实的同一档案，首末均有有效分数。同文分差组、海报正文未改的重复提交不参与分数比较。提交次数保留全部记录，均分变化仅描述重复练习情况。</p>'
 }
+let filter98
+function resetComparison98(){
+ filter98={group:'teacher',teacher:'',college:'',lesson:0,task:''}
+}
+resetComparison98()
+function openCompare98(){
+ if(!db||!leave())return
+ resetComparison98()
+ dirty=false;panel79=1;only79=false;reportLesson97=+l
+ render(10).catch(error)
+}
+function directoryRows98(){
+ const live=Array.isArray(db.classDirectory98)
+ const src=live?db.classDirectory98:allowedClasses().map(c=>({c}))
+ const byName=new Map()
+ for(const x of src){
+   const c=x?.c
+   if(typeof c!=='string'||!c||/测试|演示/.test(c)||byName.has(c))continue
+   const teachers=db.classes?.[c]?.teachers||[]
+   const staff=(Array.isArray(x.teacher)?x.teacher.join('、'):x.teacher)||teachers.map(k=>db.team?.find(t=>t.key===k)?.display||k).join('、')||'待分配'
+   byName.set(c,{c,teacher:staff,college:x.college||'学院待核'})
+ }
+ return [...byName.values()]
+}
+function comparisonRows98(directory,bins,filter){
+ const sort=(a,b)=>a.localeCompare(b,'zh-CN',{numeric:true})
+ const unique=key=>[...new Set(directory.map(x=>x[key]))].sort(sort)
+ const teachers=unique('teacher'),colleges=unique('college')
+ if(!teachers.includes(filter.teacher))filter.teacher=''
+ if(!colleges.includes(filter.college))filter.college=''
+ const rows=directory.filter(x=>(!filter.teacher||filter.teacher===x.teacher)&&(!filter.college||filter.college===x.college))
+ const chosen=new Map(rows.map(x=>[x.c,{...x,sub:0,lessons:new Set(),tasks:0,score:null,scored:0}]))
+ const available=new Map(),grouped=new Map()
+ const id=r=>JSON.stringify([+r.l,r.kind,r.a,r.title])
+ const visible=bins.filter(r=>chosen.has(r.c)&&+r.l>0&&(!+filter.lesson||+r.l===+filter.lesson)&&Number.isFinite(+r.sub)&&+r.sub>0)
+ if(+filter.lesson)for(const r of visible)if(r.a)available.set(id(r),r.title||r.a)
+ if(!available.has(filter.task))filter.task=''
+ let peak=0,total=0,active=0
+ for(const r of visible){
+   if(filter.task&&id(r)!==filter.task)continue
+   const item=chosen.get(r.c)
+   item.sub+=+r.sub;item.tasks++;item.lessons.add(+r.l)
+   if(filter.task){
+     item.scored=Number.isFinite(r.scored68)?r.scored68:0
+     item.score=item.tasks===1&&item.scored>=5&&Number.isFinite(r.mean)&&r.mean>=0&&r.mean<=100?r.mean:null
+   }
+   peak=Math.max(peak,item.sub);total+=+r.sub
+ }
+ for(const item of chosen.values()){
+   const grp=item[filter.group]
+   if(item.sub)active++
+   if(!grouped.has(grp))grouped.set(grp,{name:grp,items:[],sub:0,active:0})
+   const g=grouped.get(grp);g.items.push(item);g.sub+=item.sub;if(item.sub)g.active++
+ }
+ const groups=[...grouped.values()].sort((a,b)=>sort(a.name,b.name))
+ for(const g of groups)g.items.sort((a,b)=>b.sub-a.sub||sort(a.c,b.c))
+ return {teachers,colleges,groups,active,peak,total,size:chosen.size,options:[...available]}
+}
 function compare79(){
+ const rows=directoryRows98(),all=db.bins||[],f=filter98
+ const m=comparisonRows98(rows,all,f)
+ const course=new Map(window.yqAtlas?.units95?.().map(x=>[x.lesson,x.short])||[])
+ const days=[...new Set([...Array.from({length:16},(_,i)=>i+1),...all.map(t=>+t.l).filter(v=>v>0)])].sort((a,b)=>a-b)
+ const pick=(id,title,values,selected)=>'<label><span>'+esc(title)+'</span><select data-cmp98="'+id+'" id="'+id+'98" aria-label="'+esc(title)+'">'+opts(values,selected)+'</select></label>'
+ const allOf=(t,values)=>[['','全部'+t],...values.map(x=>[x,x])]
+ const other=f.group==='teacher'?'college':'teacher',groupTitle=f.group==='teacher'?'教师':'学院'
+ const bar=x=>{
+   const tip=x.sub===0?'暂无提交':f.task?(x.score==null?'暂无可比均分':x.score.toFixed(1)+' 分 · '+x.scored+' 组'):f.lesson?x.tasks+' 项有记录':x.lessons.size+' 课有记录'
+   const selected=x.c===one
+   return '<button type="button" data-class98="'+esc(x.c)+'" data-compare91 data-classpair98="'+esc(x.c)+'" data-lessonpair98="'+(f.lesson||+l)+'" data-taskpair98="'+esc(f.task)+'" class="row98 '+(selected?'highlight98 ':'')+(x.sub?'':'empty98')+'" title="选为 A 班，打开两班诊断">'+
+   '<span class="key98"><b>'+esc(x.c)+'</b><small>'+esc(x[other])+'</small></span>'+
+   '<span class="bar98" aria-hidden="true"><i style="width:'+(m.peak?x.sub*100/m.peak:0).toFixed(3)+'%"></i></span>'+
+   '<span class="value98"><b>'+fmt(x.sub)+' 次</b><small>'+esc(tip)+'</small></span><span class="arr98" aria-hidden="true">›</span></button>'
+ }
+ const section=g=>'<section class="group98" data-group98="'+esc(g.name)+'"><div class="band98"><h3>'+esc(g.name)+'</h3><span>'+g.active+' / '+g.items.length+' 班有提交</span><strong>'+fmt(g.sub)+' 次</strong></div>'+g.items.map(bar).join('')+'</section>'
+ const hero='<div class="intro98"><h2>各班提交对比</h2><button type="button" data-reset98>重置筛选</button></div>'
+ const controls='<div class="filters98">'+pick('group','分组',[['teacher','按教师'],['college','按学院']],f.group)+
+   pick('teacher','教师',allOf('教师',m.teachers),f.teacher)+pick('college','学院',allOf('学院',m.colleges),f.college)+
+   pick('lesson','课次',[[0,'全学期'],...days.map(d=>[d,lesson(d)+(course.has(d)?' · '+course.get(d):'')])],f.lesson)+
+   (f.lesson&&m.options.length?pick('task','本课任务',[['','全部任务'],...m.options],f.task):'')+'</div>'
+ const summary='<div class="kpis98" role="status"><div><span>练习提交</span><strong>'+fmt(m.total)+'<small> 次</small></strong></div><div><span>有提交班级</span><strong>'+m.active+'<small> / '+m.size+' 班</small></strong></div><div><span>暂无提交</span><strong>'+(m.size-m.active)+'<small> 班</small></strong></div></div>'
+ const cap='<div class="caption98"><b>'+esc(f.lesson?lesson(f.lesson):'全学期')+' · 按'+groupTitle+'分组</b><span>点班级查看两班诊断 →</span></div>'+
+ '<p class="ex79">按已归课记录统计，含复练和身份待核记录。'+(f.task?'同一任务按同班同名取末次成绩，计分不足 5 组不显示均分。':'班级人数和任务安排会影响提交次数。')+'</p>'
+ const charts=m.groups.length?m.groups.map(section).join(''):'<p class="none98">当前筛选下没有班级。请调整筛选条件。</p>'
+ const poster=Object.values(db.classes||{}).some(t=>t.ids?.length&&t.fields?.length)&&db.summary?.writing?posterReport98():heading79('海报首稿','当前可见班级暂无有效首稿。')
+ return '<section id="compare98">'+hero+controls+summary+cap+charts+'</section>'+
+   '<details id="poster98"><summary>第 8 课专项 · 校园开放日海报</summary>'+poster+'</details>'
+}
+scope.addEventListener('change',e=>{
+ const key=e.target.dataset?.cmp98
+ if(tab!==10||panel79!==1||!['group','college','teacher','lesson','task'].includes(key))return
+ filter98[key]=key==='lesson'?Number(e.target.value):e.target.value
+ if(key==='lesson')filter98.task=''
+ draw79();$('#'+key+'98')?.focus({preventScroll:true})
+})
+scope.addEventListener('click',e=>{
+ if(tab!==10||panel79!==1||!e.target.closest('[data-reset98]'))return
+ resetComparison98();draw79();$('#group98')?.focus({preventScroll:true})
+})
+
+
+function posterReport98(){
  const available=teacherEvidence().cases.map(x=>x.label)
  if(!available.length)return heading79('第 8 课 · 模型展海报','所辖班级暂无海报首稿。可在学期能力中查看其他课次。')
  compare78=[...new Set([...compare78.filter(c=>available.includes(c)),...available])].slice(0,3)
@@ -1443,7 +1627,7 @@ function draw79(){
  $('#rail79').innerHTML=labels79.map((s,i)=>b79('tab-'+i,s,panel79===i?'fill79':'').replace('>'+s,'>'+glyph(['chart','people','page','grade','review','play','book'][i])+s)).join('')
  if(panel79===6){impact86(box);return}
  if(panel79===5)return
- if(panel79!==4&&!db.termVersion){box.innerHTML=heading79('等待同步','请同步学情以载入新的统计指标。')+b79('sync','同步学情');return}
+ if(panel79!==4&&panel79!==1&&!db.termVersion){box.innerHTML=heading79('等待同步','请同步学情以载入新的统计指标。')+b79('sync','同步学情');return}
  box.innerHTML=[lessons79,compare79,teachers79,checks79,services79][panel79](items)
  if(panel79===4&&testing80){block80(true);$('#state80').textContent='正在检测，请稍候…'}
 }
@@ -1485,7 +1669,7 @@ scope.addEventListener('change',e=>{
   if(idx!==-1)compare78[idx]=compare78[+key]
   compare78[+key]=e.target.value
  }
- draw79()
+ const opened98=$('#poster98')?.open;draw79();if(opened98&&$('#poster98')){$('#poster98').open=true;$('#poster98 [data-choice="'+key+'"]')?.focus({preventScroll:true})}
 })
 scope.addEventListener('click',async e=>{
  const el=e.target.closest('[data-report]')
@@ -1657,19 +1841,16 @@ function guideCourse(){
 }
 function syncCourse(){
  if(tab!==8)return
- const sel=rootNode.querySelector('section.tt-controls select')
- if(sel&&!sel.dataset.linked&&[...sel.options].some(o=>o.value===one)){
-   sel.dataset.linked='yes'
-   if(sel.value!==one){
-     sel.value=one;sel.dispatchEvent(new Event('change',{bubbles:true}))
-   }
- }
- const label=rootNode.querySelector('.course-lessons [aria-pressed="true"], .course-lessons .active, .course-lessons .selected')
- if(tab===8&&label){
-   const match=label.textContent.match(/第\s*(\d+)\s*课/)
-   if(match&&schoolDays().includes(+match[1])){l=+match[1];remember()}
- }
+ window.railCourse98?.show({active:true,l:+l,c:one,classes:allowedClasses()})
 }
+window.addEventListener('selection98',({detail:x})=>{
+ if(tab!==8||!allowedClasses().includes(x?.c)||!Number.isInteger(x.l)||x.l<1||x.l>90)return
+ if(+l!==x.l){selected69=null;focus95=null}
+ one=x.c;l=x.l;room=undefined;review=one;filterWeak=-1
+ remember();history.replaceState(null,'',courseLink())
+})
+window.addEventListener('boardMap98',()=>{if(tab===8)changeView(12)})
+window.addEventListener('catalog98',e=>{catalog=e.detail})
 function keepSetup(){
  const info={mode:$('#kind')?.value,task:$('#transfer')?.value,decision:$('#decision')?.value,checked:$('#checked')?.checked,share:$('#shareVoice')?.checked}
  return ()=>{
@@ -1688,7 +1869,7 @@ async function render(n=tab){
  if(tab===4&&(!review||!['edited','flags','pendingFlags','five','all','class61'].includes(review)&&review!==one))review=one
  setHeader()
  window.scrollTo(0,0)
- if(tab===8)return syncCourse()
+ if(tab===8){history.replaceState(null,'',courseLink());frozen.set('mode','course');return syncCourse()}
  if(tab===12||tab===13)return showRail(tab)
  if(tab===14)return landing69()
  if(tab===6)return dashboard()
@@ -1726,15 +1907,16 @@ async function show(i=tab){return render(i)}
 async function changeView(n,local97=false){
  if(!leave())return
  dirty=false
- if(tab===8)syncCourse()
  if(n===8){
    remember()
-   if(frozen.get('mode')!=='course'||+frozen.get('unit')!==unitAt(l).unit||+frozen.get('lesson')!==unitAt(l).lesson){location.href=courseLink();return}
+   frozen.set('mode','course')
+   history.replaceState(null,'',courseLink())
  }
  if(tab===14&&[12,13].includes(n)&&!route69&&group69().some(x=>x.k===selected69))route69='pick69'
- if(tab===8&&n!==8){history.replaceState(null,'',classroom);frozen.delete('mode')}
+ 
+ if(n===12){window.yqLesson91=l;window.yqPoint95=pointAt98()}
  if(n===4){review=one;filterWeak=-1}
- if(n===10){panel79=0;reportLesson97=+l;only79=local97}
+ if(n===10){panel79=0;reportLesson97=+l;only79=local97;resetComparison98()}
  if(n===3||n===5){room=currentRooms().find(x=>x.step<3)?.id||currentRooms()[0]?.id}
  return render(n)
 }
@@ -1743,8 +1925,8 @@ scope.addEventListener('change',async e=>{
  if(!['ourClass','ourCourse'].includes(field))return
  if(!leave()){e.target.value=field==='ourClass'?one:l;return}
  dirty=false
- if(field==='ourClass'){one=e.target.value;if(tab===10)only79=true}
- else{l=Number(e.target.value);if(tab===10)reportLesson97=l}
+ if(field==='ourClass'){one=e.target.value;if(tab===10){only79=true;if(panel79===1){filter98.teacher='';filter98.college=''}}}
+ else{l=Number(e.target.value);if(tab===10){reportLesson97=l;if(panel79===1){filter98.lesson=l;filter98.task=''}}}
  filterWeak=-1;review=one;room=undefined
  await render(tab===4&&l!==8?7:tab)
 })
@@ -1783,9 +1965,9 @@ function showMetrics(r){
  '<small>每台设备只统计最近一次练习，不计入正式成绩。</small>':'<p>学生完成初测后，讲评阶段会出现听读练习。</p>')+'</section>'
 }
 async function boot(){
- const feed73=rawApi('courseFeed');const jobs=await Promise.allSettled([call('home'),Promise.race([feed73,new Promise(resolve=>setTimeout(()=>resolve(null),4500))])])
- if(jobs[0].status==='rejected')throw jobs[0].reason
- catalog=jobs[1].value;db=jobs[0].value;if(!catalog)feed73.then(x=>{if(x){catalog=x;if(tab===14)landing69()}}).catch(()=>{})
+ const feed73=window.railCourse98?.feed()||rawApi('courseFeed')
+ feed73.then(x=>{if(x)catalog=x}).catch(()=>{})
+ db=await call('home')
  selectStart()
  if(!rootNode.querySelector('main header'))throw Error('请在统一登录页选择教师账号。')
  speechStop=bindVoice(scope,v=>call('voice',v))
@@ -1795,8 +1977,6 @@ async function boot(){
  syncDesk().then(()=>{if(tab===14)landing69();if(tab===10)show(10);if(tab===12)showRail(12);if(tab===6)dashboard();if(tab===0)home()}).catch(()=>{if(note)note.textContent=db.sync+' · 同步未完成，请重试。'})
  }
  guideCourse()
- new MutationObserver(()=>{if(tab===8)syncCourse()}).observe(rootNode,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-pressed']})
- rootNode.addEventListener('change',e=>{if(tab===8&&e.target.matches('.tt-controls select')&&allowedClasses().includes(e.target.value)){one=e.target.value;remember()}})
  document.body.classList.add('desk-ready');window.yqAtlas?.install({
  token:staffToken,
  remember92(t){
@@ -1810,13 +1990,13 @@ async function boot(){
  await render(14)
  const b=$('#snapshot89 [data-growth92]');if(b)b.click()
  },
- mount:fn=>scope.addEventListener('click',e=>{const link=e.target.closest('[data-rail88]');if(link)fn(link.dataset.rail88)}),
+ mount:fn=>{startStation98=fn;scope.addEventListener('click',e=>{const link=e.target.closest('[data-rail88]');if(link)fn(link.dataset.rail88)})},
  history:()=>({t:selected69,l,caption:(tab===14||tab===12)&&window.yqAtlas?.units95?.()[l-1]?.title||topic69[selected69]?.[4]||'课堂任务',rows:currentRows().filter(r=>r.n>=5&&Number.isFinite(r.mean)).sort((a,b)=>a.mean-b.mean)}),home:async()=>{if(tab!==14)await render(14);$('#class69')?.focus()},
- read:()=>({c:one,l,onMap:tab===12,t:selected69,point95:tab===14?focus95:null,...([12,13].includes(tab)?railWidget?.ctx87():{}),...(tab===3?{hide:!!$('#displayQr')?.open}:{})}),
+ read:()=>({c:one,l,onMap:tab===12,t:selected69,point95:launchPoint98??(tab===14?focus95:null),...([12,13].includes(tab)?railWidget?.ctx87():{}),...(tab===3?{hide:!!$('#displayQr')?.open}:{})}),
  plan:async (x,prompt)=>{selected69=x.t;l=x.lesson;remember();handoff78={c:one,topic:x.t,text:prompt};await routeFrom69('prep69')}
 })
 
- window.dispatchEvent(new Event('desk-loaded'))
+ installStation98();window.dispatchEvent(new Event('desk-loaded'))
 }
 function classic(){
  if(!leave())return
