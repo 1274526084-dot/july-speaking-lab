@@ -167,9 +167,37 @@ function jumpStation92(n){
  if(old){const r=old.getBoundingClientRect();flight92=[r.left+r.width/2,r.top+r.height/2]}
  label91='.hub91';pickPoint(next,false)
 }
+function steps95(){
+ if(lens)return ['看见问题','辨别影响','换位表达','落实行动']
+ if(!p.book94)return null
+ const steps={
+  听说:[['听前设问','示范应答','组织对练','回听反馈'],['预测情境','边听边记','搭档对练','回听改进']],
+  语法写作:[['对比例句','示范用法','指导改写','互评修订'],['观察例句','试填自查','换句仿写','检查成稿']],
+  阅读:[['设问预测','示范定位','追问依据','迁移评价'],['读题预测','定位原文','核对证据','复述迁移']],
+  听力理解:[['带读选项','放音设问','拆解干扰','换卷复听'],['预判听点','独立听答','听辨错因','换卷再听']],
+  词汇与结构:[['圈出信号','示范判断','辨析错项','换题复测'],['圈出线索','选词变形','检查错因','换题复练']],
+  阅读理解:[['辨识题型','示范定位','对照证据','换卷复测'],['读题标记','定位作答','复核依据','换卷复练']],
+  翻译与写作:[['拆解任务','示范核对','讲评遗漏','换题复核'],['审题拆句','翻译填表','查漏纠错','换题改写']]
+ }
+ return steps[section94(p)]?.[teacher?0:1]
+}
+function lessonStage95(hint,practice,relay){
+ const c=course94(p),skill=method92(p),kind=section94(p)
+ const actions=teacher?c.teach:c.steps
+ const points={
+  听说:['听辨重点','更换角色后再说一次，保留原来的交际目的。','回听时标出一处影响理解的表达，再录一次。'],
+  语法写作:['语法线索','先圈出句子的关键词，再只改动一个条件，重写这句话。','检查改写后句子是否完整，词形是否与新语境一致。'],
+  阅读:['阅读线索','用自己的话复述证据句，指出一个看似正确的选项错在哪里。','用另一段材料再做一次，区分原文事实与个人推断。']
+ }[kind]
+ if(phase92===0)return hint(teacher?'导入问题':'我先做什么',skill[0])+hint(points[0],p.rule)+hint('本课任务',c.headline)
+ if(phase92===1)return hint(teacher?'示范后请学生独立完成':'根据线索独立作答',skill[1])+practice+(teacher?'<details class="model92"><summary>参考答案与讲评</summary>'+hint(p.key,p.why94||p.rule)+'</details>':'')
+ if(phase92===2)return hint(teacher?'课堂活动':'动手试一试',actions[1])+hint('针对「'+p.name+'」',skill[2])+hint('同伴合作',points[1])
+ return hint(teacher?'验收本课成果':'本课要完成',c.output)+hint('自查要点',points[2])+hint('单元项目 · '+c.project,c.step)+relay
+}
+
 function chips92(){
  const clicks=lens?[['看见','看见问题'],['辨别','辨别影响'],['换位','换位表达'],['落实','落实行动']]:[['入境','情境导入'],['辨析','辨析讲练'],['共创','岗位演练'],['检验','迁移检验']]
- return '<nav class="stops92" aria-label="'+(teacher?'教学步骤':'自学步骤')+'">'+clicks.map(([short,title],k)=>btn('phase92:'+k,'<i>'+pad(k+1)+'</i><b>'+(teacher?title:['了解情境','辨析自测','角色练习','迁移挑战'][k])+'</b><small>'+clockNet93()[k]+' 分钟</small>',(flow92&&phase92===k?'open92':''),'aria-pressed="'+(flow92&&phase92===k)+'"')).join('')+'</nav>'
+ return '<nav class="stops92" aria-label="'+(teacher?'教学步骤':'自学步骤')+'">'+clicks.map(([short,title],k)=>btn('phase92:'+k,'<i>'+pad(k+1)+'</i><b>'+(steps95()?.[k]||(teacher?title:['了解情境','辨析自测','角色练习','迁移挑战'][k]))+'</b><small>'+clockNet93()[k]+' 分钟</small>',(flow92&&phase92===k?'open92':''),'aria-pressed="'+(flow92&&phase92===k)+'"')).join('')+'</nav>'
 }
 
 const projectRail93={
@@ -302,15 +330,15 @@ function glowSky93(w,h,pts,wide){
 }
 function coachRail93(){
  const r=routeBrief93(p,lens)
- const a=p.exam95&&!lens?(teacher?['示范读题','讲清方法','对比干扰','换题复测']:['先看任务','依线索答题','回看错因','换题复练']):lens?['看见问题','辨别影响','换位表达','落实行动']:teacher?['情境导入','辨析讲练','岗位演练','迁移检验']:['看情境','辨证据','换角色','试迁移']
+ const a=steps95()||(p.exam95&&!lens?(teacher?['示范读题','讲清方法','对比干扰','换题复测']:['先看任务','依线索答题','回看错因','换题复练']):lens?['看见问题','辨别影响','换位表达','落实行动']:teacher?['情境导入','辨析讲练','岗位演练','迁移检验']:['看情境','辨证据','换角色','试迁移'])
  const timing=clockNet93()
  const times=['课前','课中','课中','课后']
- const contexts=p.exam95&&!lens?[teacher?p.teach95:p.study95,p.rule,p.trap95,course94(p).steps[2]]:p.book94?(lens?[p.challenge,'从两个角度说说“'+p.lens+'”的意义。',r.example,r.act]:[course94(p).headline,p.rule,course94(p).step,r.output]):lens?[r.story,r.ask,'围绕“'+r.theme.split(' · ')[0]+'”互换角色，比较两种回应。',r.act]:
+ const contexts=p.book94&&!lens?(p.exam95?[teacher?p.teach95:p.study95,p.rule,p.trap95,(teacher?course94(p).teach:course94(p).steps)[2]]:[course94(p).headline,p.rule,method92(p)[2],course94(p).output]):p.book94?(lens?[p.challenge,'从两个角度说说“'+p.lens+'”的意义。',r.example,r.act]:[course94(p).headline,p.rule,course94(p).step,r.output]):lens?[r.story,r.ask,'围绕“'+r.theme.split(' · ')[0]+'”互换角色，比较两种回应。',r.act]:
  [r.story,method92(p)[1],p.challenge,'交付'+r.output+'，再试“'+transfer92(p).name+'”。']
  const items=contexts.map((q,i)=>btn('phase92:'+i,'<div><b>'+pad(i+1)+'</b>'+a[i]+'<em>'+timing[i]+'′</em></div><p>'+esc(q)+'</p>','block92 station92-'+i+(i===phase92?' active92':''),'aria-pressed="'+(i===phase92)+'"')).join('')
  const curve='M 0 65 H 160 L 204 47 H 532 Q 585 47 585 93 V 126 L 565 155 V 192 L 585 221 V 260 Q 585 295 531 295 H 150 L 98 266 H 0'
  const strip='<svg viewBox="0 0 695 340" aria-hidden="true" preserveAspectRatio="none"><path d="'+curve+'"/><path d="'+curve+'" pathLength="100" class="moving92"/><circle cx="335" cy="47" r="5"/><circle cx="335" cy="295" r="5"/></svg>'
- return '<div class="road92"><div class="journey92"><small>'+esc(lens?caseNames93[p.i]:p.name)+'　·　'+minutes93+' 分钟</small>'+btn('close92','返回网图 ↗')+'</div><div class="pathbox92">'+strip+items+'<div class="terminate92">'+esc(lens?p.lens:(p.book94?course94(p).code:r.focus))+'　/　'+esc(lens?p.name:section94(p))+'</div></div><div class="flag93"><b>课前</b><span>'+esc(lens?'带着问题读案例':'圈出“'+p.name+'”的关键线索')+'</span><i></i><b>课中</b><span>沿线完成四步</span><i></i><b>课后</b><span>'+esc(lens?'记录一项行动':'互评后订正')+'</span></div></div>'
+ return '<div class="road92"><div class="journey92"><small>'+esc(lens?caseNames93[p.i]:p.name)+'　·　'+minutes93+' 分钟</small>'+btn('close92','返回网图 ↗')+'</div><div class="pathbox92">'+strip+items+'<div class="terminate92">'+esc(lens?p.lens:(p.book94?course94(p).code:r.focus))+'　/　'+esc(lens?p.name:section94(p))+'</div></div><div class="flag93"><b>课前</b><span>'+esc(lens?'带着问题读案例':'圈出“'+p.name+'”的关键线索')+'</span><i></i><b>课中</b><span>沿线完成四步</span><i></i><b>课后</b><span>'+esc(lens?'记录一项行动':p.exam95?'换卷检验':'互评后订正')+'</span></div></div>'
 }
 
 const origin94=bank.filter(x=>!x.book94),text94=[96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167].map(i=>bank[i])
@@ -628,13 +656,14 @@ function card(){
  const en='<p class="quote92" lang="en">'+esc(example)+'</p>'
  const hint=(name,text)=>'<div class="hint92"><b>'+name+'</b><p>'+esc(text)+'</p></div>'
  const relay=btn('relay92','<span>'+esc(dest.name)+'</span><span>'+caption94(dest)+' →</span>','relay92')
- const subtitle=p.exam95&&!v?(teacher?['示范读题','依据与练习','拆解陷阱','换题复测']:['我先做什么','独立练习','排除干扰','迁移练习']):v?['看见问题','辨别影响','换位表达','落实行动']:teacher?['从现场引出问题','辨析答案与证据','同伴换位演练','带到下一项任务']:['看现场','找依据','换角色','试迁移']
+ const subtitle=steps95()||(p.exam95&&!v?(teacher?['示范读题','依据与练习','拆解陷阱','换题复测']:['我先做什么','独立练习','排除干扰','迁移练习']):v?['看见问题','辨别影响','换位表达','落实行动']:teacher?['从现场引出问题','辨析答案与证据','同伴换位演练','带到下一项任务']:['看现场','找依据','换角色','试迁移'])
  const stages=()=>{
+  if(p.book94&&!p.exam95&&!v)return lessonStage95(hint,practice,relay)
   if(p.exam95&&!v){
    if(phase92===0)return hint(teacher?'示范动作':'读题任务',teacher?p.teach95:p.study95)+hint('题型线索',p.rule)
    if(phase92===1)return practice+(teacher?'<details class="model92"><summary>教师参考</summary>'+hint(p.key,p.why94)+'</details>':'')
-   if(phase92===2)return hint('易错提醒',p.trap95)+hint('核对依据',p.why94)+hint(teacher?'追问学生':'换你解释','哪一个词或句子能排除干扰项？')
-   return hint('换卷检验',course94(p).steps[2])+hint('完成标准',course94(p).output)+relay
+   if(phase92===2)return hint('易错提醒',p.trap95)+hint('核对依据',p.why94)+hint(teacher?'追问学生':'换你解释',p.write95?'你检查了哪处拼写、语法或词数限制？':'哪一个词或句子能排除干扰项？')
+   return hint('换卷检验',(teacher?course94(p).teach:course94(p).steps)[2])+hint('完成标准',course94(p).output)+relay
   }
   const leadQ=v?(p.book94?'说出这个选择会影响谁，你会怎么做？':p.challenge):'请判断这件事哪里需要澄清。'+method[0]
   if(phase92===0)return lead+hint(teacher?'先问学生':'想一想',leadQ)+hint(teacher?'观察回应':'试着复述',v?(p.target94||targets[n])+'。用一句话说明具体做法。':'先用自己的话指出情境中的问题，再试着用英语回应。')+'<details class="model92"><summary>展开英语示范</summary>'+en+'</details>'
