@@ -18,7 +18,16 @@ function loginForm(){
  const put=()=>{
   const sel=root.querySelector('select')
   if(!sel||sel.querySelector('option[value=test]'))return
+  const keep=sel.value, priority=["july","lisa","alice","cherie","zhai"]
+  try{
+   const recent=localStorage.getItem('yq.lastTeacher116')
+   if(priority.includes(recent))priority.unshift(recent)
+  }catch{}
+  const rank=o=>priority.includes(o.value)?priority.indexOf(o.value):priority.length
+  const options=[...sel.options].filter(o=>o.value).sort((a,b)=>rank(a)-rank(b))
+  for(const o of options)sel.appendChild(o)
   sel.add(new Option('test','test'))
+  sel.value=keep
  }
  new MutationObserver(put).observe(root,{subtree:true,childList:true})
  put()

@@ -109,7 +109,7 @@ async function oneCall73(op,values={},filename=''){
  const nameOf=c=>db.classes?.[c]?.teachers||[]
  function assigned(c){
  const entry=directoryRows98().find(x=>x.c===c);if(entry?.teacher&&entry.teacher!=='待分配')return entry.teacher;const ids=nameOf(c)
- return ids.length?ids.map(k=>db.team?.find(t=>t.key===k)?.display||String(k).slice(0,1).toUpperCase()+String(k).slice(1)).join('、'):'暂无关联教师'
+ return ids.length?names116(ids).map(k=>db.team?.find(t=>t.key===k)?.display||String(k).slice(0,1).toUpperCase()+String(k).slice(1)).join('、'):'暂无关联教师'
  }
  function keyFor(k){return JSON.stringify([+k.l,k.kind,k.a,k.title])}
  function compareRows(pair){
@@ -134,7 +134,7 @@ async function oneCall73(op,values={},filename=''){
  }
  function teachers(c,id){
  const current=nameOf(c)
- const authors=(db.team||[]).filter(t=>current.includes(t.key))
+ const authors=ordered116(db.team).filter(t=>current.includes(t.key))
  const rooms=(db.rooms||[]).filter(r=>r.c===c&&+r.l===n&&r.mode==='实课')
  const tasks=authors.map(u=>({by:u.display||u.key,count:u.published,items:(u.materials||[]).filter(m=>{const x=String(m.unit||'').match(/\d+/),y=String(m.lesson||'').match(/\d+/);return x&&y&&(+x[0]-1)*3+Number(y[0])===n})}))
  return '<div class="practice91 '+id+'"><b>'+tag(id,c)+'</b><p>当前分班 · '+esc(assigned(c))+'</p>'+
@@ -472,7 +472,22 @@ async function oneCall73(op,values={},filename=''){
  scope.addEventListener('click',e=>{const trigger=e.composedPath().find(b=>b?.matches?.('[data-compare91],[data-growth92]'));if(trigger){if(trigger.hasAttribute('data-compare91')&&!trigger.hasAttribute('data-classpair98'))openCompare98();else startCompare91(trigger)}})
 })()
 
-function applyData(d){db=d;if(!allowedClasses().includes(one))one=allowedClasses()[0];if(!available(l).includes(two)||one===two)two=available(l).find(x=>x!==one)}
+function ordered116(team) {
+  const n = v => Number.isFinite(+v) && +v > 0 ? +v : 0
+  return [...(team || [])].sort((a, b) =>
+    n(b.published) - n(a.published) || n(b.lessons) - n(a.lessons) || n(b.sub) - n(a.sub))
+}
+function names116(names) {
+  const rank = new Map()
+  const key = x => String(x).trim().split(' · ')[0].toLowerCase()
+  ordered116(db.team).forEach((t, i) => {
+    for (const name of [t.key, t.display]) if (name) rank.set(key(name), i)
+  })
+  const pos = name => Math.min(...String(name).split(/[、/]/).map(k =>
+    key(k) === '待分配' ? Infinity : (rank.get(key(k)) ?? rank.size)))
+  return [...names].sort((a, b) => pos(a) - pos(b))
+}
+function applyData(d){db=validate116(d);loaded116(db);if(!allowedClasses().includes(one))one=allowedClasses()[0];if(!available(l).includes(two)||one===two)two=available(l).find(x=>x!==one)}
 function openPanel(){
  return '<div class="card"><h2>本轮教学安排</h2><p>课堂记录与原课程总评分开。选择实课或同事试用前，请核对原稿和班级。纯演练单独标记。</p><div class="row tools">'+select('kind',[['演练','仅演练'],['实课','真实课堂'],['同事试用','同事换班试用']],'演练')+(l===8?select('transfer',[['safety','换题 · 铁路实训中心安全体验日'],['poster','原题 · 校园火车模型展']],'safety'):'')+'</div><label>本轮讲评理由<textarea id="decision" maxlength="400">'+esc(plan.line+'。'+plan.sections[0])+'</textarea></label><label class="confirm"><input type="checkbox" id="checked"> 已抽查本班原稿或答题情况，并确认教学重点</label><p class="muted">开启后可出示本轮二维码，8 小时内有效，建议下课后结束本轮。</p></div>'
 }
@@ -505,7 +520,7 @@ const error=e=>toast(e.message||'暂时无法读取，请重新打开。')
 const classes=()=>Object.keys(db.classes).sort((a,b)=>a.localeCompare(b,'zh',{numeric:true}))
 const pairs=a=>a.map(c=>[c,c])
 const lessons=()=>db.summary.lessons.map(x=>[x.l,lesson(x.l)])
-const fmtStaff=c=>db.classes[c].teachers.map(t=>t[0].toUpperCase()+t.slice(1)).join(' / ')||'待分配'
+const fmtStaff=c=>names116(db.classes[c].teachers).map(t=>t[0].toUpperCase()+t.slice(1)).join(' / ')||'待分配'
 const table=(headers,lines)=>'<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+lines.map(r=>'<tr>'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 async function refresh(){applyData(await call('home'))}
 function home(){
@@ -523,7 +538,7 @@ function home(){
 }
 function rows(){
  const cl=classes().filter(c=>staff==='all'||db.classes[c].teachers.includes(staff))
- $('#filters').innerHTML=select('staff',[['all','全部教师'],...db.summary.teachers.map(x=>[x,x[0].toUpperCase()+x.slice(1)])],staff)+select('filterC',[['all','全部班级'],...pairs(cl)],filterC)+select('filterL',[['all','全部课次'],...lessons()],filterL)
+ $('#filters').innerHTML=select('staff',[['all','全部教师'],...names116(db.summary.teachers).map(x=>[x,x[0].toUpperCase()+x.slice(1)])],staff)+select('filterC',[['all','全部班级'],...pairs(cl)],filterC)+select('filterL',[['all','全部课次'],...lessons()],filterL)
  const bins=db.bins.filter(x=>cl.includes(x.c)&&(filterL==='all'||x.l==filterL)&&(filterC==='all'||x.c===filterC)).sort((a,b)=>a.l-b.l||a.c.localeCompare(b.c,'zh',{numeric:true}))
  $('#rows').innerHTML='<p class="muted">'+new Set(bins.map(r=>r.c)).size+' 个班 · '+fmt(bins.reduce((n,x)=>n+x.sub,0))+' 条记录</p>'+table(['课次','班级','教师','任务','分组','次数','末次均分','最近提交',''],bins.map(x=>[lesson(x.l),esc(x.c),esc(fmtStaff(x.c)),esc(x.title),x.n,x.sub,x.mean??'—',x.latest,x.l>0?btn('备课','prep',x.c+'|'+x.l):'—']))
 }
@@ -624,10 +639,104 @@ function dataStatus(){
  return '<div class="between" style="margin:14px 0;gap:8px"><small role="status" id="syncNote">'+esc(db.sync)+'　·　最近提交 '+esc(s.latest)+'</small><small>'+fmt(s.sub)+' 条记录　·　'+(s.unmapped?'待归课 '+fmt(s.unmapped)+' 条':'跟读已归课')+'</small></div>'
 }
 let reloading
+
+let owner116='',lastError116=false,checking116=false
+function signed116(){return owner116&&owner116===staffToken()}
+function aggregateOk116(a){
+ const s=a?.term100
+ return Number.isFinite(a?.synced)&&Array.isArray(s?.skills)&&s.skills.length===6&&s.skills.every(v=>v&&(!v.n||Number.isFinite(v.first)&&Number.isFinite(v.last)))
+}
+function acceptAggregate116(a,touch=false){
+ if(!signed116()||!aggregateOk116(a)||totals100?.synced>a.synced)return false
+ totals100=a
+ totalError100=false
+ if(touch)lastPull100=a.stale||Date.now()-a.synced>60000?0:Date.now()-Math.max(0,Date.now()-a.synced)
+ if(!window.isTrial99)window.saveCounts116?.(a)
+ return true
+}
+function validate116(d){
+ let code
+ try{
+  const key='july-speaking-lab.teacher-session.v1'
+  code=JSON.parse(localStorage.getItem(key)||sessionStorage.getItem(key)||'null')?.code
+ }catch{}
+ if(!signed116()||!d?.staff?.code||!d.summary||!Array.isArray(d.bins)||!d.classes||Array.isArray(d.classes)||typeof d.classes!=='object'||!Array.isArray(d.rooms)||
+   !window.isTrial99&&code&&String(code).toLowerCase()!==String(d.staff.code).toLowerCase()||
+   db&&(db.staff.code!==d.staff.code||Number(db.syncedMs||0)>Number(d.syncedMs||0)))
+    throw Error('本次学情未更新，请核对教师账号后重试。')
+ return d
+}
+function loaded116(d){
+ homeRead114=Date.now()
+ lastError116=false
+ if(!window.isTrial99&&acceptAggregate116(d.aggregate116,true))paintTotals100()
+}
+function notice116(){
+ const stage=reloading||checking116||homeReq114?'正在核对 · 保留上次统计':lastError116?'未能同步 · 保留上次统计':''
+ for(const id of ['#sync89','#syncInfo','#syncNote','.work79>header>div:last-child>small']){
+  const b=$(id)
+  if(!b)continue
+  if(stage){
+   if(b.dataset.previous116==null)b.dataset.previous116=b.textContent
+   b.textContent=(db.sync||'已读取')+' · '+stage
+  }else if(b.dataset.previous116!=null){
+   b.textContent=b.dataset.previous116
+   delete b.dataset.previous116
+  }
+ }
+ for(const b of scope.querySelectorAll('[data-go="update"],[data-report="sync"],[data-do="sync"]')){
+  if(reloading){
+   if(b.dataset.refresh116==null)b.dataset.refresh116=b.innerHTML
+   b.textContent='同步中…';b.disabled=true;b.setAttribute('aria-busy','true')
+  }else if(b.dataset.refresh116!=null){
+   b.innerHTML=b.dataset.refresh116;delete b.dataset.refresh116;b.disabled=false;b.removeAttribute('aria-busy')
+  }
+ }
+}
 function syncDesk(){
- if(!reloading)reloading=call('sync').then(d=>{applyData(d);return d}).finally(()=>{reloading=null})
+ if(reloading)return reloading
+ if(!signed116())return Promise.reject(Error('账号已切换，请重新打开教师工作台。'))
+ const view=sequence
+ lastError116=false
+ reloading=call('sync').then(d=>{
+  applyData(d)
+  return d
+ }).catch(err=>{lastError116=true;throw err}).finally(()=>{
+  reloading=null
+  if(!lastError116&&view!==sequence&&checkView116())updateView116()
+  notice116()
+ })
+ notice116()
  return reloading
 }
+function summaryPage116(){
+ return !!(db&&signed116()&&!document.hidden&&navigator.onLine!==false&&!stationShown98()&&
+   (tab===14&&$('#snapshot89')||tab===0&&$('#syncInfo')||tab===10&&[0,1,2,3].includes(panel79)&&$('#panel79')))
+}
+function checkView116(){
+ return summaryPage116()&&!scope.querySelector('dialog[open]')&&!document.querySelector('dialog[open]')&&
+  !scope.activeElement?.matches('input,textarea,[contenteditable=true]')
+}
+function updateView116(){
+ if(tab===14){paint114();updatePhase100();return}
+ if(tab===0){home();return}
+ if(tab===10){
+  const el=$('.work79>header>div:last-child>small')
+  if(el){el.textContent=db.sync||'';delete el.dataset.previous116}
+  draw79()
+ }
+}
+function checkOwner116(){
+ if(!owner116||signed116()||window.isTrial99)return
+ window.clearCounts116?.()
+ document.getElementById('desk-host')?.setAttribute('hidden','')
+ document.documentElement.classList.add('warm93')
+ location.reload()
+}
+window.addEventListener('storage',event=>{if(!event.key||event.key==='july-speaking-lab.teacher-session.v1')checkOwner116()})
+window.addEventListener('pageshow',checkOwner116)
+window.addEventListener('focus',checkOwner116)
+
 
 function status61(){
  const origin=db.classes[one]?.origin
@@ -736,7 +845,7 @@ scope.addEventListener('click',async ev=>{
  if(k==='weak'){const [c,n]=v.split('|');one=c;review=c;filterWeak=+n;await show(4)}
  if(k==='clearWeak'){filterWeak=-1;writing()}
  if(k==='csv')await call('csv',{},'公共英语_全课班级明细.csv')
- if(k==='sync'){$('#syncInfo').textContent='正在从腾讯云核对最新记录，请稍候…';try{await syncDesk();if(tab===0)home()}catch(e){if($('#syncInfo'))$('#syncInfo').textContent='本次没有完成同步，保留此前统计。';throw e}}
+ if(k==='sync'){await syncDesk();if(tab===0)home()}
  if(k==='preset'||k==='ai'){
   if(!leave())return
   const c=one,n=l
@@ -1047,30 +1156,29 @@ function paint114(){
  if($('#syncInfo'))$('#syncInfo').textContent=db.sync||''
 }
 function pullHome114(force=false){
- if(!visible114()||homeReq114||reloading||!staffToken())return
+ if(!checkView116()||homeReq114||reloading)return
  const trial=!!window.isTrial99,last=Date.now()-homeRead114
  if(!force&&(trial?last<62000:!(totals100?.synced>db.syncedMs)))return
  if(last<12500&&!force)return
  const auth=staffToken(),before=db
  homeRead114=Date.now()
  homeReq114=call('home').then(d=>{
-  if(auth!==staffToken()||before!==db||reloading||tab!==14||stationShown98())return
+  if(auth!==staffToken()||before!==db||reloading||!checkView116())return
   if(!d?.summary||!Array.isArray(d.bins)||!d.classes||d.staff?.code!==before.staff?.code||Number(d.syncedMs)<Number(before.syncedMs)||!Array.isArray(d.rooms))throw Error()
   if(scope.querySelector('dialog[open]')||document.querySelector('dialog[open]'))return
   const origin=one
   applyData(d)
-  if(origin!==one){landing69();return}
-  paint114()
-  updatePhase100()
+  if(origin!==one){render(tab);return}
+  updateView116()
  }).catch(()=>{
-  if(auth===staffToken()&&tab===14&&$('#sync89'))$('#sync89').textContent=(db.sync||'')+' · 暂未更新，保留上次统计'
- }).finally(()=>{homeReq114=null})
+  if(signed116()&&summaryPage116()){lastError116=true;notice116()}
+ }).finally(()=>{homeReq114=null;notice116()});notice116()
 }
 function wake114(){
- if(!visible114())return
+ if(!summaryPage116())return
  loadTotals100()
  pullHome114()
- if(Date.now()-phaseAt114>3500)updatePhase100()
+ if(visible114()&&Date.now()-phaseAt114>3500)updatePhase100()
 }
 function signal114(e){
  if(!['score','room','course','library'].includes(e.detail))return
@@ -1085,7 +1193,7 @@ function signal114(e){
   // gate. The trial has its own isolated on-demand summary.
   const wait=window.isTrial99?650:Math.max(700,Math.min(61000,(db?.syncedMs||0)+61000-Date.now()))
   again114=setTimeout(()=>{
-   if(!visible114())return
+   if(!summaryPage116())return
    if(window.isTrial99)pullHome114(true)
    else if(Date.now()-Number(db.syncedMs||0)>60000)loadTotals100(true)
   },wait)
@@ -1098,8 +1206,8 @@ window.addEventListener('online',()=>{lastPull100=0;homeRead114=0;wake114()})
 window.addEventListener('focus',wake114)
 window.addEventListener('courseexit114',wake114)
 setInterval(()=>{
- if(!visible114())return
- if(Date.now()-phaseAt114>(live114?4500:34000))updatePhase100()
+ if(!summaryPage116())return
+ if(visible114()&&Date.now()-phaseAt114>(live114?4500:34000))updatePhase100()
  if(Date.now()-lastPull100>=65000)loadTotals100()
  pullHome114()
 },5000)
@@ -1278,7 +1386,7 @@ function totalsView100(){
  }).join('')
  const updated=new Date(totals100.synced).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
  return '<details id="trend100"><summary>'+head+unit(stats.teachers,'关联教师')+unit(stats.classes,'有记录班级')+unit(stats.groups,'学生分组')+unit(stats.practice,'练习提交')+'<span class="see100"><span>六项能力</span>首末次对比 <em>⌄</em></span></summary>'+
- '<div class="trendMore100"><div class="head100"><b>同任务首末次均分　/　百分制</b><small>'+(totalError100?'更新失败，保留上次汇总 · ':totals100.stale?'上次汇总 · ':'同步于 ')+esc(updated)+'</small><button data-total100>刷新汇总</button></div><div class="skills100">'+series+'</div>'+
+ '<div class="trendMore100"><div class="head100"><b>同任务首末次均分　/　百分制</b><small>'+(totalError100?'更新失败，保留上次汇总 · ':totals100.stale?'上次汇总 · ':'同步于 ')+esc(updated)+'</small><button data-total100 '+(fetching100?'disabled aria-busy="true">同步中…':'>刷新汇总')+'</button></div><div class="skills100">'+series+'</div>'+
  '<p>学生按同班同名归组，含待核身份。练习计提交次数，另有 '+fmt(stats.survey)+' 份问卷。关联教师按有记录的任课班级去重，平台有 '+fmt(stats.publishers)+' 位教师发布过任务。</p><p>同一任务只比较可核对的首末两次有效评分，排除身份待核和异常记录。'+(window.isTrial99?'体验班作答仅留在模拟空间。':'')+'</p></div></details>'
 }
 function paintTotals100(){
@@ -1289,23 +1397,23 @@ function paintTotals100(){
  if(active&&box.querySelector('details'))box.querySelector('details').open=true
 }
 async function loadTotals100(refresh=false){
- if(fetching100||(!refresh&&Date.now()-lastPull100<65000))return
+ if(!signed116()||fetching100||reloading||(!refresh&&Date.now()-lastPull100<65000))return
  if(!refresh&&totals100?.synced&&Date.now()-totals100.synced>60000)refresh=true
  lastPull100=Date.now()
- fetching100=true
+ fetching100=true;checking116=refresh&&!window.isTrial99;paintTotals100();notice116()
  try{
   const resp=await fetch(backend,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'englishStudio',op:'outcomes',projectId:'lzrtc-public-english-2026',quick:!refresh}),signal:AbortSignal.timeout(refresh?43000:15000)})
   const r=await resp.json()
-  if(!resp.ok||!r.ok||!r.payload?.term100||r.payload.term100.skills.length!==6)throw Error()
-  if(!totals100||r.payload.synced>=totals100.synced)totals100=r.payload
-  totalError100=false
+  if(!signed116()||reloading)return
+  if(!resp.ok||!r.ok||!aggregateOk116(r.payload))throw Error()
+  acceptAggregate116(r.payload)
   if(!window.isTrial99&&totals100?.synced>db.syncedMs){
    if(Date.now()-homeRead114<12500&&homeRead114&&db.syncedMs)homeRead114=0
    pullHome114()
   }
  }catch{totalError100=true}
- finally{fetching100=false;paintTotals100()}
- if(!refresh&&(totals100?.stale||totalError100)&&visible114()&&!reloading)loadTotals100(true)
+ finally{fetching100=false;checking116=false;paintTotals100();notice116()}
+ if(!refresh&&(totals100?.stale||totalError100)&&summaryPage116()&&!reloading)loadTotals100(true)
 }
 scope.addEventListener('click',e=>{if(e.target.closest('[data-total100]'))loadTotals100(true)})
 function updatePhase100(){
@@ -1606,7 +1714,7 @@ function landing69(){
  const step=(id,key,title,desc,tag,icon)=>'<button type="button" data-go="'+key+'"><span class="route69"><i>'+glyph(icon)+'</i><small>'+id+'　'+tag+'</small></span><strong>'+title+' '+moreIcon+'</strong><span>'+esc(desc)+'</span></button>'
  const name=String(db.staff.name||db.staff.code)
  app.innerHTML=welcome91({options,choice,list,total,live,caption,lessons,field,name})
- loadTotals100();updatePhase100();clearControls110()
+ loadTotals100();updatePhase100();clearControls110();notice116()
 }
 scope.addEventListener('change',e=>{
  const f=e.target.id
@@ -1657,6 +1765,7 @@ if(navigator.onLine===false)offline73()
 
 
 function selectStart(){
+ try{if(!window.isTrial99&&db.staff?.code&&db.staff.code!=='test')localStorage.setItem('yq.lastTeacher116',db.staff.code)}catch{}
  const cur=storage.read(dataKey()),fav=allowedClasses(),days=schoolDays()
  const deep=frozen.has('unit')&&frozen.has('lesson')?(Number(frozen.get('unit'))-1)*3+Number(frozen.get('lesson')):null
  const target=catalog?.current?(catalog.current.unit-1)*3+catalog.current.lesson:0
@@ -2019,7 +2128,7 @@ function directoryRows98(){
 function comparisonRows98(directory,bins,filter){
  const sort=(a,b)=>a.localeCompare(b,'zh-CN',{numeric:true})
  const unique=key=>[...new Set(directory.map(x=>x[key]))].sort(sort)
- const teachers=unique('teacher'),colleges=unique('college')
+ const teachers=names116(unique('teacher')),colleges=unique('college')
  if(!teachers.includes(filter.teacher))filter.teacher=''
  if(!colleges.includes(filter.college))filter.college=''
  const rows=directory.filter(x=>(!filter.teacher||filter.teacher===x.teacher)&&(!filter.college||filter.college===x.college))
@@ -2046,7 +2155,9 @@ function comparisonRows98(directory,bins,filter){
    if(!grouped.has(grp))grouped.set(grp,{name:grp,items:[],sub:0,active:0})
    const g=grouped.get(grp);g.items.push(item);g.sub+=item.sub;if(item.sub)g.active++
  }
- const groups=[...grouped.values()].sort((a,b)=>sort(a.name,b.name))
+ const groups=[...grouped.values()].sort((a,b)=>filter.group==='teacher'
+     ?Number(b.sub>0)-Number(a.sub>0)||teachers.indexOf(a.name)-teachers.indexOf(b.name)
+     :sort(a.name,b.name))
  for(const g of groups)g.items.sort((a,b)=>b.sub-a.sub||sort(a.c,b.c))
  return {teachers,colleges,groups,active,peak,total,size:chosen.size,options:[...available]}
 }
@@ -2097,7 +2208,7 @@ function compare79(){
    (f.lesson&&m.options.length?pick('task','本课任务',[['','全部任务'],...m.options],f.task):'')+'</div>'
  const summary='<div class="kpis98" role="status"><div><span>练习提交</span><strong>'+fmt(m.total)+'<small> 次</small></strong></div><div><span>有提交班级</span><strong>'+m.active+'<small> / '+m.size+' 班</small></strong></div><div><span>暂无提交</span><strong>'+(m.size-m.active)+'<small> 班</small></strong></div></div>'
  const cap='<div class="caption98"><b>'+esc(f.lesson?lesson(f.lesson):'全学期')+' · 按'+groupTitle+'分组</b><span>点班级查看两班诊断 →</span></div>'+
- '<p class="ex79">按已归课记录统计，含复练和身份待核记录。'+(f.task?'同一任务按同班同名取末次成绩，计分不足 5 组不显示均分。':'班级人数和任务安排会影响提交次数。')+'</p>'
+ '<p class="ex79">'+(f.group==='teacher'?'有符合筛选条件的提交记录的教师组在前，组内按班级提交次数排序。':'')+'按已归课记录统计，含复练和身份待核记录。'+(f.task?'同一任务按同班同名取末次成绩，计分不足 5 组不显示均分。':'班级人数和任务安排会影响提交次数。')+'</p>'
  const charts=m.groups.length?m.groups.map(section).join(''):'<p class="none98">当前筛选下没有班级。请调整筛选条件。</p>'
  const isPoster99=+f.lesson===8&&(!f.task||all.some(r=>r.a==='campus-open-day-writing'&&JSON.stringify([+r.l,r.kind,r.a,r.title])===f.task))
  const poster=isPoster99?posterReport98(m.groups):''
@@ -2142,8 +2253,8 @@ function posterReport98(groups){
  '<div class="tiles79">'+cards+'</div><p class="ex79">首稿按同班同名归组。改稿只统计同一会话内有改动、无同文分差的首末稿。</p>'
 }
 function teachers79(){
- const work=db.team||[],types={link:'活动链接',word:'词汇跟读',quiz:'测验',reading:'阅读',speaking:'口语',other:'其他'}
- return heading79('教师实践','任务按创建账号归属。班级记录按当前分班统计，不能据此推断由哪位教师授课。')+
+ const work=ordered116(db.team),types={link:'活动链接',word:'词汇跟读',quiz:'测验',reading:'阅读',speaking:'口语',other:'其他'}
+ return heading79('教师实践','按账号已发布任务数降序，同数时依次看所带班级的练习课次和提交量。班级记录不代表本人授课次数。')+
  '<div class="tiles79">'+work.map(t=>{
   const items=t.materials||[],kinds=[...new Set(items.map(x=>types[x.type]||'其他'))]
   return '<article><div class="between"><h3>'+esc(t.display||t.key)+'</h3><small>已发布 '+t.published+' 项</small></div>'+
@@ -2338,7 +2449,7 @@ scope.addEventListener('click',async e=>{
    }else await center(++sequence)
   }else if(key==='scope'){only79=!only79;draw79()}
   else if(key==='filter'){clean79=!clean79;draw79()}
-  else if(key==='sync'){const n=sequence;el.textContent='同步中…';await syncDesk();if(n===sequence)await render(10)}
+  else if(key==='sync'){const n=sequence;await syncDesk();if(n===sequence){if([0,1,2,3].includes(panel79))updateView116();else await render(10)}}
   else if(key==='peer'){if(!group69().length){l=8;selected69=6}await routeFrom69('faculty69')}
   else if(key.startsWith('plan-')){
    const c=compare78[+key.slice(5)]
@@ -2488,7 +2599,7 @@ function guideCourse(){
  const header=rootNode.querySelector('main header')
  if(!header)return
  const original=header.querySelector('button')
- if(window.isTrial99)$('#logout').style.display='none';$('#logout').onclick=()=>{if(leave()){dirty=false;original?.click()}}
+ if(window.isTrial99)$('#logout').style.display='none';$('#logout').onclick=()=>{if(leave()){window.clearCounts116?.();dirty=false;original?.click()}}
 }
 function syncCourse(){
  if(tab!==8)return
@@ -2590,8 +2701,8 @@ scope.addEventListener('click',async e=>{
   if(['prep69','teach69','faculty69','data69'].includes(target)){await routeFrom69(target)}else if(target==='update'){
    if(tab===14){statusCache100.clear();updatePhase100()}
     const note=$('#syncNote')||$('#sync89')
-    if(note)note.textContent='正在核对云端记录…'
-    try{await syncDesk();if(tab===14){paint114();lastPull100=0;loadTotals100();updatePhase100()}if(tab===6)dashboard();if(tab===10||tab===1)await show(tab);toast('已同步云端学情。')}
+    if(note)note.setAttribute('aria-live','polite')
+    try{await syncDesk();if(tab===14){paint114();if(!aggregateOk116(db.aggregate116)){lastPull100=0;loadTotals100()}updatePhase100()}if(tab===6)dashboard();if(tab===10||tab===1)await show(tab);toast('已同步云端学情。')}
     catch(e){if(note)note.textContent=(db.sync||'')+' · 同步未完成，保留上次统计。';throw e}
   }else if(target.startsWith('analysis:')){
     const box=b.nextElementSibling
@@ -2621,11 +2732,15 @@ function showMetrics(r){
 async function boot(){
  const feed73=window.railCourse98?.feed()||rawApi('courseFeed')
  feed73.then(x=>{if(x)catalog=x}).catch(()=>{})
- db=await call('home');homeRead114=Date.now()
+ owner116=staffToken()
+ const cached116=await window.takeWarm116?.(owner116)
+ if(cached116&&(!cached116.ok||!cached116.data?.ok))throw Error(cached116.data?.error||'请重新登录教师工作台。')
+ db=validate116(cached116?cached116.data.payload:await call('home'))
+ loaded116(db)
  selectStart()
  if(!rootNode.querySelector('main header'))throw Error('请在统一登录页选择教师账号。')
  speechStop=bindVoice(scope,v=>call('voice',v))
- await render(lastView)
+ const start116=render(lastView)
  if((tab===6||tab===0||tab===12)&&(!db.termVersion||!db.syncedMs||Date.now()-db.syncedMs>1800000||Object.values(db.classes).some(x=>!x.track56)||db.pairs?.some(x=>!x.spreads)||db.bins.some(x=>x.l>=11&&x.l<=13&&x.scored68==null))){
  const note=$('#syncNote')||$('#syncInfo');if(note)note.textContent+=' · 正在核对云端…'
  syncDesk().then(()=>{if(tab===14)landing69();if(tab===10)show(10);if(tab===12)showRail(12);if(tab===6)dashboard();if(tab===0)home()}).catch(()=>{if(note)note.textContent=db.sync+' · 同步未完成，请重试。'})
@@ -2659,7 +2774,7 @@ async function boot(){
  plan:async (x,prompt)=>{selected69=x.t;l=x.lesson;remember();handoff78={c:one,topic:x.t,text:prompt};await routeFrom69('prep69')}
 })
 
- installStation98();window.dispatchEvent(new Event('desk-loaded'))
+ installStation98();window.dispatchEvent(new Event('desk-loaded'));await start116
 }
 window.addEventListener('desk-return',()=>{if(db){document.body.classList.add('desk-ready');document.getElementById('desk-host').hidden=false;dirty=false;render(14)}else location.reload()})
 const guideKey=()=> 'yq.guide.38.'+db.staff.code
@@ -2778,7 +2893,7 @@ function yqHub({holder,data,teacher=false,report,refresh},section='compare'){
    (a?'<div class="hubRow">'+choices(i,'one',b?j:-1)+(b?'对比 '+choices(j,'two',i)+button('swap','互换'):'')+'</div>'+cue+'<div class="hubPair">'+compare(a,b)+(b?compare(b,a):'')+'</div>'+basis:'<p>当前范围内暂无第八课海报首稿。</p>')
   }else if(view==='teach')body=c?teach():'暂无班级可选。'
   else if(view==='result')body='<h2>从课堂参与到写作变化</h2>'+metrics([[data.classes,'有记录的班级'],[data.lessons.filter(x=>x.l>0).length,'有提交的课次'],[fmt(data.sub),'全部记录（含问卷）'],[fmt(data.writing),'海报写作提交']])+'<div class="hubPair">'+card('<h3>全课次 · 提交记录</h3>'+data.lessons.map(x=>row(x.l>0?'第 '+x.l+' 课':x.l<0?'期初问卷':'待归课',fmt(x.sub))).join(''))+card(change(data.change)+basis+'<p>累计 '+data.groups+' 组海报，'+data.flags+' 组曾出现同文分差，单独交教师复核。</p>'+button('compare','查看班级案例 →','on'))+'</div><small>按同班同名统计 '+fmt(data.n)+' 组，含身份待核记录 '+fmt(data.pending)+' 条。提交次数不等于人数或成绩条数。</small>'
-  else if(view==='staff')body='<h2>教师账号与班级使用情况</h2>'+card((data.team.length?table(['账号','已发布任务','有记录班级','课次','教学提交'],data.team.map((x,h)=>[teacher?x.key:'教师 '+String.fromCharCode(65+h),x.published,x.classes,x.lessons,x.sub]))+'<p>'+data.team.filter(x=>x.published).length+' 个账号有已发布任务，'+data.team.filter(x=>x.sub).length+' 个账号名下有教学提交。</p>':'<p>尚未同步发布记录，请联网刷新。</p>')+'<small>任务按原任务库创建账号统计，不含已归档任务。教学提交按所带班级归集，剔除问卷。可用来查看教学覆盖情况，不推算教师本人操作时长。</small>')+button('compare','查看同一任务在不同班的使用 →','on')
+  else if(view==='staff')body='<h2>教师账号与班级使用情况</h2>'+card((data.team.length?table(['账号','已发布任务','有记录班级','课次','教学提交'],data.team.map((x,h)=>[teacher?x.key:'教师 '+String.fromCharCode(65+h),x.published,x.classes,x.lessons,x.sub]))+'<p>'+data.team.filter(x=>x.published).length+' 个账号有已发布任务，'+data.team.filter(x=>x.sub).length+' 个账号名下有教学提交。</p>':'<p>尚未同步发布记录，请联网刷新。</p>')+'<small>按创建账号的已发布任务数降序，同数看班级练习课次和提交量，不含已归档任务。教学提交按所带班级归集，剔除问卷。可用来查看教学覆盖情况，不推算教师本人操作时长。</small>')+button('compare','查看同一任务在不同班的使用 →','on')
   else if(audit||practice){
    const k=data.all[selectedAll],x=data.byClass[k]
    body='<h2>'+(audit?'记录来源与核验':'复测与隔天复习')+'</h2><select data-sel="class" aria-label="查看班级">'+data.all.map((k,h)=>'<option value="'+h+'" '+(selectedAll===h?'selected':'')+'>'+escape(k)+'</option>').join('')+'</select>'
@@ -2854,7 +2969,7 @@ function teacherEvidence(){
   return {label:k,n:x.ids.length,lost:x.fields.map(f=>f.lost),change:progress(x.ids)}
  }).filter(x=>x.n)
  const s=db.summary
- return {cases,team:db.team||[],all,byClass:db.classes,current:one,sub:s.sub,n:s.n,groups:s.writing.n,writing:s.writing.sub,flags:s.paired,latest:s.latest,pending:s.pending,classes:s.classes,lessons:s.lessons,change:progress(all.flatMap(k=>db.classes[k].ids)),status:db.sync+' · 最近提交 '+s.latest+' · 统计截止 2026-12-31'}
+ return {cases,team:ordered116(db.team),all,byClass:db.classes,current:one,sub:s.sub,n:s.n,groups:s.writing.n,writing:s.writing.sub,flags:s.paired,latest:s.latest,pending:s.pending,classes:s.classes,lessons:s.lessons,change:progress(all.flatMap(k=>db.classes[k].ids)),status:db.sync+' · 最近提交 '+s.latest+' · 统计截止 2026-12-31'}
 }
 scope.addEventListener('click',e=>{
  const which=e.target.closest('[data-yqh]')?.dataset.yqh
