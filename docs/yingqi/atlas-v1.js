@@ -349,7 +349,7 @@ const recorded94=x=>x.book94?x.record94:x.lesson
 const live94=x=>x.book94?{...x,lesson:x.record94}:x
 const caption94=x=>x.book94?'第 '+pad(x.lesson)+' 课 · '+course94(x).code:'原课堂第 '+x.lesson+' 课'
 const section94=x=>x.book94?course94(x).kind:lesson91[x.lesson]
-let prevBook94=96,prevOld94=7
+let prevBook94=text94[0].i,prevOld94=origin94[0].i
 const stops95=[
  ['U1','校园适应',1,3,'#08756d'],['U2','时间管理',4,6,'#3c64ba'],['U3','社团公益',7,9,'#904989'],
  ['B 级','解题方法',10,13,'#a4530b'],['U6','兴趣职业',14,16,'#146584']
@@ -985,8 +985,12 @@ function historyTree97(){
  const field=covered===8?(p.i===139?fields[1]:p.i===143?fields[8]:null):null
  const rubric=field&&field.n>=5&&Number.isFinite(field.lost)?'<p class="criterion97">海报首稿 · '+esc(field.name)+'　'+field.lost+' / '+field.n+' 组未满分</p>':''
  function evidence97(r,j){
-  const others=r.a?all.filter(x=>+x.l===covered&&x.a===r.a&&x.title===r.title&&x.kind===r.kind&&x.c!==name&&valid(x)).sort((a,b)=>+assigned.includes(b.c)-+assigned.includes(a.c)||b.n-a.n):[]
-  const bars=valid(r)&&others.length?[r,...others.slice(0,2)].map(x=>'<div class="peer97"><span>'+esc(x.c.replace(/^26-/,''))+'</span><i><em style="width:'+x.mean+'%"></em></i><b>'+x.mean.toFixed(1)+'</b></div>').join(''):''
+  const group117=new Map(all.filter(x=>+x.l===covered&&x.a===r.a&&x.title===r.title&&x.kind===r.kind&&valid(x)).map(x=>[x.c,x]))
+  const course117=[...new Set(classes)].sort((x,y)=>Number(y===name)-Number(x===name)||(group117.get(y)?.scored68||0)-(group117.get(x)?.scored68||0)||x.localeCompare(y,'zh-CN',{numeric:true}))
+  const bars=r.a&&course117.length>1?'<details class="oneHistory97"><summary>同一任务 · '+group117.size+' / '+course117.length+' 班可比</summary><small>— 表示暂无成绩或有效计分不足 5 组</small><div style="max-height:260px;overflow:auto">'+course117.map(c=>{
+    const x=group117.get(c)
+    return '<div class="peer97"><span>'+esc(c.replace(/^26-/,''))+'</span><i><em style="width:'+(x?.mean||0)+'%"></em></i><b>'+(x?x.mean.toFixed(1):'—')+'</b></div>'
+  }).join('')+'</div></details>':''
   const blocks='<div class="score97">'+(valid(r)?'<strong>'+r.mean.toFixed(1)+'<span> 分</span></strong><span>末次均分 · '+num(r.scored68)+' 组</span>':'<strong>'+num(r.n)+'<span> 组</span></strong><span>有效评分不足 5 组</span>')+'</div>'+bars+pair(r.pair56)
   return j?'<details class="oneHistory97"><summary>'+esc(r.title)+'　·　'+num(r.sub)+' 次</summary>'+blocks+'</details>':'<div class="firstHistory97"><h4>'+esc(r.title)+'</h4>'+blocks+'</div>'
  }
@@ -1168,8 +1172,41 @@ const isArchive97=!teacher&&/\/archive\/(?:index\.html)?$/.test(location.pathnam
 function dropLink97(){
  for(const key of ['view','study','exam','scene','zone'])viewURL.delete(key)
 }
+// The classic panel is mounted separately. Select its existing public controls
+// without writing the global current-course setting or reloading the account.
+let locateRun117=0
+function locateRecords117(n,owner){
+ const seq=++locateRun117,unit=Math.ceil(n/3),expires=Date.now()+7000
+ function active(){return !opened88&&seq===locateRun117&&identity()===owner&&Date.now()<expires}
+ const cancel=e=>{if(e.isTrusted&&e.target.closest?.('.course-picker'))stop()}
+ function stop(){
+  document.removeEventListener('pointerdown',cancel,true)
+  document.removeEventListener('keydown',cancel,true)
+  if(seq===locateRun117)locateRun117++
+ }
+ document.addEventListener('pointerdown',cancel,true)
+ document.addEventListener('keydown',cancel,true)
+ let updated=false
+ function select(){
+  if(!active())return stop()
+  const s=document.querySelector('.course-board .course-picker select')
+  if(!s||![...s.options].some(x=>+x.value===unit))return setTimeout(select,130)
+  if(!updated&&+s.value!==unit){
+   updated=true;s.value=String(unit)
+   s.dispatchEvent(new Event('change',{bubbles:true}))
+   return requestAnimationFrame(select)
+  }
+  const b=[...document.querySelectorAll('.course-board .course-lessons button')].find(node=>Number(node.querySelector('span')?.textContent.match(/\d+/)?.[0])===n)
+  if(!b){if(!updated)return setTimeout(select,130);return stop()}
+  if(b.getAttribute('aria-pressed')!=='true')b.click()
+  stop()
+ }
+ requestAnimationFrame(select)
+}
 function records97(tasks=false){
- if(!isArchive97)return location.assign(base+'archive/?view=records')
+ const me117=pathStudent100(),owner117=token
+ const target117=me117?.ready&&me117.total?me117.lesson:null
+ if(!isArchive97)return location.assign(base+'archive/?view=records'+(target117?'&unit='+Math.ceil(target117/3)+'&lesson='+((target117-1)%3+1):''))
  homeAfterSheet97=false;returnMap94=false
  leave()
  dropLink97()
@@ -1179,6 +1216,7 @@ function records97(tasks=false){
  history.replaceState(history.state,'',u)
  window.scrollTo(0,0)
  document.querySelector('.archive-top-actions a')?.focus({preventScroll:true})
+ if(target117)locateRecords117(target117,owner117)
  if(tasks){
   document.querySelector('.archive-tabs button:first-child:not([aria-current])')?.click()
   requestAnimationFrame(()=>{
@@ -1388,7 +1426,7 @@ function init(){
  if(opened88)return
  reset111();launch93(initial89);work=initial89?.k||'design';idea=''
  const ctx91=teacher&&teacherAPI.history?.(),match91=ctx91&&bank[[42,0,24,18,28,45,7,52,55,29,48,10,26,56][ctx91.t]]
- pick89=initial89?.i??(teacher?(match91?.lesson===Number(ctx91.l)?match91.i:bank.find(x=>x.lesson===Number(ctx91.l))?.i):undefined)??7
+ pick89=initial89?.i??(teacher?(match91?.lesson===Number(ctx91.l)?match91.i:bank.find(x=>x.lesson===Number(ctx91.l))?.i):undefined)??text94[0].i
  reset89();adopted89.clear();source89=[];current89=0
  returnFocus=document.activeElement
  opened88=true;host.style.display='block'
@@ -1400,6 +1438,7 @@ function init(){
 function leave(){
  if(!opened88)return
  run116=null
+ if(!teacher&&!openProfile116&&!homeAfterSheet97)focusLesson116=null
  keep111();reset111();silence96();stopExam93();examState93=null
  if(teacher&&lesson89)flush93(versions93.get(lesson89));stopVoice93();finish93(true);lessonRead93=phon93=null;trailMsg93='';stash92();window.railSounds92?.quiet(false);closeDeck91()
  courseSummary89=null;personal89='';opened88=false;host.style.display='none';app.innerHTML='';qid++;busy='';msg='';quiz=round=review=pending=null
@@ -1424,7 +1463,7 @@ async function call(kwargs,controller111){
 }
 const warn=e=>e.status?e.message:'网络繁忙，请稍后重试。'
 async function load(first){
- if(token!==identity())ed96=choose96()
+ if(token!==identity()){ed96=choose96();focusLesson116=null;courseSummary89=null;personal89=''}
  const reload111=teacher&&!!initial89?.resume92;const epoch=++qid;idea=(initial89?.brief91||'').replace(/姓名/g,'称呼')
  token=identity();c=teacher?teacherAPI.read().c:''
  data=empty();info='';msg='';auth=false;busy='home';tab='home';quiz=round=review=pending=null
@@ -2457,7 +2496,7 @@ localSheet112.textContent=".local112{--pine112:#086b62;--ink112:#103549;border-r
 shadow.append(localSheet112)
 function now112(){
  const current=window.yqStudent100?.()
- const n=Number(current?.lesson||window.yqTrial100?.lesson||1)
+ const n=Number(current?.lesson||window.yqTrial100?.l||1)
  return passages112[n-1]?n:1
 }
 function updateStudy112(){
@@ -2769,7 +2808,7 @@ function archiveProfile116(){
  bar.append(link)
 }
 if(!teacher){
- shadow.append(Object.assign(document.createElement('style'),{textContent:"#details100,.flow116{--ocean:#103e50;--sea:#087c72;--sub:#496673;--border:#d8e7e5;--line:#e5efec;color:#102f40;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}\n#details100{display:grid;gap:0;margin:12px 0 0}\n#details100 small,.flow116 small{font-size:12px;color:var(--sub);line-height:1.5}\n#details100 h2,#details100 h3,.flow116 h3{font-weight:750;line-height:1.36;letter-spacing:-.02em;margin:0;color:#103744}\n#details100 h3,.flow116 h3{font-size:19px}\n#details100 button,.flow116 button{cursor:pointer;transition:background .2s ease,box-shadow .2s ease;min-height:39px;font-weight:650;line-height:1.34;font-size:14px}\n#details100 button:focus-visible,.flow116 button:focus-visible{outline:3px solid #f3ab43;outline-offset:2px}\n#details100 .primary,#details100 .light{padding:10px 16px;border-radius:11px;white-space:nowrap}\n#details100 .light{background:#eaf2f2;color:var(--ocean);border:0}\n#details100 .primary{background:var(--sea);color:#fff;border:0}\n#details100 .primary:hover,#details100 .light:hover{background:var(--ocean);color:#fff}\n.pass116{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(230px,.93fr) auto minmax(380px,1.63fr);align-items:center;gap:26px;padding:24px 28px;background:linear-gradient(126deg,#0a3045 0%,#0c4859 43%,#076c66 100%);color:#fff;border-radius:21px 21px 0 0}\n.pass116:before,.pass116:after{content:\"\";position:absolute;z-index:-1;pointer-events:none;top:-138px;right:-90px;width:440px;height:310px;transform:rotate(-28deg);border:1px solid #a2eee027;border-radius:50%;box-shadow:0 0 0 12px #dbfff706,0 0 0 28px #dbfff706,0 0 0 46px #dbfff706}\n.pass116:after{top:auto;bottom:-270px;left:0;transform:rotate(-12deg)}\n#details100 .pass116 h2{font-size:clamp(21px,2vw,28px);color:#fff;margin:7px 0 4px}\n.name116{font-size:14px;line-height:1.55;color:#def7f4}\n#details100 .name116 small{color:#9fe4da;font-weight:650;font-size:11px;letter-spacing:.09em}\n.badge116{display:flex;flex-direction:column;align-items:center;justify-content:center;width:102px;height:102px;background:radial-gradient(circle closest-side,#104452 82%,transparent 84%),conic-gradient(#ffd584 var(--fill),#ffffff2e 0);border-radius:50%}\n.badge116 b{font-size:25px;color:white;line-height:1.15}\n.badge116 span{font-size:11px;color:#e1f8f6;margin-top:3px}\n.mini116{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:0}\n.mini116 div+div{border-left:1px solid #b8efe139}\n.mini116 b{display:block;color:white;font-size:clamp(20px,1.7vw,25px);line-height:1.5;white-space:nowrap}\n.mini116 span{font-size:12px;color:#d5f5ed}\n.coach116,.strip116,.tools116,.legend116,.task116,.advice116{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}\n.coach116,.strip116,.task116{justify-content:space-between}\n.coach116{padding:14px 24px;background:#fff;border:1px solid var(--border);border-top:0;border-radius:0 0 21px 21px;color:#173f4f;font-size:15px}\n.coach116>div:first-child{display:flex;gap:3px 12px;align-items:center;flex-wrap:wrap;min-width:0}\n#details100 .hint116{border:0;background:none;color:#007465;font-size:14px;font-weight:600;padding:4px 0;text-align:left;min-height:28px}\n#details100 .hint116:hover{text-decoration:underline}\n.plate116{border:1px solid var(--border);border-radius:20px;background:white;padding:21px 24px;margin-top:16px}\n.strip116{margin-bottom:12px}\n.legend116{font-size:12px;color:var(--sub)}\n#details100 .done{--tint:#087a6b;--mark:#eef8f4;--ink:#087269}\n#details100 .part{--tint:#466baf;--mark:#edf3fc;--ink:#294d8d}\n#details100 .past{--tint:#82639e;--mark:#f5eff9;--ink:#704883}\n#details100 .todo{--tint:#c7842f;--mark:#fff8ee;--ink:#914c0c}\n#details100 .off{--tint:#a7b9bf;--mark:#f3f6f7;--ink:#526974}\n.legend116 span:before{display:inline-block;content:\"\";width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--tint)}\n.rail116{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px;margin:14px 0 20px}\n#details100 .rail116 button{border:0;position:relative;padding:9px 0;display:grid;gap:5px;justify-items:center;background:var(--mark);border-radius:11px;color:var(--ink);font-size:12px}\n.rail116 button b{color:white;background:var(--tint);font-size:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;z-index:1}\n.rail116 button.off b{background:white;color:#536b75;border:1px solid #bdcfd3}\n.rail116 button:not(:last-child):after{content:\"\";position:absolute;top:23px;width:calc(100% + 5px);height:2px;background:#c1dad8;left:50%;pointer-events:none}\n#details100 .rail116 button[aria-pressed=true]{background:#0b4253;color:#fff}\n#details100 .rail116 button[aria-pressed=true] b{color:#0b4253;background:#ffda8d;border:0}\n#details100 .rail116 button:hover,#details100 .points116 button:hover{box-shadow:inset 0 0 0 2px #18877d}\n.twins116,.pair116{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;scroll-margin-top:98px}\n.twins116{border-top:1px solid var(--line);padding-top:20px}\n.twins116 p,.plate116 p,.flow116 p{font-size:14px;line-height:1.6;color:var(--sub)}\n.assigned116{border-right:1px solid var(--line);padding-right:22px}\n.assigned116 .strip116 small{display:block;margin-bottom:5px}\n.task116{font-size:14px;line-height:1.5;padding:10px 0;gap:4px 12px}\n.task116+.task116{border-top:1px dashed var(--border)}\n.task116 span{color:#435d68}\n.task116 strong{font-weight:700;color:#194a5a;margin-left:9px;white-space:nowrap}\n.task116 small{display:block}\n.task116 .up116,.task116 .down116{background:#e3f5ef;padding:3px 7px;color:#006957;border-radius:8px}\n.task116 .down116{background:#fff4e6;color:#8d4c19}\n.aim116{margin-top:11px;padding:12px;background:#f1f7f6;border-radius:11px;color:#355964;font-size:14px;line-height:1.6}\n.aim116 small{display:block;margin-bottom:3px;font-weight:bold}\n.contrast116{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;font-size:14px}\n.contrast116 .strip116{margin-bottom:8px}\n.segments116,.tags116{display:flex;align-items:center}\n.gain116{--segment:#087c6d}.loss116{--segment:#d88935}.even116{--segment:#9eb5bf}\n.segments116{gap:3px;overflow:hidden;border-radius:6px}\n.segments116 i{height:10px;background:var(--segment)}\n.tags116{margin-top:10px;gap:5px 24px;flex-wrap:wrap;font-size:13px}\n.tags116 span:before{content:\"\";display:inline-block;background:var(--segment);width:9px;height:9px;border-radius:50%;margin-right:6px}\n.points116{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}\n#details100 .points116 button{color:#114257;font-size:13px;background:#f3f7f8;border:0;border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:space-between;gap:4px}\n#details100 .points116 .good{background:#e9f7f3}\n#details100 .points116 .more{background:#fff6e6}\n#details100 .points116 .good small{color:#006957}\n#details100 .points116 .more small{color:#8d4c19}\n.flow116{margin-bottom:36px}\n.flow116 .pair116{gap:16px;margin-top:16px}\n.flow116 .pair116>.box{margin:0;display:block;min-width:0}\n.flow116 .pair116 .learn92 .bars92{margin-top:14px}\n.flow116 .task116 h4,.flow116 .words116 h4{margin:5px 0}\n.advice116{flex-wrap:nowrap;gap:8px;margin:12px 0 16px}\n.advice116 div{flex:1;background:#eaf6f2;padding:11px 14px;border-radius:12px}\n.advice116 .more116{background:#fff6e6}\n.advice116 b{display:block;margin:3px 0;color:#133d4d}\n.advice116 span{font-size:13px;color:#4c646d}\n.words116 strong{display:inline-block;font-size:27px;color:#04776a;margin-bottom:10px}\n.flow116 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}\n@media(max-width:1170px){\n .rail116{grid-template-columns:repeat(8,minmax(0,1fr))}\n .rail116 button:nth-child(8):after{display:none}\n .pass116{gap:15px;padding:19px}\n .points116{grid-template-columns:repeat(2,minmax(0,1fr))}\n}\n@media(max-width:900px){\n .pass116{grid-template-columns:1fr auto;gap:12px 8px}\n .mini116{grid-column:1/-1;border-top:1px solid #b8efe139;padding-top:10px}\n .twins116,.flow116 .pair116{grid-template-columns:minmax(0,1fr)}\n .assigned116{padding-right:0;border:0;border-bottom:1px solid var(--border);padding-bottom:10px}\n .points116{grid-template-columns:repeat(3,minmax(0,1fr))}\n .badge116{width:85px;height:85px}\n .badge116 b{font-size:21px}\n .coach116{padding:14px 18px}\n}\n@media(max-width:600px){\n .pass116{padding:16px 13px}\n #details100 .name116 small{font-size:10px;letter-spacing:0}\n .name116{font-size:12px}\n .mini116{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px}\n .mini116 div:nth-child(3){border:0}\n .mini116 b{font-size:18px}\n #details100 .primary,#details100 .light{font-size:13px;padding:9px 11px}\n .coach116{padding:12px;gap:9px}\n .coach116>.tools116{width:100%;gap:7px}\n .coach116>.tools116 button{flex:auto}\n .plate116{padding:16px 12px}\n .legend116{gap:4px 9px;font-size:11px}\n .points116,.flow116 .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}\n #details100 .rail116{grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 15px}\n .rail116 button:nth-child(4n):after{display:none}\n #details100 .rail116 button{font-size:12px;gap:4px;padding:7px 0}\n .rail116 button:not(:last-child):after{top:19px}\n .rail116 button b{font-size:13px;width:26px;height:26px}\n .twins116{padding-top:13px;gap:14px}\n .twins116 .strip116{margin-bottom:8px}\n .flow116 .pair116 .box{padding:15px 12px}\n #details100 .task116 span{font-size:13px}\n}"}))
+ shadow.append(Object.assign(document.createElement('style'),{textContent:"#me89 .where117{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;flex:1 1 500px;min-width:0}\n#me89 .where117 label{font-weight:600;display:inline-flex;align-items:center;gap:8px;color:#285a5a;white-space:nowrap;max-width:100%;margin:0}\n#me89 .where117 select{margin:0;padding:6px 8px;background:#fff;color:#073c46;border:1px solid #91c9be;border-radius:9px;font-size:14px;font-weight:750;max-width:min(220px,58vw);min-height:36px;line-height:1.5}\n#me89 [data-pin117]{background:#fafffd;border:1px solid #a4d3c9;color:#005851;border-radius:9px;padding:7px 10px;font-size:13px}\n@media(max-width:650px){#me89 .where117{gap:8px}#me89 .where117>b{display:block;width:100%}#me89 .where117 span{white-space:normal}#me89 .where117 label{display:flex}#me89 .where117 select{white-space:normal;min-width:0;font-size:13px}}"+"#details100,.flow116{--ocean:#103e50;--sea:#087c72;--sub:#496673;--border:#d8e7e5;--line:#e5efec;color:#102f40;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}\n#details100{display:grid;gap:0;margin:12px 0 0}\n#details100 small,.flow116 small{font-size:12px;color:var(--sub);line-height:1.5}\n#details100 h2,#details100 h3,.flow116 h3{font-weight:750;line-height:1.36;letter-spacing:-.02em;margin:0;color:#103744}\n#details100 h3,.flow116 h3{font-size:19px}\n#details100 button,.flow116 button{cursor:pointer;transition:background .2s ease,box-shadow .2s ease;min-height:39px;font-weight:650;line-height:1.34;font-size:14px}\n#details100 button:focus-visible,.flow116 button:focus-visible{outline:3px solid #f3ab43;outline-offset:2px}\n#details100 .primary,#details100 .light{padding:10px 16px;border-radius:11px;white-space:nowrap}\n#details100 .light{background:#eaf2f2;color:var(--ocean);border:0}\n#details100 .primary{background:var(--sea);color:#fff;border:0}\n#details100 .primary:hover,#details100 .light:hover{background:var(--ocean);color:#fff}\n.pass116{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(230px,.93fr) auto minmax(380px,1.63fr);align-items:center;gap:26px;padding:24px 28px;background:linear-gradient(126deg,#0a3045 0%,#0c4859 43%,#076c66 100%);color:#fff;border-radius:21px 21px 0 0}\n.pass116:before,.pass116:after{content:\"\";position:absolute;z-index:-1;pointer-events:none;top:-138px;right:-90px;width:440px;height:310px;transform:rotate(-28deg);border:1px solid #a2eee027;border-radius:50%;box-shadow:0 0 0 12px #dbfff706,0 0 0 28px #dbfff706,0 0 0 46px #dbfff706}\n.pass116:after{top:auto;bottom:-270px;left:0;transform:rotate(-12deg)}\n#details100 .pass116 h2{font-size:clamp(21px,2vw,28px);color:#fff;margin:7px 0 4px}\n.name116{font-size:14px;line-height:1.55;color:#def7f4}\n#details100 .name116 small{color:#9fe4da;font-weight:650;font-size:11px;letter-spacing:.09em}\n.badge116{display:flex;flex-direction:column;align-items:center;justify-content:center;width:102px;height:102px;background:radial-gradient(circle closest-side,#104452 82%,transparent 84%),conic-gradient(#ffd584 var(--fill),#ffffff2e 0);border-radius:50%}\n.badge116 b{font-size:25px;color:white;line-height:1.15}\n.badge116 span{font-size:11px;color:#e1f8f6;margin-top:3px}\n.mini116{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:0}\n.mini116 div+div{border-left:1px solid #b8efe139}\n.mini116 b{display:block;color:white;font-size:clamp(20px,1.7vw,25px);line-height:1.5;white-space:nowrap}\n.mini116 span{font-size:12px;color:#d5f5ed}\n.coach116,.strip116,.tools116,.legend116,.task116,.advice116{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}\n.coach116,.strip116,.task116{justify-content:space-between}\n.coach116{padding:14px 24px;background:#fff;border:1px solid var(--border);border-top:0;border-radius:0 0 21px 21px;color:#173f4f;font-size:15px}\n.coach116>div:first-child{display:flex;gap:3px 12px;align-items:center;flex-wrap:wrap;min-width:0}\n#details100 .hint116{border:0;background:none;color:#007465;font-size:14px;font-weight:600;padding:4px 0;text-align:left;min-height:28px}\n#details100 .hint116:hover{text-decoration:underline}\n.plate116{border:1px solid var(--border);border-radius:20px;background:white;padding:21px 24px;margin-top:16px}\n.strip116{margin-bottom:12px}\n.legend116{font-size:12px;color:var(--sub)}\n#details100 .done{--tint:#087a6b;--mark:#eef8f4;--ink:#087269}\n#details100 .part{--tint:#466baf;--mark:#edf3fc;--ink:#294d8d}\n#details100 .past{--tint:#82639e;--mark:#f5eff9;--ink:#704883}\n#details100 .todo{--tint:#c7842f;--mark:#fff8ee;--ink:#914c0c}\n#details100 .off{--tint:#a7b9bf;--mark:#f3f6f7;--ink:#526974}\n.legend116 span:before{display:inline-block;content:\"\";width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--tint)}\n.rail116{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px;margin:14px 0 20px}\n#details100 .rail116 button{border:0;position:relative;padding:9px 0;display:grid;gap:5px;justify-items:center;background:var(--mark);border-radius:11px;color:var(--ink);font-size:12px}\n.rail116 button b{color:white;background:var(--tint);font-size:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;z-index:1}\n.rail116 button.off b{background:white;color:#536b75;border:1px solid #bdcfd3}\n.rail116 button:not(:last-child):after{content:\"\";position:absolute;top:23px;width:calc(100% + 5px);height:2px;background:#c1dad8;left:50%;pointer-events:none}\n#details100 .rail116 button[aria-pressed=true]{background:#0b4253;color:#fff}\n#details100 .rail116 button[aria-pressed=true] b{color:#0b4253;background:#ffda8d;border:0}\n#details100 .rail116 button:hover,#details100 .points116 button:hover{box-shadow:inset 0 0 0 2px #18877d}\n.twins116,.pair116{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;scroll-margin-top:98px}\n.twins116{border-top:1px solid var(--line);padding-top:20px}\n.twins116 p,.plate116 p,.flow116 p{font-size:14px;line-height:1.6;color:var(--sub)}\n.assigned116{border-right:1px solid var(--line);padding-right:22px}\n.assigned116 .strip116 small{display:block;margin-bottom:5px}\n.task116{font-size:14px;line-height:1.5;padding:10px 0;gap:4px 12px}\n.task116+.task116{border-top:1px dashed var(--border)}\n.task116 span{color:#435d68}\n.task116 strong{font-weight:700;color:#194a5a;margin-left:9px;white-space:nowrap}\n.task116 small{display:block}\n.task116 .up116,.task116 .down116{background:#e3f5ef;padding:3px 7px;color:#006957;border-radius:8px}\n.task116 .down116{background:#fff4e6;color:#8d4c19}\n.aim116{margin-top:11px;padding:12px;background:#f1f7f6;border-radius:11px;color:#355964;font-size:14px;line-height:1.6}\n.aim116 small{display:block;margin-bottom:3px;font-weight:bold}\n.contrast116{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;font-size:14px}\n.contrast116 .strip116{margin-bottom:8px}\n.segments116,.tags116{display:flex;align-items:center}\n.gain116{--segment:#087c6d}.loss116{--segment:#d88935}.even116{--segment:#9eb5bf}\n.segments116{gap:3px;overflow:hidden;border-radius:6px}\n.segments116 i{height:10px;background:var(--segment)}\n.tags116{margin-top:10px;gap:5px 24px;flex-wrap:wrap;font-size:13px}\n.tags116 span:before{content:\"\";display:inline-block;background:var(--segment);width:9px;height:9px;border-radius:50%;margin-right:6px}\n.points116{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}\n#details100 .points116 button{color:#114257;font-size:13px;background:#f3f7f8;border:0;border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:space-between;gap:4px}\n#details100 .points116 .good{background:#e9f7f3}\n#details100 .points116 .more{background:#fff6e6}\n#details100 .points116 .good small{color:#006957}\n#details100 .points116 .more small{color:#8d4c19}\n.flow116{margin-bottom:36px}\n.flow116 .pair116{gap:16px;margin-top:16px}\n.flow116 .pair116>.box{margin:0;display:block;min-width:0}\n.flow116 .pair116 .learn92 .bars92{margin-top:14px}\n.flow116 .task116 h4,.flow116 .words116 h4{margin:5px 0}\n.advice116{flex-wrap:nowrap;gap:8px;margin:12px 0 16px}\n.advice116 div{flex:1;background:#eaf6f2;padding:11px 14px;border-radius:12px}\n.advice116 .more116{background:#fff6e6}\n.advice116 b{display:block;margin:3px 0;color:#133d4d}\n.advice116 span{font-size:13px;color:#4c646d}\n.words116 strong{display:inline-block;font-size:27px;color:#04776a;margin-bottom:10px}\n.flow116 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}\n@media(max-width:1170px){\n .rail116{grid-template-columns:repeat(8,minmax(0,1fr))}\n .rail116 button:nth-child(8):after{display:none}\n .pass116{gap:15px;padding:19px}\n .points116{grid-template-columns:repeat(2,minmax(0,1fr))}\n}\n@media(max-width:900px){\n .pass116{grid-template-columns:1fr auto;gap:12px 8px}\n .mini116{grid-column:1/-1;border-top:1px solid #b8efe139;padding-top:10px}\n .twins116,.flow116 .pair116{grid-template-columns:minmax(0,1fr)}\n .assigned116{padding-right:0;border:0;border-bottom:1px solid var(--border);padding-bottom:10px}\n .points116{grid-template-columns:repeat(3,minmax(0,1fr))}\n .badge116{width:85px;height:85px}\n .badge116 b{font-size:21px}\n .coach116{padding:14px 18px}\n}\n@media(max-width:600px){\n .pass116{padding:16px 13px}\n #details100 .name116 small{font-size:10px;letter-spacing:0}\n .name116{font-size:12px}\n .mini116{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px}\n .mini116 div:nth-child(3){border:0}\n .mini116 b{font-size:18px}\n #details100 .primary,#details100 .light{font-size:13px;padding:9px 11px}\n .coach116{padding:12px;gap:9px}\n .coach116>.tools116{width:100%;gap:7px}\n .coach116>.tools116 button{flex:auto}\n .plate116{padding:16px 12px}\n .legend116{gap:4px 9px;font-size:11px}\n .points116,.flow116 .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}\n #details100 .rail116{grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 15px}\n .rail116 button:nth-child(4n):after{display:none}\n #details100 .rail116 button{font-size:12px;gap:4px;padding:7px 0}\n .rail116 button:not(:last-child):after{top:19px}\n .rail116 button b{font-size:13px;width:26px;height:26px}\n .twins116{padding-top:13px;gap:14px}\n .twins116 .strip116{margin-bottom:8px}\n .flow116 .pair116 .box{padding:15px 12px}\n #details100 .task116 span{font-size:13px}\n}"}))
  const redraw116=(n)=>{
   const node=el('#details100')
   if(!node||!opened88||tab!=='growth'||identity()!==token)return
@@ -2795,8 +2834,7 @@ if(!teacher){
   }
   const n=+b.dataset.lesson116
   if(!lessons94[n-1])return
-  focusLesson116={lesson:n,owner:token}
-  redraw116(n)
+  selectStudent117(n);redraw116(n)
   const area=el('.twins116')
   if(area&&area.getBoundingClientRect().top>innerHeight-175)area.scrollIntoView({block:'start'})
  })
@@ -2880,13 +2918,13 @@ function board(){
  '<aside><h2>扫码练习</h2><p>'+res().place+'　·　'+zones[zone]+'</p>'+(code88?'<img alt="学生实训入口二维码" src="'+esc(code88)+'">':'')+'<a href="'+studentHref()+'" target="_blank" rel="noopener">学生入口 ↗</a><p>登录后打开「消息」查看老师的加练。</p></aside></section>'
 }
 function handoff(){
- const e=teacherAPI.history(),topic=bank.find(x=>x.t===e.t)||bank.find(x=>x.lesson===e.l)||bank[7]
+ const e=teacherAPI.history(),topic=bank.find(x=>x.t===e.t)||bank.find(x=>x.lesson===e.l)||text94[0]
  const summary=e.rows.slice(0,2).map(r=>r.n+' 组，末次均分 '+Number(r.mean).toFixed(1)).join('。')
  const prompt='结合「'+topic.name+'」设计一页专业英语小课，主题为'+res().title+'。本课已有任务概况 '+(summary||'暂无')+'。实训站'+(data.count?'已完成 '+data.count+' 轮，待巩固的词 '+data.weak.map(x=>x[0]).join('、'):'暂无记录')+'。取词 '+res().words.map(x=>x.en).join(', ')+'，分成看图说词、两人问答、同伴检查三个环节，附课后迁移题和思政追问。'
  leave();teacherAPI.plan(topic,prompt)
 }
 
-let work='design',pick89=7,style89=0,lesson89=null,review89=null,slide89=0,source89=[],current89=0,upload89='',exam89=null,initial89=null,synced89='',school89=null,net89='',busy89=false
+let work='design',pick89=text94[0].i,style89=0,lesson89=null,review89=null,slide89=0,source89=[],current89=0,upload89='',exam89=null,initial89=null,synced89='',school89=null,net89='',busy89=false
 const clock89=x=>new Date(x).toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Shanghai'})
 const tabs89=()=>'<div class="buttons tabs89">'+[['design','教案与交互课件'],['shelf93','课件库'],['lib','题库与推送'],['ppt','PPT 点评'],['report','实训数据']].map(([k,v])=>button('pane:'+k,'<span>'+v+'</span><span class="short111">'+({design:'备课',shelf93:'课件库',lib:'题库',ppt:'PPT 点评',report:'实训'})[k]+'</span>',work===k||work==='examples97'&&k==='shelf93'?'primary':'light')).join('')+'</div>'
 function stats89(){
@@ -3106,24 +3144,59 @@ async function run89(mode,id){
 
 
 let courseSummary89=null,personal89='',pull89=0
-const pathStudent100=()=>courseSummary89?.token===token&&identity()===token&&!teacher&&auth?courseSummary89.me:null
+const validLesson117=n=>Number.isInteger(n)&&n>=1&&n<=lessons94.length?n:null
+function viewOf117(me,n){
+ const items=me.lessons[n]||[],remaining=items.filter(x=>!x.attempts)
+ const low=items.filter(x=>x.attempts>0&&Number.isFinite(x.latest)&&x.latest<80).sort((x,y)=>x.latest-y.latest)[0]
+ const source117=n===me.start117&&me.trial117?'体验课次':n===me.assigned117?'教师指定':n===me.recent117?'最近提交':n===me.start117?'学习起点':'自主浏览'
+ return {...me,lesson:n,source117,total:items.length,done:items.length-remaining.length,
+ next:remaining[0]?.title||(items.length?'本课任务已完成':'课件练习'),weak:low?low.title+' · '+low.latest+' 分':''}
+}
+const pathStudent100=()=>{
+ if(!auth||!token||identity()!==token||teacher||courseSummary89?.token!==token)return null
+ const me=courseSummary89.me,n=focusLesson116?.owner===token?validLesson117(focusLesson116.lesson):null
+ return me.ready&&n&&n!==me.lesson?viewOf117(me,n):me
+}
 if(!teacher)window.yqStudent100=()=>pathStudent100()||{ready:false,lesson:window.yqTrial100?.l||null,className:window.yqTrial100?.c||'',total:0,done:0,next:'',weak:'',lessons:{}}
 function courseView100(body){
  const progress=body.courseProgress,list=progress.lessons,summary=body.path100
- const n=window.yqTrial100?.l||summary?.lesson
- const available=Number.isInteger(n)&&n>=1&&n<=16&&!!summary?.lessons
- const items=summary?.lessons?.[n]||[],remaining=items.filter(x=>!x.attempts)
- const low=items.filter(x=>x.attempts>0&&Number.isFinite(x.latest)&&x.latest<80).sort((x,y)=>x.latest-y.latest)[0]
- const attemptCount=list.reduce((s,x)=>s+(x.attempts||0),0)
- return {token,profile116:body.verified===false?null:{name:body.student?.name||'',college:body.student?.college||''},lessons:list.length,attempts:attemptCount,me:{ready:available,lesson:available?n:null,done:items.length-remaining.length,total:items.length,
-  className:body.student?.className||window.yqTrial100?.c||'',lessons:summary?.lessons||{},courseProgress:progress,
-  next:!available?'':remaining[0]?.title||(items.length?'本课任务已完成':'课件练习'),weak:low?low.title+' · '+low.latest+' 分':''}}
+ const lessons=summary?.lessons||{},trial117=!!window.isTrial99
+ const assigned117=trial117?validLesson117(window.yqTrial100?.l):validLesson117(summary?.assigned117)
+ const recent117=trial117?null:validLesson117(summary?.latestLesson117)
+ const available=body.verified!==false&&!!summary?.lessons
+ const initial=validLesson117(summary?.lesson)||assigned117||recent117||lessons94.find(x=>lessons[x.lesson]?.length)?.lesson||lessons94[0].lesson
+ const start117=available?(trial117&&assigned117||initial):null
+ const me={ready:available,trial117,start117,assigned117,recent117,lessons,courseProgress:progress,
+   className:body.student?.className||window.yqTrial100?.c||'',lesson:null,total:0,done:0,next:'',weak:''}
+ return {token,profile116:body.verified===false?null:{name:body.student?.name||'',college:body.student?.college||''},
+  lessons:list.length,attempts:list.reduce((s,x)=>s+(x.attempts||0),0),me:available?viewOf117(me,start117):me}
 }
 function summary89(){
  const m=pathStudent100(),s=m&&courseSummary89
- const detail=m?.ready?'<b>'+esc(m.className)+'　·　第 '+m.lesson+' 课</b>　'+(m.total?'已交 '+m.done+' / '+m.total+' 项':'暂无可统计任务'):'<strong>我的课程</strong>'
- return '<div id="me89" aria-live="polite"><div>'+detail+(s?'　<span>学期已学 '+s.lessons+' 课 · 提交 '+s.attempts+' 次</span>':'')+'</div><small>'+esc(personal89||'读取课程记录中…')+'</small>'+button('reload',icon('redo',15)+'同步','link')+'</div>'
+ const opt=l=>'<option value="'+l.lesson+'" '+(l.lesson===m.lesson?'selected':'')+'>第 '+l.lesson+' 课 · '+esc(l.short||l.kind)+'</option>'
+ const link=(n,t)=>n&&n!==m.lesson?'<button type="button" data-pin117="'+n+'">'+t+' · 第 '+n+' 课 ↗</button>':''
+ const detail=m?.ready?'<b>'+esc(m.className)+'</b><label>'+m.source117+' <select aria-label="切换学习课次" id="lesson117">'+lessons94.map(opt).join('')+'</select></label>'+
+  '<span>'+(m.total?'已交 '+m.done+' / '+m.total+' 项':'本课暂无任务')+'</span>'+
+  link(m.assigned117,m.trial117?'返回体验课':'教师指定')+link(m.recent117===m.assigned117?null:m.recent117,'最近提交'):'<strong>我的课程</strong>'
+ return '<div id="me89" aria-live="polite"><div class="where117">'+detail+(s?.me.ready?'　<span>学期已学 '+s.lessons+' 课 · 提交 '+s.attempts+' 次</span>':'')+'</div><small>'+esc(personal89||'读取课程记录中…')+'</small>'+button('reload',icon('redo',15)+'同步','link')+'</div>'
 }
+function selectStudent117(n){
+ if(!validLesson117(n)||!opened88||teacher||identity()!==token||!['home','growth'].includes(tab))return
+ focusLesson116={lesson:n,owner:token}
+ if(el('#me89'))el('#me89').outerHTML=summary89()
+ document.dispatchEvent(new Event('yq-student100'))
+}
+function switch117(n,focus){
+ if(!validLesson117(n)||!pathStudent100()?.ready||!opened88||!['home','growth'].includes(tab))return
+ selectStudent117(n)
+ if(el('#details100'))el('#details100').outerHTML=progressDetails100()
+ if(focus)el('#lesson117')?.focus({preventScroll:true})
+}
+app.addEventListener('change',e=>{if(e.target.id==='lesson117')switch117(+e.target.value,true)})
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-pin117]')
+ if(b)switch117(+b.dataset.pin117,true)
+})
 let focusLesson116=null,openProfile116=false
 function profileIdentity116(){
  return !!auth&&!!token&&identity()===token&&!teacher
@@ -3181,8 +3254,8 @@ function progressDetails100(){
  const title='<div class="strip116"><h3>学期足迹</h3>'+legend+'</div>'
  const path='<div class="rail116">'+rail+'</div>'
  const lesson=chosen.l,n=lesson.lesson,items=chosen.items
- const current=n===station
- const head='<div class="strip116"><div><small>'+esc(lesson.code)+'　/　第 '+n+' 课 · '+esc(lesson.kind)+(current?'　·　当前课':'')+'</small><h3>'+esc(lesson.title)+'</h3></div>'+(station&&!current?stationBtn(station,'light','返回当前课'):current?button('records97:tasks','查看当前任务 →','light'):'')+'</div>'
+ const current=n===station,assigned=ready&&n===me.assigned117
+ const head='<div class="strip116"><div><small>'+esc(lesson.code)+'　/　第 '+n+' 课 · '+esc(lesson.kind)+(assigned&&!me.trial117?'　·　教师指定':current?'　·　'+me.source117:'')+'</small><h3>'+esc(lesson.title)+'</h3></div>'+(ready&&items.length?button('records97:tasks','查看本课任务 →','light'):'')+'</div>'
  const compare=x=>{
   const first=Number.isFinite(x.first),last=Number.isFinite(x.latest),paired=x.attempts>1&&first&&last
   const delta=paired?Math.round((x.latest-x.first)*10)/10:0
@@ -3228,7 +3301,9 @@ async function readCourse114(){
   const res=await fetch(backend,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'courseStudentScores',studentToken:t,path100:true}),signal:ctrl.signal}),body=await res.json()
   if(pull89!==nonce||!opened88||identity()!==t||token!==t)return
   if(!res.ok||!body.ok||!Array.isArray(body.courseProgress?.lessons))throw Error()
-  courseSummary89=courseView100(body)
+  const fresh117=courseView100(body)
+  if(courseSummary89&&(courseSummary89.token!==token||courseSummary89.me.start117!==fresh117.me.start117||courseSummary89.me.assigned117!==fresh117.me.assigned117||courseSummary89.me.className!==fresh117.me.className))focusLesson116=null
+  courseSummary89=fresh117
   personal89=clock89(Date.now())+' 更新'+(courseSummary89.me.ready?'':' · 课次待确认')
  }catch{if(pull89===nonce)personal89=pathStudent100()?'更新失败，保留上次记录':'课程记录暂未加载'}
  finally{
@@ -3243,7 +3318,7 @@ async function readCourse114(){
 }
 
 const trialStudent100=()=>!teacher&&!!window.isTrial99&&auth
-const trialLesson100=()=>teacher?teacherAPI.history?.().l||1:window.yqTrial100?.l||1
+const trialLesson100=()=>teacher?teacherAPI.history?.().l||1:pathStudent100()?.lesson||window.yqTrial100?.l||1
 const lessonLabel100=n=>'第 '+n+' 课 · '+lessons94[n-1].title
 const sampleTitle100=x=>'第 '+x.lesson+' 课 · '+x.slides[0].title
 const previous100=x=>(data.trails93||[]).find(t=>t.kind==='course'&&t.title===sampleTitle100(x))
@@ -4071,7 +4146,7 @@ function ui89(a,k,i){
  if(teacher&&a==='add93')return addActivity93(k)
  if(teacher&&a==='cut93')return removeActivity93()
  if(actionsDeck91(a))return
- if(a==='self'){exam89=null;return navTo('self')}
+ if(a==='self'){const target=mapTarget100()||text94[0];if(pick89!==target.i){idea='';pick89=target.i}exam89=null;return navTo('self')}
  if(a==='pane'){if(k===work){app.scrollTop=0;return}work=k;msg='';slide89=0;idea=work==='design'?lesson89?.brief93||'':'';read111();full()}
  if(a==='try89'){exam89=i;full(true)}
  if(a==='make89')run89('recommend')
@@ -4101,7 +4176,11 @@ app.addEventListener('change',e=>{
    failure111=null;revise111=true;msg='';keep111();full(true);return
  }
  if(['skill89','point89','zone89','routeSelect'].includes(key)){
- if(key==='skill89')pick89=(bank[pick89].book94?text94:origin94).find(x=>x.branch===unique(bank.map(z=>z.branch))[v]).i
+ if(key==='skill89'){
+  const branch=unique(bank.map(z=>z.branch))[v],current=bank[pick89]
+  const list=current.book94?[...text94,...origin94]:[...origin94,...text94]
+  pick89=(list.find(x=>x.branch===branch&&x.lesson===current.lesson)||list.find(x=>x.branch===branch)||current).i
+ }
  if(key==='point89')pick89=v
  if(key==='zone89')zone=v
  if(key==='routeSelect')route=v
@@ -4278,7 +4357,7 @@ function resetAccount(){
  const token=identity()
  if(lastToken===token)return
  lastToken=token;profile='';choice='';currentModel97='flash';seq++;threadMap.clear();reset100()
- if(!teacher){chosen=false;p=bank[96];lens=false;query91=false;prevBook94=96;prevOld94=7}
+ if(!teacher){chosen=false;p=bank[96];lens=false;query91=false;prevBook94=text94[0].i;prevOld94=origin94[0].i}
  thread=null;activeContext=null;Q('#chat87').replaceChildren()
  if(opened)closeTalk()
  if(sheetOpen)closeSheet()
