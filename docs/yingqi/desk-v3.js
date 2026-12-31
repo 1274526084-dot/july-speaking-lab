@@ -93,16 +93,24 @@ async function oneCall73(op,values={},filename=''){
  let a=trigger.dataset.classpair98||one,b='',n=Number(trigger.dataset.lessonpair98)||+l,task=trigger.dataset.taskpair98||'',field=-1,metric='score',summary='',selection=[],briefs=[],loading=false
  const source117=trigger.closest('#compare98')?{teacher:filter98.teacher,college:filter98.college}:null
  const groups=()=>directoryRows98().filter(x=>!source117||(!source117.teacher||x.teacher===source117.teacher)&&(!source117.college||x.college===source117.college)).map(x=>x.c)
- const list=(c,unit)=>db.bins.filter(x=>x.c===c&&+x.l>0&&(unit==null||+x.l===unit))
- function chooseB(){return pair117(groups(),db.bins,n,task,a).b}
+ const list=(c,unit)=>comparison125().filter(x=>x.c===c&&+x.l>0&&(unit==null||+x.l===unit))
+ function chooseB(){return pair117(groups(),comparison125(),n,task,a).b}
   function matched(x){
  const sa=list(a,x),sb=list(b,x)
  return sa.map(r=>[r,sb.find(y=>same(r,y))]).filter(x=>x[1])
  }
  if(!groups().includes(a))a=groups()[0]||''
  b=groups().includes(trigger.dataset.peer107)&&trigger.dataset.peer107!==a?trigger.dataset.peer107:chooseB()
- const format=(x,y)=>'<option value="'+esc(x)+'" '+(x===y?'selected':'')+'>'+ns(x)+'</option>'
- const who=(x,key,other)=>'<label><span>'+key+' 班</span><select aria-label="选择 '+key+' 班" data-filter91="'+key+'">'+groups().filter(c=>key==='A'||c!==other).map(c=>format(c,x)).join('')+'</select></label>'
+ const format=(x,y,tip='')=>'<option value="'+esc(x)+'" '+(x===y?'selected':'')+'>'+ns(x)+(tip?' · '+esc(tip):'')+'</option>'
+ const pairLabel125=c=>{
+  if(!task||!n)return ''
+  const item=list(c,n).find(row=>keyFor(row)===task)
+  if(!item)return '本项无记录'
+  if(size(item)<5)return '计分不足 5 组'
+  const v=pair107(item)
+  return v?v.n+' 组配对':'可比均分'
+ }
+ const who=(x,key,other)=>'<label><span>'+key+' 班</span><select aria-label="选择 '+key+' 班" data-filter91="'+key+'">'+groups().filter(c=>key==='A'||c!==other).map(c=>format(c,x,pairLabel125(c))).join('')+'</select></label>'
  const nameOf=c=>db.classes?.[c]?.teachers||[]
  function assigned(c){
  const entry=directoryRows98().find(x=>x.c===c);if(entry?.teacher&&entry.teacher!=='待分配')return entry.teacher;const ids=nameOf(c)
@@ -179,7 +187,7 @@ async function oneCall73(op,values={},filename=''){
    const point=[point107,focusByTask[picked?.[0]?.a],focus95].map(id=>points.find(p=>p.i===id)).find(Boolean)||points[0]
    const select=(key,label,rows,value)=>'<label><span>'+label+'</span><select aria-label="'+label+'" data-filter91="'+key+'">'+opts(rows,value)+'</select></label>'
    const start='<div class="picker107">'+select('lesson107','课次',days.map(k=>[k,lesson(k)]),n)+
-     (picked?select('task','共同任务',selection.map(([x],i)=>[i,x.title]),selection.indexOf(picked)):'')+
+     (picked?select('task','共同任务',selection.map(([x,y],i)=>[i,x.title+' · '+sample125({min:Math.min(size(x),size(y)),paired:Math.min(pair107(x)?.n||0,pair107(y)?.n||0)})]),selection.indexOf(picked)):'')+
      (point?select('point107','备课知识点',points.map(p=>[p.i,p.name]),point.i):'')+'</div>'
    const both=point&&b?[self107(a,point.i),self107(b,point.i)]:[]
    const pending=both.some(x=>x?.pending)
@@ -202,7 +210,7 @@ async function oneCall73(op,values={},filename=''){
      const count=high?f:d
      const signal=count?(high?'首稿「'+f.name+'」未满分':shared?'该项首答错误':'易错题首答错误')+' '+count.lost+'/'+count.n+' 组 · '+ratio(count.lost,count.n):'暂无足量的逐题错答记录'
      const commonText=v?'配对 '+v.n+' 组，首末均分 '+val(v.before)+' → '+val(v.after):'不足 5 组有效配对'
-     const mean=score(r)==null?'暂无可比末次均分':'全部计分组末次均分 '+val(score(r))+' 分'
+     const mean=score(r)==null?'暂无可比末次均分':'核实组末次均分 '+val(score(r))+' 分'
      const brief=mean+'。'+commonText+'。'+(count?signal:'暂无逐题依据')+(both[k]?.ok?'。另计本知识点自测，'+both[k].text:'')
      return {r,c,v,d,high,count,signal,commonText,brief,diff,mean}
    })
@@ -228,7 +236,7 @@ async function oneCall73(op,values={},filename=''){
     briefs.push({c,i:point?.i,lesson:n,prompt,key,ask,current107:true,summary:c+' '+brief+'。建议 '+(ai?.answer?ai.answer+' '+ai.example+' '+ai.try:tip)})
     return '<article class="practice91 diag107 '+id+'"><b>'+tag(id,c)+'</b><small>'+esc(assigned(c))+'　·　'+esc(who?.college)+'</small><div class="mean107"><b>'+esc(q.mean)+'</b><span>'+fmt(r.sub)+' 次提交</span></div>'+details+'<div class="evidence107">'+esc(signal)+question+'</div><p class="tip107"><b>建议　</b>'+esc(tip)+'</p>'+result+actions+'</article>'
    }
-   return start+self+'<section class="diagGrid107">'+top('01','同任务首末次对照',point?select('model107','DeepSeek',[['flash','Flash'],['pro','Pro']],model107):'')+commonHeader+'<div class="two91">'+facts.map(deck).join('')+'</div><small class="method107">按同班同名归组，含身份待核。首末配对仅取同一会话内有两次有效成绩的组，排除异常记录。均分按百分制，各项至少 5 组才显示。备课知识点由老师选择，分数按所选任务统计。</small></section>'
+   return start+self+'<section class="diagGrid107">'+top('01','同任务首末次对照',point?select('model107','DeepSeek',[['flash','Flash'],['pro','Pro']],model107):'')+commonHeader+'<div class="two91">'+facts.map(deck).join('')+'</div><small class="method107">提交和首答统计含待核记录。均分按同班同名、同任务统计，排除身份待核和异常记录，至少 5 组才显示。首末配对限同一会话或同一已核实档案。</small></section>'
  }
  function valSigned107(x){return Number.isFinite(x)?x.toFixed(1):'—'}
  async function feedback107(idx){
@@ -247,7 +255,7 @@ async function oneCall73(op,values={},filename=''){
   if(briefs.some(x=>x.key===t.key))draw()
  }
 
- let learn92=trigger.hasAttribute('data-growth92'),view92='',skill92=-1,round92=-1,cell92=-1,group92=0,strict92=false
+ let learn92=trigger.hasAttribute('data-growth92'),view92='',skill92=-1,round92=-1,cell92=-1,group92=0,strict92=true
  const modeBar92=()=>'<div class="switch92">'+[['compare','两班诊断'],['grow','进步追踪']].map(([k,t])=>ctrl('view-'+k,t,'','aria-pressed="'+(learn92===(k==='grow'))+'"')).join('')+'<small>'+(learn92?'同一组　/　看前后变化':'同一任务　/　看班级差异')+'</small></div>'
  const names92=['听力','口语与跟读','阅读','写作','词汇','语法']
  const method92=[
@@ -361,7 +369,7 @@ async function oneCall73(op,values={},filename=''){
  const head='<div class="head91"><div><small>LIUZHOU　 /　 LEARNING GROWTH</small><h2 id="head91">进步追踪</h2></div><div>'+ctrl('sync',loading?'更新中…':'同步','',loading?'disabled':'')+ctrl('close','关闭 ×')+'</div></div>'
  const filt='<div class="filt91"><label><span>班级</span><select aria-label="追踪班级" data-filter91="grow">'+groups().map(c=>format(c,a)).join('')+'</select></label><small>'+esc(db.sync)+'</small></div>'
  const tabs='<div class="changes pick92">'+[['skill','六项能力'],['room','课堂复测'],...(poster.ok||view92==='writing'?[['writing','海报改写']]:[])].map(([k,v])=>ctrl('channel-'+k,v,'','aria-pressed="'+(mode===k)+'"')).join('')+'</div>'
- const options=skillsMode?ctrl('strict',strict92?'已排除待核 · 恢复':'排除身份待核','strict92','aria-pressed="'+strict92+'"'):mode==='room'&&selected?'<select data-filter91="round" aria-label="选择实课轮次">'+rooms.map((v,i)=>'<option value="'+i+'" '+(i===round92?'selected':'')+'>'+lesson(v.l)+' · '+esc(v.created)+'</option>').join('')+'</select>':''
+ const options=skillsMode?ctrl('strict',strict92?'已排除待核 · 点击纳入':'含待核 · 点击排除','strict92','aria-pressed="'+strict92+'"'):mode==='room'&&selected?'<select data-filter91="round" aria-label="选择实课轮次">'+rooms.map((v,i)=>'<option value="'+i+'" '+(i===round92?'selected':'')+'>'+lesson(v.l)+' · '+esc(v.created)+'</option>').join('')+'</select>':''
  const detail=skillsMode?(r.ok?strict92?'已排除身份待核。':'含身份待核 '+r.pending+' 组次。':'')+'各技能可能涉及不同课次和任务。':writing?'得分提高和达到 4 分是两项不同指标。':'仅显示当前账号的近期实课，同一设备前后均作答才配对。'
  const intro='<div class="growthTitle92"><div><h3>'+label+'</h3><small>'+detail+'</small></div>'+options+'</div>'
  briefs=[]
@@ -635,8 +643,13 @@ function dataStatus(){
  const s=db.summary
  return '<div class="between" style="margin:14px 0;gap:8px"><small role="status" id="syncNote">'+esc(db.sync)+'　·　最近提交 '+esc(s.latest)+'</small><small>'+fmt(s.sub)+' 条记录　·　'+(s.unmapped?'待归课 '+fmt(s.unmapped)+' 条':'跟读已归课')+'</small></div>'
 }
-let reloading
+let reloading,background125=null
 
+function comparison125(){
+  if(window.isTrial99)return db.bins
+  return db.bins.map(r=>({...r,...(r.clean125||{scored68:0,mean:null,pair56:null})}))
+}
+function end125(){return window.isTrial99?'模拟班级':'统计截至 '+(db.through125||'2026-12-31')}
 let owner116='',lastError116=false,checking116=false
 function signed116(){return owner116&&owner116===staffToken()}
 function aggregateOk116(a){
@@ -669,7 +682,7 @@ function loaded116(d){
  if(!window.isTrial99&&acceptAggregate116(d.aggregate116,true))paintTotals100()
 }
 function notice116(){
- const stage=reloading||checking116||homeReq114?'正在核对 · 保留上次统计':lastError116?'未能同步 · 保留上次统计':''
+ const stage=reloading||checking116||homeReq114?'后台更新中 · 可继续操作':lastError116?'未能同步 · 保留上次统计':''
  for(const id of ['#sync89','#syncInfo','#syncNote','.work79>header>div:last-child>small']){
   const b=$(id)
   if(!b)continue
@@ -695,7 +708,8 @@ function syncDesk(){
  if(!signed116())return Promise.reject(Error('账号已切换，请重新打开教师工作台。'))
  const view=sequence
  lastError116=false
- reloading=call('sync').then(d=>{
+ const inFlight=background125
+  reloading=(inFlight?inFlight.then(ok=>ok?call('home'):call('sync',{reuse125:true})):call('sync',{reuse125:true})).then(d=>{
   applyData(d)
   return d
  }).catch(err=>{lastError116=true;throw err}).finally(()=>{
@@ -1379,7 +1393,7 @@ area100.textContent=".hub97 #totals100{background:linear-gradient(115deg,#0c3445
 scope.append(area100)
 function totalsView100(){
  const stats=totals100?.term100
- const head='<span class="t100"><b>平台英语学情</b><small>真实汇总 · 已匿名</small></span>'
+ const head='<span class="t100"><b>平台英语学情</b><small>匿名汇总 · 截至 2026-12-31</small></span>'
  if(!stats)return '<div class="line100">'+head+'<span>'+(totalError100?'汇总暂未载入':'正在读取全校汇总…')+'</span>'+(totalError100?'<button data-total100>重试</button>':'')+'</div>'
  const unit=(n,t)=>'<span class="k100"><b>'+fmt(n)+'</b><small>'+t+'</small></span>'
  const nick=['听力','口语与跟读','阅读','写作','词汇','语法']
@@ -1389,7 +1403,7 @@ function totalsView100(){
    return '<article><div><b>'+nick[i]+'</b><small>'+fmt(attempts)+' 次</small></div>'+(n?'<div class="gain100">'+score(first)+' → '+score(last)+'<em>'+(diff>0?'+':'')+diff+' 分</em></div>'+band(first)+band(last)+'<small>'+fmt(n)+' 组有效配对</small>':'<p>有效配对不足 5 组</p>')+'</article>'
  }).join('')
  const updated=new Date(totals100.synced).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
- return '<details id="trend100"><summary>'+head+unit(stats.teachers,'关联教师')+unit(stats.classes,'有记录班级')+unit(stats.groups,'学生分组')+unit(stats.practice,'练习提交')+'<span class="see100"><span>六项能力</span>首末次对比 <em>⌄</em></span></summary>'+
+ return '<details id="trend100"><summary>'+head+unit(stats.teachers,'关联教师')+unit(stats.classes,'有记录班级')+unit(stats.groups,'学生记录（组）')+unit(stats.practice,'练习提交')+'<span class="see100"><span>六项能力</span>首末次对比 <em>⌄</em></span></summary>'+
  '<div class="trendMore100"><div class="head100"><b>同任务首末次均分　/　百分制</b><small>'+(totalError100?'更新失败，保留上次汇总 · ':totals100.stale?'上次汇总 · ':'同步于 ')+esc(updated)+'</small><button data-total100 '+(fetching100?'disabled aria-busy="true">同步中…':'>刷新汇总')+'</button></div><div class="skills100">'+series+'</div>'+
  '<p>学生按同班同名归组，含待核身份。练习计提交次数，另有 '+fmt(stats.survey)+' 份问卷。关联教师按有记录的任课班级去重，平台有 '+fmt(stats.publishers)+' 位教师发布过任务。</p><p>同一任务只比较可核对的首末两次有效评分，排除身份待核和异常记录。'+(window.isTrial99?'体验班作答仅留在模拟空间。':'')+'</p></div></details>'
 }
@@ -1404,20 +1418,29 @@ async function loadTotals100(refresh=false){
  if(!signed116()||fetching100||reloading||(!refresh&&Date.now()-lastPull100<65000))return
  if(!refresh&&totals100?.synced&&Date.now()-totals100.synced>60000)refresh=true
  lastPull100=Date.now()
- fetching100=true;checking116=refresh&&!window.isTrial99;paintTotals100();notice116()
+ fetching100=true;checking116=refresh&&!window.isTrial99
+  let finish125,success125=false
+  if(checking116)background125=new Promise(resolve=>{finish125=resolve})
+  paintTotals100();notice116()
  try{
   const resp=await fetch(backend,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'englishStudio',op:'outcomes',projectId:'lzrtc-public-english-2026',quick:!refresh}),signal:AbortSignal.timeout(refresh?43000:15000)})
   const r=await resp.json()
-  if(!signed116()||reloading)return
+  if(!signed116())return
   if(!resp.ok||!r.ok||!aggregateOk116(r.payload))throw Error()
+  success125=!r.payload.stale&&r.payload.synced>=Number(db.syncedMs||0)
+  if(reloading)return
   acceptAggregate116(r.payload)
   if(!window.isTrial99&&totals100?.synced>db.syncedMs){
    if(Date.now()-homeRead114<12500&&homeRead114&&db.syncedMs)homeRead114=0
    pullHome114()
   }
  }catch{totalError100=true}
- finally{fetching100=false;checking116=false;paintTotals100();notice116()}
+ finally{
+    if(finish125){finish125(success125);background125=null}
+    fetching100=false;checking116=false;paintTotals100();notice116()
+  }
  if(!refresh&&(totals100?.stale||totalError100)&&summaryPage116()&&!reloading)loadTotals100(true)
+  else if(refresh&&totals100?.stale&&!totalError100)lastPull100=Date.now()-50000
 }
 scope.addEventListener('click',e=>{if(e.target.closest('[data-total100]'))loadTotals100(true)})
 function updatePhase100(){
@@ -1472,6 +1495,94 @@ function updatePhase100(){
 window.addEventListener('coursechange100',()=>{if(tab===14)updatePhase100()})
 
 
+function follow125(r,axis){
+ if(!r.finished100||!axis||!allowedClasses().includes(r.c)||!/^[0-9a-f]{32}$/.test(r.id))return
+ const pack=window.yqAtlas.follow125?.(r.point100,+r.l,r.questions,!r.paired||r.paired>r.after)
+ if(!pack)return
+ const wrap=document.createElement('section')
+ wrap.className='follow125'
+ const target=$('#planAgain100')
+ target.parentElement.before(wrap)
+ const trial=!!window.isTrial99,canPublish=trial||r.mode==='实课'
+ const stamp=staffToken(),valid=()=>wrap.isConnected&&staffToken()===stamp&&allowedClasses().includes(r.c)&&room===r.id
+ const invoke=(mode,args={})=>call('rail88',{mode,c:r.c,...args})
+ const title='第'+r.l+'课 · '+axis.name+' · 课后巩固'
+ const checks=pack.slides.filter(x=>x.check).length
+ const badge=trial?'仅体验班':canPublish?'本班自主练习':'演练预览'
+ wrap.innerHTML='<div class="head125"><div><small>'+badge+'　/　不计入平时成绩</small><h3>课后巩固 · '+esc(axis.name)+'</h3></div><button type="button" id="open125">'+(canPublish?'预览与发布':'预览练习')+' →</button></div><div id="details125" hidden></div>'
+ const body=wrap.querySelector('#details125'),open=wrap.querySelector('#open125')
+ const button=(text,id,pri=false)=>'<button type="button" id="'+id+'" class="'+(pri?'pri':'')+'">'+esc(text)+'</button>'
+ const message=text=>'<p role="status">'+esc(text)+'</p>'
+ let busy=false,known=false,card=null
+ let id=r.id.slice(0,28)
+ async function report(){
+  if(!card||busy||!valid())return
+  busy=true
+  body.innerHTML=message('正在核对本班练习记录…')
+  try{
+   const data=await invoke('trainingReport93')
+   if(!valid())return
+   if(!Array.isArray(data.decks))throw Error()
+   const x=data.decks.find(a=>a.deckId===card.id&&a.rev===card.rev&&a.point===card.point)
+   const stats=!x?'本版本暂无完成记录。':x.active+' 人练习　'+x.count+' 次提交'+(x.avg!=null?'　最近一次均分 '+x.avg+' 分':'　未满 5 人不显示均分')+(x.improved!=null?'　首末次提高 '+x.improved+' / '+x.paired+' 人':'')
+   body.innerHTML='<div class="head125"><div><b>'+esc(r.c)+' · 班级库 · v'+card.rev+'</b>'+message(stats)+'</div>'+button('刷新进度','reload125')+'</div><small>学生从班级库打开「'+esc(card.title)+'」。近 30 天按同一课件和版本统计，每人最近 160 条内计数。</small>'
+  }catch{
+   if(!valid())return
+   body.innerHTML=message('已发布至 '+r.c+'，暂时无法读取完成情况。')+button('重试','reload125')
+  }finally{busy=false}
+ }
+ function preview(){
+  body.innerHTML='<p>'+checks+' 道选择题和 1 项迁移表达。'+(pack.slides[0].hint?'首题可展开提示，下一步独立练习。':'学生独立作答后查看解析。')+'</p><div class="grid125">'+pack.slides.map(x=>{
+   const q=x.check
+   return '<section><small>'+esc(x.title)+'</small><p>'+esc(x.body)+'</p>'+(q?'<b>'+esc(q.stem)+'</b>'+q.opts.map((opt,j)=>'<div class="'+(q.key===j?'correct125':'')+'">'+'ABC'[j]+'　'+esc(opt)+(q.key===j?' ✓':'')+'</div>').join('')+'<small>讲解　'+esc(q.why)+'</small>'+(x.hint?'<p>提示　'+esc(x.hint)+'</p>':''):'<small>参考表达</small><p>'+esc(x.model)+'</p>')+'</section>'
+  }).join('')+'</div>'+(canPublish?'<div class="head125"><span>学生在班级库查阅，完成后可在此查看进度。</span>'+button('发布至 '+r.c,'publish125',true)+'</div>':'<small>演练中的练习仅预览。正式课堂结束后可发布至班级库。</small>')+'<p role="status" id="note125"></p>'
+  if(!body.hidden&&valid())wrap.scrollIntoView({block:'start',behavior:'instant'})
+ }
+ async function check(){
+  if(busy||!valid())return
+  if(!canPublish){known=true;preview();return}
+  busy=true
+  body.innerHTML=message('正在核对班级库…')
+  try{
+   const list=await invoke('shelf93',{scope:'class'})
+   if(!valid())return
+   card=list.items.find(x=>x.follow125===r.id&&x.point===r.point100)
+   known=true
+   if(card){busy=false;return report()}
+   preview()
+  }catch{
+   if(valid())body.innerHTML=message('暂未读到班级库，请联网后重试。')+button('重试','reload125')
+  }finally{busy=false}
+ }
+ open.onclick=()=>{
+  body.hidden=!body.hidden
+  open.textContent=!body.hidden?'收起 ↑':card?'查看进度 →':canPublish?'预览与发布 →':'预览练习 →'
+  if(!body.hidden&&!busy&&(!known||card))check()
+ }
+ body.onclick=async e=>{
+  if(busy||!valid())return
+  const el=e.target.closest('button')
+  if(el?.id==='reload125')return check()
+  if(el?.id!=='publish125'||!known||card||!canPublish)return
+  const note=body.querySelector('#note125')
+  busy=true;el.disabled=true;note.textContent='正在发布…'
+  try{
+   const result=await invoke('save93',{scope:'class',id,rev:0,follow125:r.id,point:r.point100,style:0,route:1,zone:1,title,pack})
+   if(!valid())return
+   if(result.id!==id||result.follow125!==r.id||result.point!==r.point100||result.rev!==1)throw Error('请刷新班级库后核对发布状态。')
+   card=result;changedCourse100();window.yqAtlas.shared125?.()
+   open.textContent=body.hidden?'查看进度 →':'收起 ↑'
+   body.innerHTML=message('已发布至 '+r.c+' · 班级库。学生可打开「'+title+'」完成练习。')+button('查看完成情况','reload125')
+  }catch(e){
+   if(valid()){
+    if(e.message?.includes('课件已更改或移除'))id=Array.from(crypto.getRandomValues(new Uint8Array(14)),x=>x.toString(16).padStart(2,'0')).join('')
+    note.textContent=(e.message||'发布结果未确认。')+' 请重新核对班级库。'
+    el.id='reload125';el.textContent='核对发布状态';el.disabled=false
+   }
+  }finally{busy=false}
+ }
+}
+area100.textContent+=".rep100 .follow125{border:1px solid #b8dcd6;border-radius:16px;background:#f1faf8;padding:16px 20px;margin:14px 0 18px;color:#123846;overflow-wrap:anywhere}.follow125 .head125{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.follow125 .head125 h3,.follow125 p{margin:6px 0}.follow125 .grid125{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:12px 0}.follow125 .grid125 section{background:white;padding:15px;line-height:1.6;border-radius:12px}.follow125 .grid125 p{white-space:pre-line}.follow125 small,.follow125 .correct125{color:#08675e;font-weight:700}.follow125 #details125{border-top:1px solid #cae6df;padding:14px 0 0;margin-top:14px}.follow125 button{max-width:100%;white-space:normal}.follow125 .grid125 small{display:block;margin-top:7px}"
 function report100(r){
  const axis=window.yqAtlas.units95()[r.l-1]?.options.find(x=>x.i===r.point100)
  const paired=r.paired,after=r.after,wrong=paired-after
@@ -1486,6 +1597,7 @@ function report100(r){
   (paired?line('初测答对',r.before)+line('复测答对',r.after)+'<p>错转对 '+r.up+' 组　对转错 '+(r.before+r.up-after)+' 组</p>':'<p>暂无可对比的配对。</p>')+
   '<div class="r100grid">'+r.questions.map(task).join('')+'</div><p class="guide100">'+tip+'</p><div class="row tools">'+
   '<button class="pri" id="planAgain100">按本次结果再备课 →</button>'+go(7,'本课任务反馈')+go(14,'回到首页')+'</div></div>'
+ follow125(r,axis)
  $('#planAgain100').onclick=async()=>{
    const context={c:r.c,i:r.point100,lesson:r.l,prompt:'围绕「'+(axis?.name||'本节知识点')+'」再备一轮。'+(paired?'同组初测答对 '+r.before+'/'+paired+'，复测 '+r.after+'/'+paired+'。':'暂无配对。')+tip}
    if(!allowedClasses().includes(r.c)||!axis)return
@@ -1499,7 +1611,7 @@ function panel89(){
  const amounts=Array.from({length:16},(_,i)=>sum(all.filter(r=>+r.l===i+1))),peak=Math.max(1,...amounts)
  const bar=amounts.map((v,i)=>'<button data-home95="'+(i+1)+'" title="第'+(i+1)+'课 · '+v+' 次提交" aria-label="第'+(i+1)+'课 · '+v+' 次提交" aria-pressed="'+(+l===i+1)+'"><i style="--h:'+Math.max(v?7:0,Math.round(v/peak*100))+'%"></i><span>'+(i+1)+'</span></button>').join('')
  const count=(key,v,n)=>'<button data-go="'+key+'"><small>'+n+'</small><strong>'+fmt(v)+'</strong></button>'
- return '<section id="snapshot89" aria-label="当前班级统计"><div class="snap95"><div class="signal95"><b><i></i>' +(window.isTrial99?'模拟班学情':'本班学情')+'</b>'+go('update','刷新')+'</div><div class="counts95">'+count(7,sum(currentRows()),'第 '+esc(l)+' 课提交')+count(10,sum(all),'学期提交')+count(10,amounts.filter(Boolean).length,'有记录课次')+'</div><div class="bars95" aria-label="各课提交次数">'+bar+'</div><small id="sync89">'+esc(db.sync||'已读取')+' · 自动更新</small><div class="report95"><button data-open-compare98 data-compare91>班级对比 →</button><button data-growth92>进步追踪 ↗</button>'+go(10,'教学成效 →')+'</div></div></section>'
+ return '<section id="snapshot89" aria-label="当前班级统计"><div class="snap95"><div class="signal95"><b><i></i>' +(window.isTrial99?'模拟班学情':'本班学情')+'</b>'+go('update','刷新')+'</div><div class="counts95">'+count(7,sum(currentRows()),'第 '+esc(l)+' 课提交')+count(10,sum(all),'学期提交')+count(10,amounts.filter(Boolean).length,'有记录课次')+'</div><div class="bars95" aria-label="各课提交次数">'+bar+'</div><small id="sync89">'+esc(db.sync||'已读取')+' · '+esc(end125())+'</small><div class="report95"><button data-open-compare98 data-compare91>班级对比 →</button><button data-growth92>进步追踪 ↗</button>'+go(10,'教学成效 →')+'</div></div></section>'
 }
 scope.addEventListener('click',e=>{
  if(tab!==14)return
@@ -1549,53 +1661,79 @@ async function teachPoint100(cls,num,point){
 }
 
 const trialHome115=()=>window.isTrial99===true&&String(db?.staff?.code||'').toLowerCase()==='test'
-let step115
+let step115,guideOwner125='',resume125=1
+function guideStaff125(){
+ const code=String(db?.staff?.code||'').toLowerCase()
+ return trialHome115()?'trial':code&&code!=='test'&&!window.isTrial99?'staff.'+code:''
+}
+function guideStore125(next){
+ const key='yq.lessons.125.'+guideOwner125,trial=trialHome115()
+ const step=value=>[-3,-2,-1,1,2,3].includes(value)?value:1
+ if(trial){
+  const ticket=window.yqGuide115?.(next===0?-resume125:next)
+  return ticket===0?-1:step(ticket)
+ }
+ try{if(next===undefined)return step(Number(localStorage.getItem(key)));localStorage.setItem(key,String(next||-resume125))}catch{}
+ return next??1
+}
 function lessonGuide115(){
- if(!trialHome115())return ''
- if(step115===undefined){
-  step115=window.yqGuide115?.()??1
+ const owner=guideStaff125()
+ if(!owner)return ''
+ if(guideOwner125!==owner){
+  guideOwner125=owner
+  const state=guideStore125()
+  step115=Math.max(0,state);resume125=Math.abs(state)
+ }
+ if(!$('#guideStyle125')){
   const style=document.createElement('style')
   style.textContent="#lessonGuide115[hidden]{display:none}\n#lessonGuide115{display:flex;align-items:center;gap:18px;min-width:0;padding:10px 14px;border-radius:14px;background:#f1f9f7;border:1px solid #c8e4dd;color:#133d45;scroll-margin-top:96px}\n#lessonGuide115 .stations115,#lessonGuide115 .actions115,#lessonGuide115 button{display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0}\n#lessonGuide115 button{white-space:nowrap;line-height:1.4;font-size:14px;font-weight:650;border:0;border-radius:9px;background:transparent;color:#355b60;padding:6px 8px;min-height:36px}\n#lessonGuide115 .stations115 {gap:0}\n#lessonGuide115 .stations115 button{padding:4px 0;font-size:13px}\n#lessonGuide115 .stations115 button+button:before{display:block;content:\"\";height:2px;width:16px;background:#b1d1cb;margin-left:6px}\n#lessonGuide115 .stations115 i{font:700 13px/24px Arial;border-radius:50%;width:24px;background:#dfede9;color:#365a61}\n#lessonGuide115 button[aria-current]{color:#00675d;font-weight:760}\n#lessonGuide115 [aria-current] i,#lessonGuide115 .go115{background:#00685e;color:#fff}\n#lessonGuide115 .hint115{flex:1;font-size:14px;line-height:1.55;color:#244959}\n#lessonGuide115 .go115{padding-inline:14px}\n#lessonGuide115 .actions115 button:not(.go115):hover{background:#deeeea}\n#lessonGuide115 .stations115 button:hover{text-decoration:underline;text-underline-offset:3px}\n#lessonGuide115 button:focus-visible{outline:3px solid #b0661d;outline-offset:2px}\n@media(max-width:970px){\n #lessonGuide115{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;padding:9px 14px}\n #lessonGuide115 .actions115{grid-column:2;grid-row:1;justify-self:end}\n #lessonGuide115 .hint115{grid-column:1/-1}\n}\n@media(max-width:640px){\n #lessonGuide115{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 12px}\n #lessonGuide115 .stations115,#lessonGuide115 .actions115{flex-wrap:wrap;gap:1px;justify-content:flex-start}\n #lessonGuide115 .hint115{font-size:13px}\n #lessonGuide115 .actions115 button{font-size:13px;padding:6px;min-height:38px}\n #lessonGuide115 .go115{padding-inline:9px}\n}\n@media print{#lessonGuide115{display:none}}"
+  style.id='guideStyle125';style.textContent+=".hub97:has(#lessonGuide115:not([hidden])) [data-resume125]{display:none}\n.hub97 [data-resume125]{display:inline-flex;align-items:center;padding:6px 11px;min-height:33px;font-size:13px;font-weight:650;border:1px solid #bddad7;border-radius:18px;color:#0a5c60;background:#fff;white-space:nowrap}\n#lessonGuide115{background:linear-gradient(103deg,#e5f4ee 0%,#f4faf7 72%);border:1px solid #c5e1da}\n#lessonGuide115 .stations115 i{background:#fff;box-shadow:inset 0 0 0 1px #b6d6cf}\n#lessonGuide115 .stations115 [aria-current] i{background:#00695d;box-shadow:0 0 0 4px #0174641c}\n#lessonGuide115 .hint115 b{color:#006357}\n#lessonGuide115 button.go115{color:white;background:#006d61;box-shadow:0 3px 7px #01483820}\n#lessonGuide115 button.go115:hover{background:#034b4a}\n@media(max-width:640px){#lessonGuide115 .stations115{width:100%;justify-content:space-between}#lessonGuide115 .stations115 button{flex:auto}#lessonGuide115 .stations115 button+button:before{width:clamp(10px,4vw,22px)}#lessonGuide115 .actions115{width:100%;justify-content:space-between}#lessonGuide115 .go115{flex:1;min-width:0}#lessonGuide115 .hint115{padding-block:2px}}"
   scope.append(style)
  }
- return '<aside aria-label="三步体验" id="lessonGuide115"'+(!step115?' hidden':'')+'>'+guideBody115()+'</aside>'
+ return '<aside aria-label="教学引导" id="lessonGuide115"'+(!step115?' hidden':'')+'>'+guideBody115()+'</aside>'
 }
 function guideBody115(){
  if(!step115)return ''
+ const topic=window.yqAtlas?.units95?.()[Number(l)-1]?.options?.find(x=>x.i===focus95)?.name
  const copy=[
-   ['先选班级和课次，再按本课知识点调整课件。','打开备课室'],
-   ['在课件中点「扫码随堂测」，用同一浏览器完成初测和复测。','打开互动课件'],
-   ['查看本课反馈，或切换学生端，试做同一课的练习。','查看反馈']
+   ['选好班级和课次，'+(topic?'围绕<b>「'+esc(topic)+'」</b>备课。':'挑选知识点，生成教案与课件。'),'进入备课室'],
+   ['打开「扫码随堂测」，让学生用同一浏览器初测、听讲评、再答一题。','打开互动课件'],
+   ['查看本课作答，找出需要再练的知识点。','查看本课反馈']
  ][step115-1]
- const steps=['备课','讲练','复盘'].map((name,i)=>'<button type="button" data-guide115="'+(i+1)+'"'+(i+1===step115?' aria-current="step"':'')+'><i>'+(i+1)+'</i>'+name+'</button>').join('')
+ const steps=['课前','课中','课后'].map((name,i)=>'<button type="button" data-guide115="'+(i+1)+'"'+(i+1===step115?' aria-current="step"':'')+'><i>'+(i+1)+'</i>'+name+'</button>').join('')
  return '<div class="stations115" role="group" aria-label="选择引导步骤">'+steps+'</div>'+
    '<span class="hint115" aria-live="polite">'+copy[0]+'</span>'+
    '<div class="actions115"><button type="button" class="go115" data-guide115="open">'+copy[1]+' →</button>'+
-   (step115<3?'<button type="button" data-guide115="'+(step115+1)+'">下一步</button>':'<button type="button" data-guide115="student">切换学生端</button>')+
-   '<button type="button" data-guide115="0" title="可从首页底部的使用引导重新打开">'+(step115===3?'完成':'跳过')+'</button></div>'
+   (step115<3?'<button type="button" data-guide115="'+(step115+1)+'">下一步</button>':trialHome115()?'<button type="button" data-guide115="student">切换学生端</button>':'')+
+   '<button type="button" data-guide115="0" title="可在首页继续教学引导">'+(step115===3?'完成':'收起')+'</button></div>'
 }
 function showGuide115(n,focus=false){
  const box=$('#lessonGuide115')
- if(!box||!trialHome115()||tab!==14||!Number.isInteger(n)||n<0||n>3)return
+ if(!box||!guideOwner125||guideStaff125()!==guideOwner125||tab!==14||!Number.isInteger(n)||n<0||n>3)return
+ resume125=n||step115||1
  step115=n
- window.yqGuide115?.(n)
+ guideStore125(n)
  box.hidden=!n
  box.innerHTML=guideBody115()
  if(focus){
-  if(!n){$('#class69')?.focus({preventScroll:true});return}
+  if(!n){$('[data-resume125]')?.focus({preventScroll:true});return}
   box.querySelector('[aria-current=step]')?.focus({preventScroll:true})
   box.scrollIntoView({block:'nearest'})
  }
 }
 scope.addEventListener('click',event=>{
+ if(!guideOwner125||guideStaff125()!==guideOwner125||tab!==14)return
+ if(event.target.closest('[data-resume125]'))return showGuide115(resume125,true)
  const hit=event.target.closest('#lessonGuide115 [data-guide115]')
- if(!hit||!trialHome115()||tab!==14)return
+ if(!hit)return
  const choice=hit.dataset.guide115
  if(choice==='student'){
+  if(!trialHome115())return
   if(!window.studentTrial99)return toast('学生端暂未就绪，请在顶部重试。')
   showGuide115(0)
   return window.studentTrial99()
  }
+ if(choice==='0'&&step115===3)step115=1
  if(choice!=='open')return showGuide115(Number(choice),true)
  // Reuse the lesson-specific target, including saved edits and a completed round.
  const action=$('.stages97 .b97-'+step115+' .main97')
@@ -1693,7 +1831,7 @@ function welcome91({options,choice,list,total,live,caption,lessons,field,name}){
 
  const title=c?c.headline:caption
  const intro=c?(c.exam?'B 级解题方法':c.code+'　·　'+c.kind):'课堂任务'
- const headline='<div class="top95"><div class="hi95">'+esc(name.charAt(0).toUpperCase()+name.slice(1))+' 老师，'+timeName92()+'<small><svg class="bau99" aria-hidden="true" width="22" height="22" viewBox="0 0 26 26"><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(0 13 13)" fill="#E9679A"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(72 13 13)" fill="#F7B0C7"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(144 13 13)" fill="#E590BA"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(216 13 13)" fill="#EC7CAA"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(288 13 13)" fill="#FFC5D7"/><circle cx="13" cy="13" r="2.4" fill="#FFDA84"/></svg>柳州铁道职业技术学院　/　公共英语 Ⅰ</small></div><div class="switch95">'+field('班级','class69',pairs(allowedClasses()),one)+field('课次','lesson69',lessons.map(k=>[k,lesson(k)]),l)+'<rail-sound92></rail-sound92></div></div>'
+ const headline='<div class="top95"><div class="hi95">'+esc(name.charAt(0).toUpperCase()+name.slice(1))+' 老师，'+timeName92()+'<small><svg class="bau99" aria-hidden="true" width="22" height="22" viewBox="0 0 26 26"><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(0 13 13)" fill="#E9679A"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(72 13 13)" fill="#F7B0C7"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(144 13 13)" fill="#E590BA"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(216 13 13)" fill="#EC7CAA"/><path d="M13 14Q4 3 10 2Q12 1 13 3Q17 0 18 5Q18 8 13 14" transform="rotate(288 13 13)" fill="#FFC5D7"/><circle cx="13" cy="13" r="2.4" fill="#FFDA84"/></svg>柳州铁道职业技术学院　/　公共英语 Ⅰ</small></div><div class="switch95">'+field('班级','class69',pairs(allowedClasses()),one)+field('课次','lesson69',lessons.map(k=>[k,lesson(k)]),l)+(guideStaff125()?'<button type="button" data-resume125 aria-controls="lessonGuide115">教学引导</button>':'')+'<rail-sound92></rail-sound92></div></div>'
  const art=c?'<img class="cover97" alt="" src="'+path+'yingqi/study97-'+n+'.webp" fetchpriority="high">':''
  const hero='<section class="intro95">'+art+'<div class="flag95"><span>第 '+String(n).padStart(2,'0')+' 课</span>'+esc(intro)+'<span class="place99">LIUZHOU · RAIL ENGLISH</span></div><h1>'+esc(title)+'</h1><p>'+esc(c?.exam?c.title:c?.steps?.[0]||caption)+'</p><div class="pick95">'+(c?field(c.exam?'解题方法':'知识点','point95',c.options.map(a=>[a.i,a.name]),focus95)+rail('presets97',glyph('play')+' 本课示范 PPT'):'')+go(12,'图谱与原页 ↗')+'</div></section>'
  const phase=(i,t,icon,head,action,links)=>'<article class="booth97 b97-'+i+'"><div class="mark97"><i>'+glyph(icon)+'</i><h2>'+t+'</h2><small data-en110="'+['PLAN','TEACH','REVIEW'][i-1]+'">0'+i+'</small></div><p>'+esc(head)+'</p>'+action+tools110(i,links)+'</article>'
@@ -2069,7 +2207,7 @@ function timesBlock(data){
 }
 let nxSingle=false,nxMode='实课'
 const style79=document.createElement("style");style79.textContent=".work79{--pine:#105949;--ash:#536d66;color:#173c36;line-height:1.65;overflow-wrap:anywhere;min-width:0}\n.work79 header,.work79 .top79,.rows79>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.work79 header{background:#103c39;color:white;border-radius:20px;padding:18px 26px;position:relative;isolation:isolate;overflow:hidden;min-height:105px}\n.work79 header:after{content:\"\";position:absolute;inset:-44px 10% 0 33%;z-index:-1;opacity:.3;background:repeating-radial-gradient(ellipse at 100% 190%,transparent 0 25px,#61ab9733 26px 27px)}\n.work79 header h1{font-size:27px;margin:0;color:inherit}\n.work79 header small{color:#d7ede7;letter-spacing:.05em}\n#rail79{display:flex;gap:6px;flex-wrap:wrap;padding:16px 0}\n.work79 button{background:white;color:var(--pine);padding:9px 15px;border:1px solid #d7e6df;border-radius:12px;min-height:39px;font-size:14px;line-height:1.4;font-weight:650;cursor:pointer}\n.work79 button:disabled{opacity:.65}.work79 button.fill79,.work79 button:not(:disabled):hover{background:var(--pine);border-color:var(--pine);color:white}\n.work79 button:focus-visible,.work79 select:focus-visible{outline:3px solid #e79142;outline-offset:2px}\n#panel79{background:white;border:1px solid #dde6df;border-radius:20px;padding:22px 24px;min-width:0}\n.work79 .top79{margin:0 0 15px}\n.work79 :is(h2,h3,p){margin:0 0 5px}\n.work79 h2{font-size:21px;color:#133b32;letter-spacing:.012em}\n.work79 h3{font-size:18px;color:#143c34}\n.work79 .ex79,.work79 small{font-size:13px;color:var(--ash)}\n.work79 .stat79,.work79 .tiles79,.work79 .days79{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0 16px}\n.work79 .stat79{background:#eff6f0;padding:17px 20px;border-radius:16px}\n.stat79 strong,.work79 .rate79{display:block;color:#0e5c4e;line-height:1.4;font-size:24px;font-weight:750;font-variant-numeric:tabular-nums}\n.stat79>div+div{border-left:1px solid #cfe1d8;padding-left:16px}\n.work79 .days79{grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px}\n.days79>div{padding:10px;background:#f3f7f4;border-radius:10px}.days79 span{font-size:13px;display:block}\n.work79 details{padding:12px 1px;border-top:1px solid #e4ebe7;margin-bottom:13px}\n.work79 details summary{cursor:pointer;color:#135646;font-weight:650}\n.work79 article{box-shadow:0 5px 15px #28514007;border-radius:15px;border:1px solid #d9e5de;padding:17px;min-width:0}\n.work79 article>select,.work79 article>button{width:100%}\n.work79 select{font-size:15px;padding:8px;border-radius:9px;background:#f6faf7;border:1px solid #c8ddd0;color:#17483f;font-weight:600;min-width:0;max-width:100%}\n.work79 .ratebar79,.work79 .move79{font-size:13px;display:grid;grid-template-columns:auto 1fr 40px;align-items:center;text-align:right;gap:7px;margin:13px 0}\n.work79 .ratebar79{grid-template-columns:1fr auto;color:#994612}\n.scale79{background:#ecf2ef;border-radius:20px;overflow:hidden;height:10px}\n.scale79 span{height:100%;display:block;background:#227967;border-radius:20px}\n.move79 .scale79:nth-child(2) span{background:#8da8a7}.ratebar79 .scale79 span{background:#dd812f}\n.work79 .end79{font-size:13px;font-weight:650}.work79 .empty79{color:#61756e;padding:19px 0;font-size:14px}\n.work79 .label79{font-size:14px;margin-top:18px}.work79 aside{display:block;position:static;padding:12px 14px;color:#194e45;background:#f0f7f3;margin:14px 0;border-radius:12px;font-size:14px;min-height:116px;width:auto}\n.work79 aside p{margin-top:6px}.work79 article>button{margin-top:14px}\n.work79 .badges79{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.badges79 span{background:#eaf3ee;border-radius:8px;padding:3px 9px;color:var(--pine);font-size:13px;font-weight:650}\n.rows79{margin:10px 0 16px}.rows79>div{border-bottom:1px solid #dee8df;padding:14px 0}.rows79 .pass79{color:#087453;font-weight:bold}.rows79 p{margin-bottom:3px}\n@media(max-width:990px){.work79 .tiles79{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:740px){#panel79{padding:15px}.work79 header{padding:16px}.work79 header h1{font-size:23px}.work79 header small{color:#ecf4ef}.work79 .stat79{padding:12px}.work79 .stat79,.work79 .tiles79{grid-template-columns:minmax(0,1fr);gap:10px}.stat79>div+div{padding:8px 0 0;border-top:1px solid #cadbd1;border-left:none}.stat79>div{display:grid;grid-template-columns:1fr auto;align-items:center}.stat79>div small:last-child{grid-column:1/-1}.stat79 strong{font-size:19px}#rail79{display:grid;grid-template-columns:repeat(3,1fr)}#rail79 button{font-size:14px;padding:9px 3px}.work79 article{padding:14px}.work79 aside{min-height:auto}.work79 .top79>div{max-width:100%}}\n";style79.textContent+=".desk:has(#app:not([hidden]) #compare98) #context{display:none!important}\n#panel79 #compare98{color:#12384a;container-type:inline-size;font-variant-numeric:tabular-nums}\n#compare98 *,#poster98 *{box-sizing:border-box}\n#compare98 .intro98,#compare98 .caption98,#compare98 .band98{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}\n#compare98 .intro98 h2{font-size:21px;margin:0;line-height:1.3;color:#12384a}\n#compare98 .intro98 button{min-height:36px;padding:6px 13px;font-size:14px;color:#095f59;border:1px solid #caddde;background:#f6fbfa}\n#compare98 .filters98{display:grid;grid-template-columns:1fr 1fr 1.7fr 1.6fr;gap:10px;margin:12px 0 16px}\n#compare98 .filters98 label{min-width:0;display:flex;flex-direction:column;gap:4px;color:#496572;font-size:14px;font-weight:600;margin:0}\n#compare98 .filters98 select{width:100%;max-width:100%;min-width:0;min-height:43px;padding:7px 10px;border-radius:10px;border:1px solid #c8dadd;background:#fff;color:#12384a;font-size:15px;text-overflow:ellipsis;cursor:pointer}\n#compare98 .filters98 label:has(#task98){grid-column:1 / -1}\n#compare98 .kpis98{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}\n#compare98 .kpis98>div{display:flex;align-items:baseline;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;padding:15px 20px;border-radius:14px;background:#e8f6f1;color:#0b544c}\n#compare98 .kpis98>div:first-child{color:#fff;background:linear-gradient(115deg,#10384c,#075d58)}\n#compare98 .kpis98>div:last-child{background:#eef3f8;color:#275167}\n#compare98 .kpis98 span{font-weight:650;font-size:15px}\n#compare98 .kpis98 strong{color:inherit;font-weight:780;font-size:clamp(24px,3.5cqw,34px);line-height:1.18}\n#compare98 .kpis98>div:first-child strong{color:#ffdfa0}\n#compare98 .kpis98 small{font-size:14px;font-weight:600;color:inherit}\n#compare98 .caption98{margin-top:19px;gap:3px;font-size:16px}\n#compare98 .caption98 span,#compare98 .ex79{font-size:13px;color:#516c76;margin:3px 0}\n#compare98 .group98{margin:14px 0;border:1px solid #dbe6ea;border-radius:15px;overflow:hidden;background:#fff}\n#compare98 .band98{background:#edf4f5;color:#214654;padding:10px 18px;gap:5px 16px}\n#compare98 .band98 h3{font-size:17px;margin:0 auto 0 0;font-weight:780;line-height:1.35;color:#12394a}\n#compare98 .band98 span{font-size:13px;color:#466873}\n#compare98 .band98 strong{font-size:16px;color:#09675e}\n#compare98 button.row98{display:grid;gap:16px;grid-template-columns:minmax(190px,23%) minmax(0,1fr) 132px 15px;padding:10px 18px;align-items:center;text-align:left;width:100%;margin:0;border:none;border-top:1px solid #e6eeee;border-radius:0;cursor:pointer;background:white;color:#153e50;min-height:60px;}\n#compare98 .row98 b{font-size:15px;line-height:1.4;color:inherit}\n#compare98 .row98 small{display:block;color:#526e79;font-size:12px;font-weight:500;line-height:1.5}\n#compare98 .value98{text-align:right}\n#compare98 .value98 b{color:#086b61;font-size:17px}\n#compare98 .arr98{text-align:right;color:#45717c;font-size:22px}\n#compare98 .row98.empty98 .value98 b{color:#526e79}\n#compare98 button.row98.highlight98{box-shadow:inset 4px 0 #d09425;background:#fffaec}\n#compare98 button.row98:hover{background:#eff8f7}\n#compare98 button:focus-visible,#compare98 select:focus-visible{outline:3px solid #008678;outline-offset:-3px}\n#compare98 .bar98{height:12px;background:#ecf2f3;display:block;border-radius:8px;overflow:hidden}\n#compare98 .bar98 i{height:100%;display:block;border-radius:8px;background:linear-gradient(100deg,#067064,#19a192);animation:cmpGrow98 .36s ease-out;transform-origin:left center}\n#compare98 .highlight98 .bar98 i{background:linear-gradient(100deg,#945012,#d6931f)}\n#compare98 .none98{display:grid;place-items:center;min-height:110px;background:#f2f6f7;border-radius:14px;padding:18px}\n#panel79 #poster98{border-top:1px solid #dbe5e6;padding-top:15px;margin-top:20px}\n#poster98>summary{border-radius:10px;cursor:pointer;background:#eef5f6;font-weight:bold;font-size:16px;line-height:1.55;color:#194859;padding:11px 16px}\n#poster98[open]>summary{margin-bottom:20px}\n@keyframes cmpGrow98{from{transform:scaleX(0)}}\n@media(prefers-reduced-motion:reduce){#compare98 .bar98 i{animation:none}}\n@container(max-width:780px){\n #compare98 .filters98{grid-template-columns:1fr 1fr;gap:8px}\n #compare98 .kpis98>div{padding:12px}\n #compare98 button.row98{padding:10px 12px;gap:10px;grid-template-columns:minmax(160px,29%) minmax(0,1fr) 110px 12px}\n}\n@media(max-width:680px){\n .desk .work79:has(#compare98) header{min-height:0;padding:9px 14px;gap:4px}\n .desk .work79:has(#compare98) header h1{font-size:17px;line-height:1.3}\n .desk .work79:has(#compare98) header>div:first-child small{display:none}\n .desk .work79:has(#compare98) header button{min-height:32px;padding:4px 7px;font-size:13px}\n .desk .work79 #panel79:has(#compare98){padding:14px 11px}\n}\n@container(max-width:540px){\n #compare98 .intro98 h2{font-size:18px}\n #compare98 .intro98 button{font-size:13px;padding:4px 9px}\n #compare98 .kpis98{gap:7px;grid-template-columns:1fr 1fr}\n #compare98 .kpis98>div:first-child{grid-column:1/-1}\n #compare98 .kpis98>div{border-radius:10px;padding:10px 12px}\n #compare98 .kpis98>div:not(:first-child){display:grid}\n #compare98 .kpis98 span{font-size:13px}\n #compare98 .filters98 select{font-size:14px;padding:5px 6px}\n #compare98 .band98{padding:9px 11px;gap:3px 14px}\n #compare98 .band98 h3{width:100%;font-size:16px}\n #compare98 button.row98{grid-template-columns:minmax(0,1fr) minmax(70px,35%) 10px;grid-template-areas:\"left right arrow\" \"bar bar bar\";gap:5px 6px;padding:10px}\n #compare98 .row98 b{font-size:14px}\n #compare98 .row98 .key98{grid-area:left}\n #compare98 .row98 .value98{grid-area:right}\n #compare98 .row98 .arr98{grid-area:arrow}\n #compare98 .row98 .bar98{grid-area:bar;height:7px}\n}\n@container(max-width:325px){#compare98 .filters98 label:nth-child(3){grid-column:1 / -1;order:3}#compare98 .filters98 label:nth-child(5){order:4}#compare98 .filters98 label:nth-child(4){grid-column:1/-1}#compare98 .kpis98 small{font-size:12px}}\n\n";style79.textContent+="#compare98 .quick107{margin-top:12px;padding:15px 20px;background:linear-gradient(110deg,#10354c,#104f59);color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n#compare98 .quick107 div{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}\n#compare98 .quick107 small{color:#a3eadc;font-size:13px}\n#compare98 .quick107 b{font-size:clamp(16px,2.3cqw,23px);line-height:1.4}\n#compare98 .quick107 i{font-style:normal;color:#c9e1e9;font-size:14px}\n#compare98 .quick107 button{padding:9px 16px;text-align:center;background:#ffdf9c;color:#153645;min-height:42px;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer}\n#compare98 .quick107.empty107{background:#ecf5f6;color:#40636c;font-size:14px}\n#compare91 .picker107{display:grid;grid-template-columns:1fr 2fr 1.55fr;gap:14px}\n#compare91 .picker107 label,#compare91 .diagGrid107 .title91 label{display:flex;align-items:center;gap:8px;font-weight:bold}\n#compare91 .picker107 label span{flex:none}\n#compare91 .picker107 select{width:0;min-width:0}\n#compare91 .both107{padding:8px 14px;border-radius:12px;background:#ddefeb}\n#compare91 .both107>div:first-child{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap}\n#compare91 .both107 button{margin-left:auto;padding:4px 10px;font-size:13px;min-height:34px;color:#086051;border-color:#a9d8d0}\n#compare91 .both107 .two91{margin:5px 0}\n#compare91 .both107 .two91 span{font-weight:bold}\n#compare91 .both107 .two91 p{font-weight:500;margin-top:5px}\n#compare91 .diagGrid107 .title91 small{min-width:145px}\n#compare91 .diagGrid107 .title91 select{font-size:14px;min-height:34px;padding:5px 10px}\n#compare91 .diagGrid107 .title91 h3{font-size:18px}\n#compare91 .diagGrid107 .diag107{padding:16px 18px;gap:6px}\n#compare91 .diag107>b{font-size:16px}\n#compare91 .mean107,#compare91 .track107{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;width:100%}\n#compare91 .mean107{padding-top:6px;border-top:1px solid #cfdeda;color:#214960}\n#compare91 .track107{justify-content:start}\n#compare91 .track107 b{font-size:25px;color:#103f50}\n#compare91 .track107 small{display:block;font-weight:600}\n#compare91 .track107 strong{font-size:16px;margin-left:auto;padding:6px 9px;background:white;border-radius:8px}\n#compare91 .up107{color:#006c61}\n#compare91 .down107{color:#a04e25}\n#compare91 .insufficient107{margin:10px 0 4px;font-size:17px;font-weight:700;color:#476076}\n#compare91 .evidence107{background:white;border-radius:8px;width:100%;padding:8px 11px;color:#244959;font-weight:700;overflow-wrap:anywhere}\n#compare91 .evidence107 p{font-weight:500;padding-top:4px}\n#compare91 .diagGrid107 .stem107{padding:10px 15px;background:#f1f5fc;margin-bottom:10px;border-radius:10px;overflow-wrap:anywhere}\n#compare91 .stem107 b{color:#046759;margin-right:6px}\n#compare91 .stem107 small{display:block}\n#compare91 .stem107 label{display:flex;align-items:center;gap:10px;font-weight:bold;color:#0d4053}\n#compare91 .stem107 select{width:0;min-height:34px;padding:4px 9px;font-size:14px}\n#compare91 .stem107 p,#compare91 .stem107 small{margin-top:5px}\n#compare91 .diagGrid107 .tip107{color:#204351;line-height:1.6;margin:4px 0;overflow-wrap:anywhere}\n#compare91 .diagGrid107 .ai107{border-left:3px solid #127267;padding:8px 10px;background:#fff;color:#12464e;overflow-wrap:anywhere;max-width:100%}\n#compare91 .diagGrid107 .ai107 p{margin:5px 0;line-height:1.6}\n#compare91 .diagGrid107 .ai107 p[lang=en]{color:#255997}\n#compare91 .actions107{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto}\n#compare91 .practice91 .actions107 button{min-height:38px;padding:7px 10px;font-size:13px}\n#compare91 .actions107 button:disabled{opacity:.7;cursor:wait}\n#compare91 .method107{display:block;margin-top:12px}\n#compare91 .extra107>summary{font-weight:700;cursor:pointer;color:#123d51;padding:12px 18px;background:white;border-radius:12px}\n#compare91 .extra107>section{margin-top:10px}\n@media(max-width:830px){#compare91 .picker107{grid-template-columns:1fr 1.5fr;gap:8px}#compare91 .picker107 label:nth-child(2){grid-row:2;grid-column:1/-1}}\n@media(max-width:550px){#compare91 .picker107{grid-template-columns:1fr}#compare91 .picker107 label span{width:74px}#compare91 .diagGrid107{padding:12px 8px}#compare91 .diagGrid107 .diag107{padding:12px}#compare91 .diagGrid107 .title91{padding:0 6px}#compare91 .actions107{width:100%}#compare91 .practice91 .actions107 button{flex:auto;padding:6px 9px}#compare91 .track107 b{font-size:21px}}\n@container(max-width:540px){#compare98 .quick107{padding:12px}#compare98 .quick107 button{width:100%;font-size:14px;padding:8px 10px}}\n";scope.append(style79)
-let handoff78=null,notes78=[],panel79=0,only79=false,clean79=false,compare78=[],focus78=0,checks80={},testing80=false
+let handoff78=null,notes78=[],panel79=0,only79=false,clean79=true,compare78=[],focus78=0,checks80={},testing80=false
 const labels79=['学期学情','班级对比','教师实践','数据核对','AI 自检','本课实录','教学改进']
 const b79=(k,v,cls='')=>'<button type="button" class="'+cls+'" data-report="'+esc(k)+'">'+esc(v)+'</button>'
 const border79=(text,n,info)=>'<div><small>'+esc(text)+'</small><strong>'+esc(n)+'</strong><small>'+esc(info)+'</small></div>'
@@ -2110,14 +2248,19 @@ function lessons79(list){
   const from=n?first/n:0,to=n?last/n:0
   const ids=[...new Set(data.flatMap(x=>x.lessons))].sort((a,b)=>a-b)
   const delta=+(to.toFixed(1))-+(from.toFixed(1))
-  const detail=n?'<span class="delta97 '+(delta<0?'down97':delta===0?'same97':'')+'">'+(delta===0?'首末持平':(delta>0?'提高 ':'下降 ')+Math.abs(delta).toFixed(1)+' 分')+'</span><div class="move79"><span>首次</span>'+scale79(from,from.toFixed(1))+'<span>末次</span>'+scale79(to,to.toFixed(1))+'</div><div class="end79">上升 '+score('up')+'　持平 '+score('same')+'　下降 '+score('down')+'</div>':'<p class="empty79">'+(total('attempts')?'已有练习，暂无可比的重复作答':'暂无本项练习记录')+'</p>'
+  const detail=n>=5?'<span class="delta97 '+(delta<0?'down97':delta===0?'same97':'')+'">'+(delta===0?'首末持平':(delta>0?'提高 ':'下降 ')+Math.abs(delta).toFixed(1)+' 分')+'</span><div class="move79"><span>首次</span>'+scale79(from,from.toFixed(1))+'<span>末次</span>'+scale79(to,to.toFixed(1))+'</div><div class="end79">上升 '+score('up')+'　持平 '+score('same')+'　下降 '+score('down')+'</div>':'<p class="empty79">'+(n?'有效配对不足 5 组，暂不比较均分。':total('attempts')?'暂无可比的重复作答。':'暂无本项练习记录')+'</p>'
   return '<article><div class="between"><h3>'+name+'</h3><small>'+fmt(total('attempts'))+' 次提交</small></div><small>'+(ids.length?'第 '+ids.join('、')+' 课':'暂无对应课次')+'</small>'+detail+'<small>配对 '+n+' 组'+(clean79?' · 已滤除待核标记':' · 含待核 '+total('pending')+' 组')+'</small></article>'
  }).join('')
  return '<div class="top79"><div>'+heading79('本学期练习情况',only79?one:'当前账号可见班级 · 所有已有记录的课次')+'</div>'+b79('scope',only79?'查看全部班级':'只看 '+one)+'</div>'+
  '<div class="stat79">'+border79('已记录课次',days.length+' 课',only79?'当前班级':list.length+' 个班有记录')+border79('练习提交',fmt(all-sum('survey'))+' 次','另有 '+sum('survey')+' 份问卷')+border79('技能练习',fmt(all-sum('survey')-sum('unknown'))+' 次','另有 '+sum('unknown')+' 次综合或未分类')+'</div>'+
  volumes97(set)+
- '<div class="top79"><div>'+heading79('六项能力 · 同任务首末次均分','按百分制统计。每组按同班、同名、同课、同任务配对。')+'</div>'+b79('filter',clean79?'恢复含待核的配对':'配对排除身份待核')+'</div>'+
+ '<div class="top79"><div>'+heading79('六项能力 · 同任务首末次均分','按百分制统计。同班、同名、同课、同任务配对，满 5 组显示均分。')+'</div>'+b79('filter',clean79?'已排除待核 · 点击纳入':'含待核 · 点击排除')+'</div>'+
  '<div class="tiles79">'+skills+'</div><p class="ex79">配对要求有同一会话或已核实的同一档案，首末均有有效分数。同文分差组、海报正文未改的重复提交不参与分数比较。提交次数保留全部记录，均分变化仅描述重复练习情况。</p>'
+}
+function sample125(x){
+ if(!x)return '暂无共同任务'
+ if(x.min<5)return '计分不足 5 组'
+ return x.paired>=5?'各 ≥'+x.paired+' 组配对':'可比均分 · 配对不足'
 }
 function pair117(names,bins,n,task,wanted,peer){
  const key=x=>JSON.stringify([+x.l,x.kind,x.a,x.title])
@@ -2137,12 +2280,13 @@ function pair117(names,bins,n,task,wanted,peer){
      const y=sets.get(c).get(k)
      if(!y)continue
      const min=Math.min(samples(x),samples(y))
-     shared.push({k,l:+x.l,min,gap:Math.abs(samples(x)-samples(y)),title:x.title||x.a})
+     const paired=Math.min(x.pair56?.n||0,y.pair56?.n||0)
+     shared.push({k,l:+x.l,min,paired,gap:Math.abs(samples(x)-samples(y)),title:x.title||x.a})
    }
-   shared.sort((x,y)=>Number(y.min>=5)-Number(x.min>=5)||y.l-x.l||y.min-x.min||x.gap-y.gap||collate(x.k,y.k))
+   shared.sort((x,y)=>Number(y.min>=5)-Number(x.min>=5)||Number(y.paired>=5)-Number(x.paired>=5)||y.l-x.l||y.min-x.min||x.gap-y.gap||collate(x.k,y.k))
    return {c,matched:shared.length,valid:shared.filter(x=>x.min>=5).length,best:shared[0]}
  })
- peers.sort((x,y)=>y.valid-x.valid||y.matched-x.matched||
+ peers.sort((x,y)=>Number(y.best?.paired>=5)-Number(x.best?.paired>=5)||y.valid-x.valid||y.matched-x.matched||
    (x.best?.gap??0)-(y.best?.gap??0)||(y.best?.min??0)-(x.best?.min??0)||
    sets.get(y.c).size-sets.get(x.c).size||collate(x.c,y.c))
  const b=peers.find(x=>x.c===peer)||peers[0]
@@ -2209,7 +2353,7 @@ function comparisonRows98(directory,bins,filter){
  return {teachers,colleges,groups,active,peak,total,size:chosen.size,options:[...available]}
 }
 function compare79(){
- const rows=directoryRows98(),all=db.bins||[],f=filter98
+ const rows=directoryRows98(),all=comparison125(),f=filter98
  const m=comparisonRows98(rows,all,f)
  const course=new Map(window.yqAtlas?.units95?.().map(x=>[x.lesson,x.short])||[])
  const days=[...new Set([...Array.from({length:16},(_,i)=>i+1),...all.map(t=>+t.l).filter(v=>v>0)])].sort((a,b)=>a-b)
@@ -2231,9 +2375,9 @@ function compare79(){
    if(!m.size)return ''
    if(m.size<2)return '<div class="quick107 empty107">当前范围内只有一个班。请调整教师或学院筛选后再对比。</div>'
    const {a,b,best,peers,candidates}=chosen117
-   const optionsB117=[['','自动匹配同课班级'],...peers.map(x=>[x.c,x.c+(x.matched?' · '+x.matched+' 项共同任务':' · 暂无共同任务')])]
+   const optionsB117=[['','自动匹配同课班级'],...peers.map(x=>[x.c,x.c+' · '+sample125(x.best)])]
    const picker=(id,values,selected)=>'<label style="display:grid;gap:4px;min-width:0;flex:1 1 195px"><small>'+id+' 班</small><select data-pair117="'+id+'" aria-label="诊断 '+id+' 班" style="width:100%;min-width:0;max-width:100%;color:#10354c;background:white;font-size:15px;padding:9px;border-radius:9px;border:0">'+opts(values,selected)+'</select></label>'
-   const scope=best?lesson(best.l)+' · '+best.title:'暂无共同提交，可查同课自测'
+   const scope=best?lesson(best.l)+' · '+best.title+'　'+sample125(best):'暂无共同提交，可查同课自测'
    return '<div class="quick107">'+picker('A',candidates.map(c=>[c,c]),a)+picker('B',optionsB117,f.b117===b?b:'')+'<div style="flex:1 1 210px"><small>'+esc(scope)+'</small><button data-compare91 data-classpair98="'+esc(a)+'" data-peer107="'+esc(b)+'" data-lessonpair98="'+(f.lesson||best?.l||+l)+'" data-taskpair98="'+esc(f.task||best?.k||'')+'">'+(best?'对比两班学情 →':'查看知识点自测 →')+'</button></div></div>'
   }
 
@@ -2245,7 +2389,7 @@ function compare79(){
    (f.lesson&&m.options.length?pick('task','本课任务',[['','全部任务'],...m.options],f.task):'')+'</div>'
  const summary='<div class="kpis98" role="status"><div><span>练习提交</span><strong>'+fmt(m.total)+'<small> 次</small></strong></div><div><span>有提交班级</span><strong>'+m.active+'<small> / '+m.size+' 班</small></strong></div><div><span>暂无提交</span><strong>'+(m.size-m.active)+'<small> 班</small></strong></div></div>'
  const cap='<div class="caption98"><b>'+esc(f.lesson?lesson(f.lesson):'全学期')+(f.group==='all'?' · 班级明细':' · 按'+groupTitle+'分组')+'</b><span>点班级查看两班诊断 →</span></div>'+
- '<p class="ex79">'+(f.group==='teacher'?'有符合筛选条件的提交记录的教师组在前，组内按班级提交次数排序。':'')+'按已归课记录统计，含复练和身份待核记录。'+(f.task?'同一任务按同班同名取末次成绩，计分不足 5 组不显示均分。':'班级人数和任务安排会影响提交次数。')+'</p>'
+ '<p class="ex79">'+(f.group==='teacher'?'有符合筛选条件的提交记录的教师组在前，组内按班级提交次数排序。':'')+'按已归课记录统计，含复练和身份待核记录。'+(f.task?'末次均分排除待核及异常记录，至少 5 组才显示。':'班级人数和任务安排会影响提交次数。')+'</p>'
  const charts=m.groups.length?m.groups.map(section).join(''):'<p class="none98">当前筛选下没有班级。请调整筛选条件。</p>'
  const isPoster99=!!f.task&&all.some(r=>r.a==='campus-open-day-writing'&&JSON.stringify([+r.l,r.kind,r.a,r.title])===f.task)
  const poster=isPoster99?posterReport98(m.groups):''
@@ -2440,7 +2584,7 @@ function draw79(){
  if(panel79===4&&testing80){block80(true);$('#state80').textContent='正在检测，请稍候…'}
 }
 async function center(t){
- app.innerHTML='<div class="work79"><header><div><small>柳铁 · 公共英语 Ⅰ</small><h1>教学成效</h1></div><div><small>'+esc(db.sync||'')+'</small>　'+b79('sync','同步学情')+'</div></header><div id="rail79"></div><section id="panel79"></section></div>'
+ app.innerHTML='<div class="work79"><header><div><small>柳铁 · 公共英语 Ⅰ　/　'+esc(end125())+'</small><h1>教学成效</h1></div><div><small>'+esc(db.sync||'')+'</small>　'+b79('sync','同步学情')+'</div></header><div id="rail79"></div><section id="panel79"></section></div>'
  draw79()
  if(panel79===4){
   try{const h=await call('history80');if(t===sequence&&!testing80&&panel79===4){checks80=h;draw79()}}
@@ -2745,7 +2889,7 @@ scope.addEventListener('click',async e=>{
    if(tab===14){statusCache100.clear();updatePhase100()}
     const note=$('#syncNote')||$('#sync89')
     if(note)note.setAttribute('aria-live','polite')
-    try{await syncDesk();if(tab===14){paint114();if(!aggregateOk116(db.aggregate116)){lastPull100=0;loadTotals100()}updatePhase100()}if(tab===6)dashboard();if(tab===10||tab===1)await show(tab);toast('已同步云端学情。')}
+    const view125=sequence;try{await syncDesk();if(view125!==sequence)return;if(tab===14){paint114();if(!aggregateOk116(db.aggregate116)){lastPull100=0;loadTotals100()}updatePhase100()}if(tab===6)dashboard();if(tab===10||tab===1)await show(tab);toast('已核对云端学情。')}
     catch(e){if(note)note.textContent=(db.sync||'')+' · 同步未完成，保留上次统计。';throw e}
   }else if(target.startsWith('analysis:')){
     const box=b.nextElementSibling
@@ -2854,7 +2998,7 @@ function training(start){
  el.onclose=()=>{el.remove();try{localStorage.setItem(guideKey(),'yes')}catch{}if(tab===6)dashboard()}
  el.showModal();display()
 }
-scope.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b){if(trialHome115()&&tab===14){showGuide115(1,true);return}training(+b.dataset.tour)}})
+scope.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b){if(guideStaff125()&&tab===14){showGuide115(step115||resume125,true);return}training(+b.dataset.tour)}})
 const time38=t=>Number.isFinite(t)?new Date(t+28800000).toISOString().slice(5,16).replace('T',' '):'未记录时间'
 async function evidence(t){
  const d=await call('center',{...teachCtx(),single:true})

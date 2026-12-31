@@ -128,12 +128,31 @@ window.addEventListener('pagehide',carry100)
 
 
 // Trial state lives in this tab only. No production storage is read or overwritten.
+function practiceMemory125(seed){
+ const valid=k=>/^yz\.eng\.practice125\.[a-f0-9]{32}\.([a-f0-9]{32}|p[a-f0-9]{24})$/.test(k)
+ const m=memory(seed)
+ const set=m.setItem,remove=m.removeItem
+ for(const [k,v] of Object.entries(saved.retry125||{}))if(valid(k)&&typeof v==='string')set(k,v)
+ function persist(k,v){
+  if(!valid(k))return
+  const account=JSON.parse(store.getItem(sessionKey)||'null')
+  if(exiting||!account||account.token!==token||account.expiresAt<=Date.now())return
+  const retry=account.retry125||{}
+  if(v===null)delete retry[k]
+  else retry[k]=String(v)
+  account.retry125=retry
+  store.setItem(sessionKey,JSON.stringify(account))
+ }
+ m.setItem=(k,v)=>{set(k,v);persist(k,v)}
+ m.removeItem=k=>{remove(k);persist(k,null)}
+ return m
+}
 function memory(seed){
  const map=new Map(Object.entries(seed))
  return {getItem:k=>map.get(String(k))??null,setItem:(k,v)=>map.set(String(k),String(v)),removeItem:k=>map.delete(String(k)),key:i=>[...map.keys()][i]??null,get length(){return map.size},clear:()=>map.clear()}
 }
 const seed=current===home?{[teacherKey]:JSON.stringify({teacherToken:token,wordToken:token,code:'test',name:'test',expiresAt:saved.expiresAt})}:{'july.archive.student-session.v1':token,'july.course.identity.v1':JSON.stringify({token,expiresAt:saved.expiresAt,className:session100.c,name:session100.name})}
-try{Object.defineProperties(window,{localStorage:{value:memory(seed)},sessionStorage:{value:memory({'english.lesson.selection.test':JSON.stringify(session100.l?{v117:true,c:session100.c,l:session100.l}:null),'yingqi.intro92.teacher':'1','yingqi.intro92.student':'1'})}})}catch{finish();return}
+try{Object.defineProperties(window,{localStorage:{value:memory(seed)},sessionStorage:{value:practiceMemory125({'english.lesson.selection.test':JSON.stringify(session100.l?{v117:true,c:session100.c,l:session100.l}:null),'yingqi.intro92.teacher':'1','yingqi.intro92.student':'1'})}})}catch{finish();return}
 window.fetch=async (input,init={})=>{
  const url=new URL(input.url||input,location.href)
  const method=(init.method||input.method||'GET').toUpperCase()
@@ -349,7 +368,7 @@ window.yqGrowth=function(el,progress,student,request){
  run('start')
 }
 
-})()</script><script defer data-role="student" src="/july-speaking-lab/yingqi/atlas-v1.js?v=117.1"></script><style>#root>main .archive-rail-heading h1,.yqGrowth .pathHeader h2{font:720 clamp(25px,2.4vw,34px)/1.32 "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:.025em;color:white}
+})()</script><script defer data-role="student" src="/july-speaking-lab/yingqi/atlas-v1.js?v=125.1"></script><style>#root>main .archive-rail-heading h1,.yqGrowth .pathHeader h2{font:720 clamp(25px,2.4vw,34px)/1.32 "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:.025em;color:white}
 #root>main .archive-rail-story,.yqGrowth .pathHeader{background:linear-gradient(120deg,#09243c,#104561 75%,#125953);border:0;color:white}
 #root>main .archive-rail-story .archive-rail-heading :is(span,p,b),#root>main .archive-rail-story .archive-rail-heading>div,.yqGrowth .pathHeader p{color:#e2f0f2}
 #root>main .archive-rail-ticket,.yqGrowth>section{border:1px solid #d7e4e9;border-radius:22px;box-shadow:0 12px 36px #09243d0b}

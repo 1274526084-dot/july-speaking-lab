@@ -1309,7 +1309,7 @@ async function updateInbox(force=false){
   if(!changed)return paintClock114()
   if(r.notice&&r.notice.id!==data.notice?.id)msg='收到新的班级任务，点「消息」查看。'
   else if(!r.notice&&data.notice)msg='班级任务已撤回。'
-  if(trailMsg93&&data.trails93?.some(row=>row.local))r.trails93=[...data.trails93.filter(row=>row.local),...(r.trails93||[])].slice(0,100)
+  merge125(r)
   data=r;full(true)
  }).catch(()=>{
   if(!valid())return
@@ -1330,17 +1330,17 @@ async function trainingReport114(force=false){
  try{
   const fresh=await call({mode:'report'})
   if(!valid())return
-  let stats
+  let stats,decks125
   if(work==='report'&&snapshot93?.c===c&&snapshot93.token===token){
    const r=await call({mode:'trainingReport93'})
    if(!valid())return
-   stats=r.stats
+   stats=r.stats;decks125=r.decks||[]
   }
   synced89=clock89(Date.now())+' 已同步';net89=''
   if(work==='report'){
    if(shadow.activeElement?.matches('textarea,input,select,[contenteditable=true]'))return
-   const changed=JSON.stringify(data)!==JSON.stringify(fresh)||!!stats&&JSON.stringify(stats)!==JSON.stringify(snapshot93.rows)
-   if(stats)snapshot93.rows=stats
+   const changed=JSON.stringify(data)!==JSON.stringify(fresh)||!!stats&&JSON.stringify([stats,decks125])!==JSON.stringify([snapshot93.rows,snapshot93.decks])
+   if(stats){snapshot93.rows=stats;snapshot93.decks=decks125}
    data=fresh
    if(changed)full(true);else paintClock114()
   }else{
@@ -1416,6 +1416,7 @@ function full(keep=false){if(tab!=='exam93')stopExam93();
  (info&&!(['news96','home'].includes(tab)&&info.startsWith('体验模式'))?'<div class="info">'+esc(info)+''+'</div>':'')+(msg?'<div class="notice" role="status">'+esc(msg)+'</div>':'')+
  (busy==='home'?'<div class="box loading">正在读取学习档案…</div>':show())+
  '<footer>柳州铁道职业技术学院　·　公共英语教学团队　 /　AI 仿真配图 · 模拟实训，非真实运营通知</footer></div>'
+ paint125()
  if(teacher&&job111){
   for(const n of app.querySelectorAll('.main :is(button,input,select,textarea):not([data-j="pause111"])'))n.disabled=true
  }
@@ -1440,7 +1441,7 @@ function leave(){
  run116=null
  if(!teacher&&!openProfile116&&!homeAfterSheet97)focusLesson116=null
  keep111();reset111();silence96();stopExam93();examState93=null
- if(teacher&&lesson89)flush93(versions93.get(lesson89));stopVoice93();finish93(true);lessonRead93=phon93=null;trailMsg93='';stash92();window.railSounds92?.quiet(false);closeDeck91()
+ if(teacher&&lesson89)flush93(versions93.get(lesson89));stopVoice93();finish93(true);lessonRead93=phon93=null;trailMsg93='';reset125();stash92();window.railSounds92?.quiet(false);closeDeck91()
  courseSummary89=null;personal89='';opened88=false;host.style.display='none';app.innerHTML='';qid++;busy='';msg='';quiz=round=review=pending=null
  pull89++;courseReq114=training114=null;lastTraining114=lastCourse114=0
  recheck114=unread114=coursePending114=studio114=false
@@ -1466,13 +1467,13 @@ async function load(first){
  if(token!==identity()){ed96=choose96();focusLesson116=null;courseSummary89=null;personal89=''}
  const reload111=teacher&&!!initial89?.resume92;const epoch=++qid;idea=(initial89?.brief91||'').replace(/姓名/g,'称呼')
  token=identity();c=teacher?teacherAPI.read().c:''
- data=empty();info='';msg='';auth=false;busy='home';tab='home';quiz=round=review=pending=null
+ reset125();data=empty();info='';msg='';auth=false;busy='home';tab='home';quiz=round=review=pending=null
  full()
  if(token){
  try{
  const r=await call({mode:teacher?'report':'home'})
  if(epoch!==qid||identity()!==token)return
- data=r;auth=true;lastTraining114=Date.now();synced89=clock89(Date.now())+' 已同步';net89='';if(!teacher){course89();restore100()}
+ data=r;auth=true;if(!teacher)restore125();lastTraining114=Date.now();synced89=clock89(Date.now())+' 已同步';net89='';if(!teacher){course89();restore100()}
  }catch(e){if(epoch!==qid)return;info=teacher?warn(e):(e.status===401?'请先在学习档案确认身份。':'云端暂时未连接。')+' 现在为体验模式，仅本页保留。'}
  }
  if(epoch!==qid)return
@@ -1854,25 +1855,154 @@ function capture93(op,line,started){
  })
 }
 window.addEventListener('pagehide',()=>{stopVoice93();finish93(true)})
-async function track93(kind,title,score){
+function same125(a,b){
+ if(!a||!b||a.kind!==b.kind)return false
+ if(a.deckId||b.deckId)return !!a.deckId&&a.deckId===b.deckId&&a.rev===b.rev&&a.point===b.point&&a.lesson===b.lesson
+ // Unversioned course rows previously saved by title alone cannot establish deck equivalence.
+ if(a.kind==='course'&&!a.program125)return false
+ return a.program125===b.program125&&a.title===b.title
+}
+let queue125=null
+function reset125(){
+ if(queue125)clearTimeout(queue125.timer)
+ queue125=null;trailMsg93=''
+}
+const active125=q=>q&&queue125===q&&opened88&&!teacher&&auth&&q.epoch===qid&&identity()===token&&data.owner125===q.owner
+const ref125=r=>r.mode==='track93'?r.attempt125:r.id
+function restore125(){
+ const owner=data.owner125
+ const q=queue125={owner,epoch:qid,rows:[],busy:null,error:'',timer:0,delay:4000}
+ // Each attempt has its own key to avoid a second tab overwriting unsent work.
+ if(!/^[a-f0-9]{32}$/.test(owner))return
+ q.prefix='yz.eng.practice125.'+owner+'.'
+ try{
+  q.store=window.isTrial99?sessionStorage:localStorage
+  const keys=typeof q.store.key==='function'?Array.from({length:q.store.length},(_,i)=>q.store.key(i)):Object.keys(q.store)
+  for(const k of keys.filter(k=>k?.startsWith(q.prefix))){
+   try{
+    const item=JSON.parse(q.store.getItem(k)),r=item.req
+    if(item.at<Date.now()-30*86400000){q.store.removeItem(k);continue}
+    if(!Number.isFinite(item.at)||!['finish','track93'].includes(r.mode)||r.owner125!==owner||q.prefix+ref125(r)!==k)continue
+    if(r.mode==='track93'&&(!/^[a-f0-9]{32}$/.test(r.attempt125)||typeof r.title!=='string'||!Number.isInteger(r.score)))continue
+    if(r.mode==='finish'&&!/^p[a-f0-9]{24}$/.test(r.id))continue
+    q.rows.push(item)
+   }catch{}
+  }
+ }catch{}
+ q.rows.sort((a,b)=>a.at-b.at)
+ merge125(data)
+ if(q.rows.length)setTimeout(()=>flush125(q),0)
+}
+function merge125(obj){
+ const q=queue125
+ if(!active125(q))return
+ const confirmed=(obj.trails93||[]).filter(x=>!x.local)
+ const pending=q.rows.filter(x=>x.req.mode==='track93'&&!confirmed.some(r=>r.attempt125===x.req.attempt125))
+ obj.trails93=[...pending.slice().reverse().map(x=>({...x.req,local:true,at:x.at})),...confirmed]
+}
+function paint125(){
+ const q=queue125
+ const bar=app.querySelector('#pending125')
+ if(!active125(q)||!q.rows.length){bar?.remove();return}
+ const node=bar||document.createElement('div')
+ node.id='pending125';node.className='notice';node.setAttribute('role','status')
+ const scratch=q.rows.some(r=>r.scratch)
+ const pending=q.rows.length+' 条练习'+(q.busy?'正在同步。':'待同步。')
+ node.innerHTML='<b>'+pending+'</b> '+esc(q.error||'')+(scratch?' 本机存储不可用，请保持当前页面。':q.busy?'':' 已暂存本机。')+
+ (q.busy?'':' <button class="light" type="button" data-retry125>重新同步</button>')
+ if(!bar)app.querySelector('.main')?.prepend(node)
+}
+function send125(req){
+ const q=queue125
+ if(!active125(q))return Promise.resolve(false)
+ req.owner125=q.owner
+ const key=ref125(req)
+ if(!q.rows.some(x=>ref125(x.req)===key)){
+  const row={req,at:Date.now()}
+  try{q.store.setItem(q.prefix+key,JSON.stringify(row))}catch{row.scratch=true}
+  q.rows.push(row);merge125(data)
+ }
+ return flush125(q).then(()=>active125(q)&&!q.rows.some(x=>ref125(x.req)===key))
+}
+function flush125(q){
+ if(!active125(q)||!q.rows.length)return Promise.resolve()
+ if(q.busy)return q.busy
+ clearTimeout(q.timer)
+ q.error=''
+ q.busy=Promise.resolve().then(async()=>{
+  const sent=new Set()
+  while(q.rows.some(x=>!sent.has(x))){
+   const row=q.rows.find(x=>!sent.has(x))
+   sent.add(row)
+   if(!active125(q))return
+   const {req}=row,key=ref125(req)
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),13500)
+   try{
+    if(navigator.onLine===false)throw Error()
+    const payload=await call(req,ctrl)
+    if(!active125(q))return
+    if(req.mode==='track93'){
+     if(!Array.isArray(payload.trails93)||payload.accepted125!==key)throw Error()
+     data.trails93=payload.trails93
+     if(req.deckId&&q.lastDeck===key&&tab==='growth'&&msg.startsWith('已完成 · 答对 ')&&!msg.includes('已保存'))msg+='已保存至自主练习。'
+    }else{
+     if(payload.owner125!==q.owner||!payload.logs||!payload.days)throw Error()
+     data=payload
+     if(pending?.id===key)pending=null
+    }
+    q.rows.splice(q.rows.indexOf(row),1)
+    try{q.store.removeItem(q.prefix+key)}catch{}
+    q.delay=4000
+    merge125(data);tell114('practice')
+   }catch(e){
+    if(!active125(q))return
+    if(e.status===400||e.status===404||e.status===409){
+     q.error=warn(e)
+     if(e.status===409&&/内容已更新/.test(e.message))q.again=true
+     continue
+    }
+    q.error=e.status===401||e.status===403?'请重新确认学习身份。':'请检查网络，恢复后将自动重试。'
+    q.again=e.status!==401&&e.status!==403
+    break
+   }finally{clearTimeout(timer)}
+  }
+ }).finally(()=>{
+  q.busy=null
+  if(!active125(q))return
+  trailMsg93=q.rows.length?'有练习待同步。':''
+  if(q.rows.length&&(q.again||!q.error)){
+   q.timer=setTimeout(()=>flush125(q),q.error?q.delay:0)
+   q.delay=Math.min(90000,q.delay*2)
+  }
+  q.again=false
+  if(tab==='practice116'&&run116&&!run116.again&&run116.status&&auth){
+   run116.status=trailMsg93||'已记录在个人档案的自主练习中。'
+   const node=app.querySelector('.finish116 [role=status]')
+   if(node)node.textContent=run116.status
+  }
+  if(tab==='growth'||tab==='done'&&quiz&&!busy)full(true)
+  else paint125()
+ })
+ paint125()
+ return q.busy
+}
+app.addEventListener('click',e=>{if(e.target.closest('[data-retry125]'))flush125(queue125)})
+window.addEventListener('online',()=>flush125(queue125))
+async function track93(kind,title,score,extra={}){
  if(teacher||!Number.isFinite(score))return
  const record={kind,title:title.slice(0,54),score:Math.max(0,Math.min(100,Math.round(score)))}
- const sess=qid
  if(!auth){data.trails93=[{...record,at:Date.now()},...(data.trails93||[])].slice(0,100);return}
- try{
-  const reply=await call({mode:'track93',...record})
-  if(sess!==qid||identity()!==token)return
-  if(!Array.isArray(reply.trails93))throw Error()
-  data.trails93=reply.trails93;trailMsg93='';tell114('practice')
- }catch{if(qid!==sess)return;trailMsg93='本次记录未同步，请检查网络。';data.trails93=[{...record,at:Date.now(),local:true},...(data.trails93||[])]}
- if(tab==='growth')full(true)
- else if(trailMsg93){const p=document.createElement('p');p.className='notice';p.textContent=trailMsg93;app.querySelector('footer')?.before(p)}
+ if(identity()!==token)return
+ const attempt125=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
+ if(queue125)queue125.lastDeck=extra.deckId?attempt125:''
+ return send125({mode:'track93',...record,...extra,attempt125})
 }
+
 function trailView93(){
  const list=data.trails93||[]
  if(!list.length)return ''
  const row=(x,i)=>{
-  const last=list.slice(i+1).find(y=>x.kind===y.kind&&x.title===y.title)
+  const last=list.slice(i+1).find(y=>same125(x,y))
   const diff=last&&x.score-last.score
   return '<div class="trailLine93"><div><b>'+esc(x.title)+'</b><small>'+esc(new Date(x.at).toLocaleDateString())+(x.local?' · 待同步':'')+'</small></div><progress value="'+x.score+'" max="100"></progress><strong>'+x.score+' 分</strong><span>'+(last?(diff>0?'↑ '+diff:diff<0?'↓ '+(-diff):'持平'):'首次')+'</span></div>'
  }
@@ -1959,7 +2089,7 @@ function savedShelf100(){
  return '<section class="box"><div class="between"><div><small>LESSON LIBRARY</small><h2>'+esc(teacher&&menu93==='mine'?'我的课件':teacher?c+' · 班级课件':'本班课件')+'</h2></div><div class="buttons">'+shelfMenu93()+button('list93:'+menu93,'刷新','light')+(!teacher?button('home','回到实训','link'):'')+'</div></div>'+
  (!auth?'<p>请先在学习档案中确认班级与身份，再查看本班课件。</p>':!rows?'<p role="status">正在读取课件…</p>':!rows.length&&window.isTrial99&&menu93==='class'?'<p>班级共享课件会优先显示在这里。可先使用下方的学期示范课。</p>':!rows.length?'<p>'+(teacher?menu93==='mine'?'个人库暂无保存的课件。'+button('examples97','从 16 套学期示范课开始 →','primary'):'在课件编辑器里点「共享至本班」，学生就能查阅和练习。':'老师还没有共享课件。')+'</p>':rows.map((r,i)=>{
  let k=shelfPage93*8+i
- return '<div class="rowbook93"><div><small>'+caption94(bank[r.point])+'　·　'+(r.values?'课程思政':'英语知识')+'　·　'+r.mins+' 分钟 / '+r.pages+' 页　·　'+r.checks+' 题</small><h3>'+esc(r.title)+'</h3><small>'+esc(new Date(r.stamp).toLocaleString('zh-CN',{hour12:false}))+'</small></div><div class="buttons">'+button('read93:'+k,teacher?'打开备课 →':'查阅与练习 →','primary')+(teacher?(openRemove93===r.id?button('remove93:'+k,menu93==='class'?'确认从本班移除':'确认删除','remove93')+button('cancel93','取消','link'):button('del93:'+k,'删除','link')):'')+'</div></div>'
+ return '<div class="rowbook93"><div><small>'+(r.follow125?'课后巩固 · ':'')+caption94(bank[r.point])+' · v'+r.rev+'　·　'+(r.values?'课程思政':'英语知识')+'　·　'+r.mins+' 分钟 / '+r.pages+' 页　·　'+r.checks+' 题</small><h3>'+esc(r.title)+'</h3><small>'+esc(new Date(r.stamp).toLocaleString('zh-CN',{hour12:false}))+'</small></div><div class="buttons">'+button('read93:'+k,teacher?'打开备课 →':'查阅与练习 →','primary')+(teacher?(openRemove93===r.id?button('remove93:'+k,menu93==='class'?'确认从本班移除':'确认删除','remove93')+button('cancel93','取消','link'):button('del93:'+k,'删除','link')):'')+'</div></div>'
  }).join(''))+'<div class="buttons">'+(shelfPage93?button('back93','上一页','light'):'')+(shelfRows93?.length>(shelfPage93+1)*8?button('more93','下一页','light'):'')+'</div></section>'
 }
 async function fetchBook93(r,del){
@@ -2014,8 +2144,14 @@ async function bookAction93(a,k,i){
   if(i>0&&r.slides[r.i].q&&!r.answers[r.i])return
   if(i>0&&r.i+1===r.pages){
    const marks=Object.values(r.answers),n=marks.filter(a=>a.key===a.choice).length
-   if(marks.length&&!r.done){r.done=true;track93('course',r.title.slice(0,50),Math.round(n*100/marks.length))}
-   msg=marks.length?'已完成 · 答对 '+n+' / '+marks.length+' 题，计入自主练习。':'已读完这份课件。'
+msg=marks.length?'已完成 · 答对 '+n+' / '+marks.length+' 题。':'已读完这份课件。'
+   if(marks.length&&!r.done){
+    r.done=true
+    const reference=r.sample100?{program125:'sample-'+bank[r.point]?.lesson}:{deckId:r.id,point:r.point,lesson:bank[r.point]?.lesson,rev:r.rev,choices:r.slides.flatMap((s,j)=>s.q?[r.answers[j]?.choice]:[])}
+    if(!auth)msg+='体验练习只保留在本页。'
+    track93('course',r.title.slice(0,50),Math.round(n*100/marks.length),reference)
+   }
+
    tab='growth';full();return
   }
   r.i=Math.max(0,r.i+i);msg='';full()
@@ -2029,16 +2165,26 @@ const follow93={
  sounds:['音标跟读','从两组易混音热身，听辨后分组跟读，用一个新短句复测。'],
  call:['职场电话','先听一通来电，提取来意，分角色复述需求并确认下一步。']
 }
+function deckList125(rows){
+ if(!Array.isArray(rows)||!rows.length)return ''
+ return '<details class="box" open><summary>班级库 · 按课件版本查看练习</summary>'+rows.map(x=>{
+  const title='第 '+x.lesson+' 课 · '+(bank[x.point]?.name||'课堂练习')
+  const label=x.published?'当前版':'历史版'
+  const hint=x.avg!=null?'最近一次均分 '+x.avg+' 分':'不足 5 人，暂不显示均分'
+  const progress=x.improved!=null?'　提高 '+x.improved+'　持平 '+x.same+'　下降 '+x.down+'（配对 '+x.paired+' 人）':''
+  return '<div class="rowbook93"><div><small>'+esc(title)+'　·　v'+x.rev+' '+label+'　·　编号 '+esc(x.deckId.slice(-6))+'</small><h3>'+esc(x.title)+'</h3><b>'+x.active+' 人　'+x.count+' 次练习</b><p>'+hint+progress+'</p></div></div>'
+ }).join('')+'<small>近 30 天本人发布的课件。按课件、版本和知识点分别统计，首末次变化至少 5 人配对才显示。</small></details>'
+}
 function panelTeacher93(){
  const rows=snapshot93?.c===c&&snapshot93?.token===token?snapshot93.rows:null
  return '<section class="box"><div class="between"><div><small>近 30 天　/　课后自主练习</small><h3>'+esc(c)+'</h3></div>'+button('classReport93',rows?'刷新':'查看自主练习','light')+'</div>'+
- (rows?rows.map((x,i)=>'<div class="rowbook93"><div><b>'+follow93[x.kind][0]+'　'+x.active+' 人 / '+x.count+' 次</b><p>'+(x.avg!=null?'最近一次均分 '+x.avg+' 分　':'')+(x.improved!=null?'同项首末次提分 '+x.improved+' / '+x.paired+' 人':'')+'</p>'+(x.count?'<small>'+follow93[x.kind][1]+'</small>':'')+'</div>'+(x.count?button('planFrom93:'+i,'带入备课 →','light'):'')+'</div>').join('')+'<small>每人最近 160 条内统计。均分、同项提分各至少 5 人才展示。自测仅供备课参考。</small>':'')+'</section>'
+ (rows?deckList125(snapshot93.decks)+rows.map((x,i)=>'<div class="rowbook93"><div><b>'+follow93[x.kind][0]+'　'+x.active+' 人 / '+x.count+' 次</b><p>'+(x.avg!=null?'最近一次均分 '+x.avg+' 分　':'')+(x.improved!=null?'同项首末次提分 '+x.improved+' / '+x.paired+' 人':'')+'</p>'+(x.count?'<small>'+follow93[x.kind][1]+'</small>':'')+'</div>'+(x.count?button('planFrom93:'+i,'带入备课 →','light'):'')+'</div>').join('')+'<small>每人最近 160 条内统计。均分、同项提分各至少 5 人才展示。自测仅供备课参考。</small>':'')+'</section>'
 }
 async function reportNav93(a,i){
  if(!teacher||!auth||work!=='report')return
  if(a==='classReport93'){
   const sess=qid
-  try{const r=await call({mode:'trainingReport93'});if(sess!==qid||identity()!==token)return;snapshot93={c,token,rows:r.stats};msg=''}catch(e){msg=warn(e)}
+  try{const r=await call({mode:'trainingReport93'});if(sess!==qid||identity()!==token)return;snapshot93={c,token,rows:r.stats,decks:r.decks||[]};msg=''}catch(e){msg=warn(e)}
   if(work==='report')full(true);return
  }
  const r=snapshot93.rows[i]
@@ -2594,7 +2740,7 @@ function finishRun116(r){
  if(!auth){r.status='体验记录仅在本次学习中可见。'}
  else r.status='正在保存到自主练习…'
  const score=100*r.rows.filter(x=>x.ok).length/r.picked.length
- track93('course','第'+r.n+'课 · AI 巩固练习',score).then(()=>{
+ track93('course','第'+r.n+'课 · AI 巩固练习',score,{program125:'drill-'+r.n}).then(()=>{
   if(run116!==r||r.session!==qid||r.student!==identity()||!auth)return
   r.status=trailMsg93||'已记录在个人档案的自主练习中。'
   const target=app.querySelector('.finish116 [role=status]')
@@ -2769,13 +2915,15 @@ async function finish(){
  const {id,start,zone,route,type,setId,choices}=x
  msg='';tab='done'
  if(!auth){localFinish(x);full();return}
- busy='saving';full()
- try{
- const r=await call({mode:'finish',id,start,zone,route,type,setId,choices})
+busy='saving';full()
+ const ok=await send125({mode:'finish',id,start,zone,route,type,setId,choices})
  if(epoch!==qid||identity()!==token)return
- data=r;busy='';pending=null;tell114('practice');lastTraining114=Date.now();synced89=clock89(lastTraining114)+' 已同步';net89='';full()
+ busy=''
+ if(!ok){pending=x;full();return}
+ pending=null;lastTraining114=Date.now();synced89=clock89(lastTraining114)+' 已同步';net89='';full()
  if(type==='base'&&(!data.card||data.card.day!==data.today))suggest(true)
- }catch(e){if(epoch!==qid)return;busy='';msg=warn(e)+' 本轮尚未确认保存，请重试同步。';pending=x;full()}
+
+
 }
 function done(){
  const wrong=quiz.qs.filter((q,i)=>q.key!==quiz.choices[i]),n=quiz.qs.length
@@ -2858,7 +3006,7 @@ function journey116(){
   (review?'<h4>再认一次</h4><div class="tools116">'+review+'</div>':'<p>'+(seen?'当前没有待复习的图词。':'在图词馆选一个专业场景，开始认词。')+'</p>')+'</section>'
  const log=x=>'<div class="task116"><div><small>'+day(x.at)+'　'+esc(zones[x.zone])+' · '+esc(labels[x.type]||'自主练习')+'</small><h4>'+esc(routes[x.route]?.place||'实训')+'</h4><small>'+(x.misses?.length?'再练 '+esc([...new Set(x.misses)].map(k=>skills[k]).filter(Boolean).join(' · ')):x.score===x.n?'本轮全部答对':'')+'</small></div><b>'+x.score+' / '+x.n+'</b></div>'
  const trail=Array.isArray(data.trails93)?data.trails93:[]
- const row=x=>'<div class="task116"><div><b>'+esc(x.title)+'</b><small>'+day(x.at)+(x.local?' · 待同步':'')+'</small></div><strong>'+(Number.isFinite(x.score)?x.score+' 分':'已练习')+'</strong></div>'
+ const row=x=>'<div class="task116"><div><b>'+esc(x.title)+'</b><small>'+day(x.at)+(x.deckId?' · 第 '+x.lesson+' 课 · '+esc(bank[x.point]?.name||'')+' · v'+x.rev:'')+(x.local?' · 待同步':'')+'</small></div><strong>'+(Number.isFinite(x.score)?x.score+' 分':'已练习')+'</strong></div>'
  const independent='<section class="plate116"><div class="strip116"><h3>自主练习记录</h3><small>不计入课程成绩</small></div>'+esc(trailMsg93)+
   (trail.length?trail.slice(0,4).map(row).join('')+(trail.length>4?'<details><summary>更多练习</summary>'+trail.slice(4).map(row).join('')+'</details>':''):'<p>'+(auth?'完成知识巩固、听写等练习后，可在这里回看。':'登录后可保存自主练习记录。')+'</p>')+'</section>'
  const records=xs.length?'<details class="plate116"><summary>实训明细 · 最近 '+xs.length+' 轮</summary>'+xs.map(log).join('')+'</details>':''
@@ -4270,7 +4418,7 @@ app.addEventListener('click',e=>{
  if(['list93','openShelf93','read93','save93','share93','copy93','del93','cancel93','remove93','more93','back93','answer93','page93'].includes(a))return bookAction93(a,k,i)
  if(!teacher&&(a==='call93'||a.startsWith('phone93')))return phoneNav93(a,k,i)
  if(!teacher&&(a==='sounds93'||/^p(unit|phase|word|voice|audio|pick|next|rec)93$/.test(a)))return soundNav93(a,i)
- if((tab==='quiz'||pending)&&['home','words','news96','inbox','growth','reload','stop'].includes(a)){
+ if((tab==='quiz'||pending&&!queue125)&&['home','words','news96','inbox','growth','reload','stop'].includes(a)){
  if(!confirm(pending?'本轮尚未确认保存，仍要离开吗？':'离开将放弃本轮进度，确定退出吗？'))return
  pending=quiz=null
  }
@@ -4318,7 +4466,31 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened88&&!opened){e.
 setInterval(()=>{if(opened88&&(token!==identity()||teacher&&teacherAPI.read().c!==c))leave()},800)
 if(teacher){teacherAPI.mount?.(k=>{const node=bank[teacherAPI.read().point95];if(['teach100','edit100'].includes(k)&&node?.lesson){initial89={i:node.i,k:'design',teach100:k};return init()}if(k==='presets97'){initial89={i:node?.i,k:'design',example97:node?.lesson||teacherAPI.history?.().l||1};return init()}if(node?.book94&&['design','lib'].includes(k)){initial89={i:node.i,k,brief91:k==='design'?mapBrief93(node,false):'',minutes93,values93:false};return init()}if(k==='shelf93'||k==='lesson93'){initial89={k:'shelf93',bucket93:k==='shelf93'?'mine':'class'};return init()}if(k==='resume'){initial89={k:'design',resume92:true};return init()}if(k==='board'){initial89={k:'report',project91:true};return init()}if(k&&['design','lib','ppt','report'].includes(k))initial89={k};init()})}
 else if(viewURL.get('view')==='rail'||(isArchive97&&!location.search&&!location.hash))init()
-return {init,leave,openPoint}
+function practicePack125(i,n,questions,scaffold){
+ const p=bank[i],q=topics116.get(i),tr=transfer100[i-96]
+ if(!q||!p?.book94||p.lesson!==n||!tr)return null
+ const norm=x=>String(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')
+ const fresh=stem=>!questions.some(x=>norm(x.stem).includes(norm(stem))||norm(stem).includes(norm(x.stem)))
+ const make=(body,stem,opts,key,why,match)=>({body,check:{stem,opts,key,why},match})
+ const b=[p.b,p.c];b.splice(i%3,0,p.key)
+ const first=make(q.text.replace(q.ask,'').trim()||'Choose the best answer.',q.ask,options116(q),options116(q).indexOf(q.answer),q.why,q.text)
+ const second=make('先读题，再说出支持你选择的线索。',p.q,b,i%3,p.why94,p.q)
+ const third=make('换个情境，独立判断。',tr.q,tr.opts,tr.k,tr.why,tr.q)
+ const unique=new Set()
+ const pool=[first,second,third].filter(row=>{
+  const k=norm(row.match)
+  if(!fresh(row.match)||unique.has(k))return false
+  unique.add(k);return true
+ })
+ if(!pool.length)return null
+ const slides=pool.slice(0,2).map(({body,check},j)=>({
+  title:(j?'独立判断':'线索辨析')+' · '+p.name,body,check,
+  photo:(n+j)%6,notes:check.why,hint:scaffold&&!j?p.rule:''
+ }))
+ slides.push({title:'迁移表达 · '+p.name,body:q.try+'  先独立作答，再查看参考表达。',model:q.model,notes:p.rule,photo:(n+2)%6})
+ return {slides,minutes93:15,brief93:p.rule,idea:q.task,advice:q.why,values93:false}
+}
+return {init,leave,openPoint,practicePack125,shared125:()=>tell114("library")}
 }
 
 let station88,homeAfterSheet97=false;function engine(){const id=++paintSeq
@@ -4518,7 +4690,7 @@ function install(api){
  if(!teacher&&new URLSearchParams(location.search).get('view')==='atlas')studentMap()
 }
 if(document.getElementById('start89'))return;
-if(teacher)window.yqAtlas={install,attach,units95,ribbon95}
+if(teacher)window.yqAtlas={install,attach,units95,ribbon95,follow125:(...args)=>station88?.practicePack125(...args),shared125:()=>station88?.shared125()}
 else install(null)
 })()
 
