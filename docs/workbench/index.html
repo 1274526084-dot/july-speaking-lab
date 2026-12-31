@@ -1,4 +1,167 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>教师工作台 | 英启未来</title><link rel="stylesheet" href="/july-speaking-lab/assets/teacher-lesson8-split-20261122.css"><link rel="preload" as="script" href="/july-speaking-lab/yingqi/desk-v3.js?v=98.1"><link rel="preconnect" href="https://cloudbase-d3gxxe4l88c3d5907-1431364187.ap-shanghai.app.tcloudbase.com"><script defer data-role="teacher" src="/july-speaking-lab/yingqi/atlas-v1.js?v=97.1"></script><script defer src="/july-speaking-lab/yingqi/experience92.js?v=93.1"></script><style>
+<!doctype html><html lang="zh-CN"><head><script>(function(){
+'use strict'
+const site='/july-speaking-lab/',api='https://cloudbase-d3gxxe4l88c3d5907-1431364187.ap-shanghai.app.tcloudbase.com/learningArchiveApi'
+const login=site+'workbench/login/',home=site+'workbench/',archive=site+'archive/',join=site+'yingqi/join.html',current=location.pathname.replace(/index\.html$/,'')
+const sessionKey='yq.trial.v1',teacherKey='july-speaking-lab.teacher-session.v1',store=window.sessionStorage,send=window.fetch.bind(window)
+const ready=f=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()
+const request=async(body,keepalive=false)=>{
+ const r=await send(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive})
+ const result=await r.json()
+ if(!result.ok)throw Error(result.error||'请稍后再试。')
+ return result
+}
+function css(text){const el=document.createElement('style');el.textContent=text;document.head.appendChild(el)}
+function loginForm(){
+ const root=document.getElementById('root')
+ const put=()=>{
+  const sel=root.querySelector('select')
+  if(!sel||sel.querySelector('option[value=test]'))return
+  sel.add(new Option('test','test'))
+ }
+ new MutationObserver(put).observe(root,{subtree:true,childList:true})
+ put()
+ let busy=false
+ root.addEventListener('change',()=>root.querySelector('.notice99')?.remove())
+ root.addEventListener('submit',async e=>{
+   const form=e.target
+   if(form.querySelector('select')?.value!=='test')return
+   e.preventDefault();e.stopImmediatePropagation()
+   if(busy)return
+   busy=true
+   const field=form.querySelector('input[type=password]')||form.querySelector('input'),btn=form.querySelector('button[type=submit]')||form.querySelector('button')
+   const msg=form.querySelector('.notice99')||document.createElement('p')
+   msg.className='notice99';msg.setAttribute('role','status');msg.style.cssText='font-size:14px;color:#146058;margin:10px 0 0'
+   msg.textContent='正在准备独立课堂…';form.append(msg)
+   if(btn)btn.disabled=true
+   try{
+     const {token,expiresAt}=await request({action:'trialLogin99',code:'test',password:field.value})
+     if(!token||!Number.isFinite(expiresAt))throw Error('登录失败，请重试。')
+     store.setItem(sessionKey,JSON.stringify({token,expiresAt}))
+     location.replace(home+'?session=test')
+   }catch(err){
+     msg.style.color='#a92e16';msg.textContent=err.message==='Failed to fetch'?'暂时无法连接，请重试。':err.message
+     field.select()
+   }finally{busy=false;if(btn)btn.disabled=false}
+ },true)
+}
+function manage(){
+ const t=JSON.parse(localStorage.getItem(teacherKey)||sessionStorage.getItem(teacherKey)||'null')
+ if(t?.code!=='july'||!t.teacherToken||document.getElementById('account99'))return
+ const dlg=document.createElement('dialog')
+ dlg.id='account99';dlg.setAttribute('aria-labelledby','trialTitle99')
+ dlg.innerHTML='<style>#account99{padding:26px;width:min(430px,89vw);box-sizing:border-box;border:1px solid #d5e6e3;border-radius:22px;color:#103445;font:15px/1.6 system-ui,sans-serif;box-shadow:0 20px 65px #04273533}#account99::backdrop{background:#0c24365c;backdrop-filter:blur(3px)}#account99 p{margin:12px 0;color:#4e6570;font-size:14px}#account99 button{cursor:pointer;border:none;border-radius:10px;padding:10px 15px;color:#064f4b;background:#e6f4f1;font-weight:650}#account99 [data-act=rotate],#account99 [data-act=confirm]{background:#075f57;color:white}#account99 h2{font-size:21px;margin:0 0 16px}#account99 .line99{display:flex;flex-wrap:wrap;gap:7px}#account99 output{display:block;padding:14px;background:#f3f7f6;border-radius:12px;overflow-wrap:anywhere}#account99 code{user-select:all;font-size:18px;display:block;color:#074546;font-weight:bold;letter-spacing:.03em}</style><button style="float:right" aria-label="关闭">✕</button><h2 id="trialTitle99">体验账号 · test</h2><output aria-live="polite">正在读取账号状态…</output><p>使用教师登录页。每次登录有独立的模拟班级，4 小时内可切换师生视角。不会更改正式记录。</p><div class="line99"></div>'
+ dlg.style.cssText='position:fixed;inset:0;margin:auto;max-height:92dvh;overflow:auto'
+ document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();dlg.showModal()
+ const output=dlg.querySelector('output'),row=dlg.querySelector('.line99')
+ let enabled,chosen=''
+ const controls=()=>{row.innerHTML='<button data-act="rotate">重置密码</button><button data-act="'+(enabled?'disable':'enable')+'">'+(enabled?'暂停体验':'恢复体验')+'</button><button data-act="reset">结束所有体验</button>'}
+ async function run(op){
+   row.replaceChildren()
+   try{
+    const res=await request({action:'trialAdmin99',token:t.teacherToken,op})
+    if(!dlg.isConnected)return
+    enabled=res.enabled
+    output.textContent=(enabled?'已开放':'已暂停')+(res.password?' · 新密码仅显示一次，请复制保存':' · 每次登录从示例数据开始')
+    if(res.password){const code=document.createElement('code');code.textContent=res.password;output.append(code)}
+    controls()
+   }catch(err){output.textContent=err.message;row.innerHTML='<button data-act="status">重试</button>'}
+ }
+ dlg.onclick=e=>{
+   const b=e.target.closest('button');if(!b)return
+   const op=b.dataset.act
+   if(!op)return dlg.close()
+   if(op==='confirm')return run(chosen)
+   if(['enable','status','cancel'].includes(op))return run(op==='enable'?op:'status')
+   chosen=op;output.textContent=({rotate:'新密码将立即替换旧密码，并结束所有体验。',disable:'暂停后将结束所有体验，test 暂时无法登录。',reset:'所有体验窗口将失效。密码和正式教学数据保留。'})[op]
+   row.innerHTML='<button data-act="confirm">确认操作</button><button data-act="cancel">取消</button>'
+ }
+ run('status')
+}
+if(current===login){ready(loginForm);return}
+if(current===home)window.manageTrial99=manage
+let saved
+try{saved=JSON.parse(store.getItem(sessionKey)||'null')}catch{}
+const required=new URLSearchParams(location.search).get('session')==='test'
+if(current===join){
+ if(!required)return
+ const room=new URLSearchParams(location.search).get('r')
+ window.fetch=async(input,init={})=>{
+  if((init.method||'GET')==='GET')return send(input,init)
+  const data=JSON.parse(init.body||'{}')
+  if(data.action!=='englishStudio'||data.op!=='join'||data.room!==room)throw Error('仅可加入本轮课堂。')
+  return send(api,{method:'POST',headers:{'Content-Type':'application/json'},signal:init.signal,body:JSON.stringify({action:'trialJoin99',request:data})})
+ }
+ ready(()=>{const s=document.createElement('p');s.textContent='体验课堂 · 本轮作答不计入正式成绩';document.querySelector('main').prepend(s)})
+ return
+}
+if(!saved&&!required)return
+const token=saved?.token
+let exiting=false
+function finish(){
+ if(exiting)return
+ exiting=true
+ store.removeItem(sessionKey)
+ if(token)request({action:'trialLogout99',ticket:token},true).catch(()=>{})
+ location.replace(login)
+}
+if(!/^[0-9a-f]{64}$/.test(token||'')||saved.expiresAt<=Date.now()){finish();return}
+window.isTrial99=true
+// Trial state lives in this tab only. No production storage is read or overwritten.
+function memory(seed){
+ const map=new Map(Object.entries(seed))
+ return {getItem:k=>map.get(String(k))??null,setItem:(k,v)=>map.set(String(k),String(v)),removeItem:k=>map.delete(String(k)),key:i=>[...map.keys()][i]??null,get length(){return map.size},clear:()=>map.clear()}
+}
+const seed=current===home?{[teacherKey]:JSON.stringify({teacherToken:token,wordToken:token,code:'test',name:'test',expiresAt:saved.expiresAt})}:{'july.archive.student-session.v1':token,'july.course.identity.v1':JSON.stringify({token,expiresAt:saved.expiresAt,className:'26-储能技术01班',name:'模拟学员01'})}
+try{Object.defineProperties(window,{localStorage:{value:memory(seed)},sessionStorage:{value:memory({'yingqi.intro92.teacher':'1','yingqi.intro92.student':'1'})}})}catch{finish();return}
+window.fetch=async (input,init={})=>{
+ const url=new URL(input.url||input,location.href)
+ const method=(init.method||input.method||'GET').toUpperCase()
+ if(method==='GET'||method==='HEAD')return send(input,init)
+ if(url.origin+url.pathname!==api||method!=='POST')return new Response(JSON.stringify({ok:false,error:'请在独立课堂内操作。'}),{status:403})
+ const data=JSON.parse(init.body||'{}')
+ delete data.token;delete data.studentToken
+ const r=await send(api,{method:'POST',headers:{'Content-Type':'application/json'},signal:init.signal,body:JSON.stringify({action:'trialRun99',ticket:token,request:data})})
+ if(r.status===401)finish()
+ return r
+}
+function visit(to){
+ const u=new URL(to,location.href)
+ u.searchParams.set('session','test')
+ location.assign(u.href)
+}
+window.studentTrial99=()=>visit(archive+'?view=rail')
+function jump(e){
+ const path=e.composedPath(),b=path.find(x=>x.tagName==='BUTTON'),a=path.find(x=>x.tagName==='A')
+ const stop=()=>{e.preventDefault();e.stopImmediatePropagation()}
+ if(b&&(b.id==='logout'||['退出','退出登录','退出账号'].includes(b.textContent.trim()))){stop();finish();return}
+ if(!a||a.download||!a.href||a.href.startsWith('blob:')||a.href.startsWith('data:'))return
+ const u=new URL(a.href,location.href)
+ if(u.origin!==location.origin){if(!u.hostname.endsWith('tcloudbaseapp.com')&&!u.hostname.endsWith('github.io'))return;stop();return}
+ stop()
+ if(u.pathname===login)return finish()
+ if(u.pathname===join){
+  u.searchParams.set('session','test')
+  window.open(u.href,'_blank','noopener,noreferrer')
+ }else if([archive,home].includes(u.pathname))visit(u.href)
+ else if(u.pathname.startsWith(site+'archive/teacher'))visit(home+'?mode=course')
+ else if(u.pathname===site)visit(home)
+ else {document.getElementById('hint99').textContent='独立课堂内可练习，请勿进入正式任务';setTimeout(()=>{document.getElementById('hint99').textContent='模拟数据 · 仅本次体验'},3600)}
+}
+window.addEventListener('click',jump,true);window.addEventListener('auxclick',jump,true)
+window.addEventListener('pageshow',e=>{if(e.persisted){if(!store.getItem(sessionKey))finish();else location.reload()}})
+setTimeout(finish,Math.min(14400000,Math.max(1,saved.expiresAt-Date.now())))
+css('#mode99{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:#0e3645;color:#f0f8f7;font:13px/1.4 system-ui,sans-serif;min-height:36px;padding:4px 8px;position:relative;z-index:10}#mode99 button{font:inherit;font-weight:700;color:#ffdd91;border:none;background:transparent;cursor:pointer;padding:4px}#mode99 button:hover{text-decoration:underline}#mode99 span{font-weight:500}@media(max-width:500px){#mode99{font-size:12px;gap:6px}}')
+ready(()=>{
+ css('#mode99{position:relative;z-index:5000;box-sizing:border-box;height:38px;padding-block:0}body:has(#mode99) #lrvtc-rail88{top:38px!important}body:has(#lrvtc-rail88[style*="block"]) #mode99{position:fixed;inset:0 0 auto}')
+ const strip=document.createElement('div');strip.id='mode99'
+ strip.innerHTML='<span id="hint99">模拟数据 · 仅本次体验</span><button id="switch99">'+(current===home?'体验学生端 →':'← 返回教师端')+'</button><button id="end99">退出体验</button>'
+ document.body.prepend(strip)
+ strip.querySelector('#switch99').onclick=current===home?window.studentTrial99:()=>visit(home)
+ strip.querySelector('#end99').onclick=finish
+})
+})()
+
+</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>教师工作台 | 英启未来</title><link rel="stylesheet" href="/july-speaking-lab/assets/teacher-lesson8-split-20261122.css"><link rel="preload" as="script" href="/july-speaking-lab/yingqi/desk-v3.js?v=99.1"><link rel="preconnect" href="https://cloudbase-d3gxxe4l88c3d5907-1431364187.ap-shanghai.app.tcloudbase.com"><script defer data-role="teacher" src="/july-speaking-lab/yingqi/atlas-v1.js?v=99.1"></script><script defer src="/july-speaking-lab/yingqi/experience92.js?v=99.1"></script><style>
 html.warm93 body{background:#f2f7f7;margin:0}html.warm93 #root,html.warm93 #desk-host{visibility:hidden!important;pointer-events:none}#arrive93{display:none}html.warm93 #arrive93{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 48% 100%,#147065,transparent 70%),linear-gradient(140deg,#0a2237,#083848);color:#fff;font:16px/1.55 "Microsoft Yahei UI",sans-serif;text-align:center}#arrive93 small{color:#a5e7d9;letter-spacing:.18em}#arrive93 h1{font-size:clamp(24px,5vw,36px);margin:12px}#arrive93 .rail93{position:relative;width:230px;height:2px;background:#ffffff40;margin:25px auto 18px}#arrive93 .rail93:before{content:"";position:absolute;width:9px;height:9px;top:-4px;left:0;background:#ffdf8f;border-radius:50%;box-shadow:0 0 20px 4px #ffdf8f60;animation:slide93 1.9s ease-in-out infinite alternate}@keyframes slide93{to{left:98%}}#arrive93 a{color:white;text-decoration:underline}html.warm93 #slow73:not([hidden]){position:fixed;bottom:20%;left:4%;right:4%;z-index:1010;background:white;border-radius:12px;padding:12px}#slow73[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){#arrive93 .rail93:before{animation:none}}
 </style><script>document.documentElement.classList.add('warm93');window.addEventListener('desk-loaded',()=>document.documentElement.classList.remove('warm93'),{once:true});window.addEventListener('desk-failed93',()=>{const card=document.getElementById('arrive93');if(card)card.querySelector('p').innerHTML='加载遇到问题　<a href="./">重新加载</a>　<a href="./login/">重新登录</a>';const slow=document.getElementById('slow73');if(slow)slow.hidden=false})</script><style>body.desk-course #root main{padding:0 20px 40px!important;min-height:0;color:#103549;font-family:"Microsoft YaHei UI","PingFang SC",sans-serif}
 body.desk-course #root main>div{max-width:1190px;margin:auto}
@@ -130,4 +293,4 @@ body.desk-course #root .course-board.rail98{gap:12px;margin-top:12px}
 .rail98 .peers98{grid-template-columns:1fr}
 .rail98 .tools98 .ops98 button{font-size:12px;padding:7px 5px}
 }
-</style></head><body><section id="arrive93" role="status"><div><small>LIUZHOU　/　RAIL ENGLISH</small><h1>英启未来 · 教师工作台</h1><div class="rail93"></div><p>正在同步班级与课程…</p></div></section><div id="root"><main style="padding:60px 25px;text-align:center;font-family:Arial,Microsoft YaHei,sans-serif;color:#285748"><h1>教师工作台正在加载…</h1></main></div><script defer src="/july-speaking-lab/yingqi/entry.js?v=98.1"></script><script defer src="/july-speaking-lab/assets/teacher-lesson8-split-20261122-july-rail26.js?v=98.1"></script><aside hidden id="slow73" style="margin:15px auto;text-align:center;font:15px/1.6 Microsoft YaHei;color:#17403e">加载较慢，可刷新或使用 <a rel="noreferrer" target="_blank" id="backup73">备用入口</a></aside><script>const s=document.querySelector("#slow73");document.querySelector("#backup73").href=(location.hostname.endsWith("github.io")?"https://cloudbase-d3gxxe4l88c3d5907-1431364187.tcloudbaseapp.com":"https://1274526084-dot.github.io")+"/july-speaking-lab/workbench/";const timer73=setTimeout(()=>{s.hidden=false;window.dispatchEvent(new Event("desk-failed93"))},15000);window.addEventListener("desk-loaded",()=>{clearTimeout(timer73);s.hidden=true})</script></body></html>
+</style></head><body><section id="arrive93" role="status"><div><small>LIUZHOU　/　RAIL ENGLISH</small><h1>英启未来 · 教师工作台</h1><div class="rail93"></div><p>正在同步班级与课程…</p></div></section><div id="root"><main style="padding:60px 25px;text-align:center;font-family:Arial,Microsoft YaHei,sans-serif;color:#285748"><h1>教师工作台正在加载…</h1></main></div><script defer src="/july-speaking-lab/yingqi/entry.js?v=99.1"></script><script defer src="/july-speaking-lab/assets/teacher-lesson8-split-20261122-july-rail26.js?v=98.1"></script><aside hidden id="slow73" style="margin:15px auto;text-align:center;font:15px/1.6 Microsoft YaHei;color:#17403e">加载较慢，可刷新或使用 <a rel="noreferrer" target="_blank" id="backup73">备用入口</a></aside><script>const s=document.querySelector("#slow73");document.querySelector("#backup73").href=(location.hostname.endsWith("github.io")?"https://cloudbase-d3gxxe4l88c3d5907-1431364187.tcloudbaseapp.com":"https://1274526084-dot.github.io")+"/july-speaking-lab/workbench/";const timer73=setTimeout(()=>{s.hidden=false;window.dispatchEvent(new Event("desk-failed93"))},15000);window.addEventListener("desk-loaded",()=>{clearTimeout(timer73);s.hidden=true})</script></body></html>

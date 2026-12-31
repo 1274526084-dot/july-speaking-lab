@@ -95,7 +95,7 @@ function intro(){
  if(motion.matches)return
  const box=document.createElement('section')
  box.className='intro';box.setAttribute('aria-hidden','true')
- box.innerHTML='<div class="ticket"><div class="motto">LIUZHOU　 /　 RAIL ENGLISH</div><div class="welcome">'+(student?'今天，练一句新英语。':teacher?'老师好，准备出发。':review?'从课堂，看见成长。':'欢迎登上英启未来')+'</div><div class="stripe"></div><div class="cities"><span>柳州 · 课前</span><span>课中实践</span><span>课后成长</span></div></div>'
+ box.innerHTML='<div class="ticket"><div class="motto">柳州铁道职业技术学院　 /　 RAIL ENGLISH</div><div class="welcome">'+(student?'今天，练一句新英语。':teacher?'老师好，准备出发。':review?'从课堂，看见成长。':'从柳州出发，开启英语之旅')+'</div><div class="stripe"></div><div class="cities"><span>课前 · Plan</span><span>课中 · Learn</span><span>课后 · Review</span></div></div>'
  root.querySelector('.intro')?.remove();root.append(box);setTimeout(()=>box.remove(),1900)
 }
 function cancelIntro(){root.querySelector('.intro')?.remove()}

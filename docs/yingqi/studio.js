@@ -30,7 +30,7 @@ async function call(op,values={},filename=''){
  }
  if(op==='csv')return writeCsv([['班级','课次','任务','分组','提交','末次均分','最近提交'],...db.bins.map(x=>[x.c,lesson(x.l),x.title,x.n,x.sub,x.mean,x.latest])],filename)
  const token=staffToken()
- if(!token)throw Error('请先在原教师工作台登录，再点击“智联课堂”。')
+ if(!token)throw Error('请先登录教师工作台。')
  const aborter=new AbortController(),timeout=setTimeout(()=>aborter.abort(),55000)
  try{
  const r=await fetch(backend,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,action:'englishStudio',op,token,projectId:'lzrtc-public-english-2026'}),signal:aborter.signal})
@@ -322,4 +322,4 @@ document.addEventListener('click',async ev=>{
  }catch(e){error(e)}finally{b.disabled=false}
 })
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
-show().catch(e=>app.innerHTML='<section class="card"><h2>教师专用</h2><p>'+esc(e.message)+'</p><div class="row"><a class="btn" href="../workbench/">前往原教师工作台登录</a><a class="btn" href="review.html">免登录评审体验</a><a class="btn" href="index.html">重试</a></div></section>')
+show().catch(e=>app.innerHTML='<section class="card"><h2>教师专用</h2><p>'+esc(e.message)+'</p><div class="row"><a class="btn" href="../workbench/">教师登录</a><a class="btn" href="index.html">重试</a></div></section>')
