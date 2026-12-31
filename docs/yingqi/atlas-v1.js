@@ -879,6 +879,7 @@ const app=shadow.querySelector('main'),el=s=>shadow.querySelector(s)
 const station91=document.createElement('style');station91.textContent=".phaseRail91{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;margin:18px 0 0;padding:0;background:transparent;isolation:isolate}\n.phaseRail91:before,.phaseRail91:after{content:\"\";position:absolute;left:8%;right:8%;height:2px;top:22px;background:#b4d3d8;z-index:-1}\n.phaseRail91:after{background:linear-gradient(90deg,transparent 35%,#03947f 47%,#f5b96b 54%,transparent 65%);background-size:300% 100%;animation:run91 6s linear infinite}\n.phaseRail91 button,.desk .hall69 .phaseRail91 button{white-space:normal;background:transparent;display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;padding:5px 0 12px;border:0;border-bottom:3px solid transparent;color:#617583;cursor:pointer;border-radius:0;line-height:1.45;transition:color .25s}\n.phaseRail91 button b{font-size:17px;letter-spacing:.04em}\n.phaseRail91 button i{display:grid;place-items:center;width:36px;height:36px;background:#e4f0f2;color:#356979;font:600 14px/1 Arial;border-radius:50%;border:3px solid #f7fbfb;box-shadow:0 0 0 1px #bcd7d8;transition:transform .25s}\n.phaseRail91 button:hover i{transform:translateY(-3px)}\n.phaseRail91 button[aria-pressed=true],.desk .hall69 .phaseRail91 button[aria-pressed=true]{color:#07635d;border-color:#09887b}\n.phaseRail91 button[aria-pressed=true] i{background:#046f67;color:white;box-shadow:0 0 0 1px #299e92,0 0 0 6px #27988812}\n.phaseRail91 button span{margin-left:10px;font-size:14px;font-weight:500;letter-spacing:0}\n@keyframes run91{from{background-position:100% 0}to{background-position:0 0}}\n@keyframes step91{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}\n@keyframes glow91{0%,100%{box-shadow:0 0 0 3px #3dc6a33a}50%{box-shadow:0 0 0 7px #3dc6a306}}\n@media(max-width:630px){.phaseRail91{gap:4px}.phaseRail91 button span{display:block;margin:0;padding:2px 0;font-size:12px}.phaseRail91 button b{font-size:15px}.phaseRail91 button,.desk .hall69 .phaseRail91 button{gap:6px;padding-bottom:6px}}\n@media(prefers-reduced-motion:reduce){.phaseRail91:after,.phaseRail91 *,.t91 *,.student91 *,.rail91 *,.ribbon89 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}\n:host{--paper:#f4f8f9;--ink:#123649;--line:#dbe7ea;--muted:#496575}\nheader{box-shadow:0 3px 16px #163c5106}header .brand>i{background:linear-gradient(145deg,#0d7d73,#103a51)}\n.ribbon89{background:linear-gradient(110deg,#0b3045,#10515b);box-shadow:0 9px 25px -15px #103d50ab;border-radius:16px}\n.ribbon89 b{font-variant-numeric:tabular-nums}\n#me89{border-left:3px solid #108677}\n.student91 .phaseRail91{display:grid;position:relative;inset:auto;width:auto;box-shadow:none;border:0;z-index:0;grid-template-columns:repeat(3,minmax(0,1fr));background:transparent;flex:none;border-bottom:1px solid #d6e6ea}\n.student91 .loc{padding:0;margin:15px 0}\n.student91 .hero{background:linear-gradient(90deg,#092739fa 1%,#0a3043cf 36%,transparent 93%),linear-gradient(0deg,#08263780,transparent 44%),url(/july-speaking-lab/yingqi/liujiang91.webp) 62% 57% / cover;box-shadow:0 11px 25px -16px #142f40b0;border-radius:21px}\n.student91 .heroCopy{animation:step91 .4s both;padding:26px 4.6%;max-width:100%}\n.student91 .heroCopy h1{font-size:clamp(26px,2.45vw,34px);color:white;margin:10px 0 6px}\n.student91 .heroCopy small{color:#a1efdd;letter-spacing:.12em}\n.student91 .heroCopy small i{background:#92f4d8;animation:glow91 2.4s infinite}\n.student91 .heroCopy p{color:#fff;margin:4px 0;font-size:15px;text-shadow:0 1px 3px #061f30a0}\n.student91 .heroCopy .buttons{margin-top:21px;gap:8px}\n.student91 .heroCopy button{font-size:14px;padding:10px 16px;border-radius:10px}\n.student91 .heroCopy .primary{background:#85efd5;color:#07363b}\n.student91 .heroCopy .light{background:#092c3ec2;color:white;border:1px solid #f0fffe87;backdrop-filter:blur(6px)}\n.student91 .ticket{border-color:#b9ddd8;background:linear-gradient(140deg,#f8fffc,#e3f3ef)}\n.student91 .hint91{font-size:13px;color:#526d79;margin:12px 0}\n.student91 .zone,.student91 .mini,.student91 .hero button,.tabs89 button{transition:box-shadow .22s,transform .22s}\n.student91 .zone:hover,.student91 .mini:hover,.student91 .hero button:hover,.tabs89 button:hover{transform:translateY(-2px);box-shadow:0 7px 19px #0924371c}\n.tabs89 button.primary{background:#103f50;color:white}.tabs89 .light{background:#e8f1f3}\n@media(max-width:650px){.student91 .hero{min-height:257px;background-position:65% 53%}.student91 .heroCopy{padding:22px 16px}.student91 .heroCopy h1{font-size:24px}.student91 .heroCopy p{font-size:14px}.student91 .heroCopy button{font-size:13px;padding:9px 11px}.student91 .loc{font-size:12px;gap:6px}.student91 .loc button{font-size:13px}.student91 .phaseRail91{padding:0}.student91 .heroCopy .buttons{margin-top:16px}.ribbon89{padding:14px 16px;gap:10px;margin-bottom:10px}}\n\n.student91 .hero:before{display:none}\n@media(max-width:640px){.student91 .hero{background-image:linear-gradient(105deg,#082538f5,#09273999 53%,#06162533),linear-gradient(0deg,#041d32b5,transparent 70%),url(/july-speaking-lab/yingqi/liujiang91.webp)}.student91 .heroCopy p{max-width:90%;text-shadow:0 1px 4px #011d2d}.student91 .heroCopy .light{background:#092f4599}}\n.student91 .phaseRail91 button{width:auto}.student91 .heroCopy{filter:none}";shadow.append(station91);station91.textContent+=".hello92{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 20px;padding:4px 2px;color:#0b3547}\n.hello92 small{font:700 11px Arial,\"Microsoft YaHei\";letter-spacing:.14em;color:#057568}\n.hello92 h2{font-size:clamp(20px,2.1vw,27px);margin:4px 0 2px;letter-spacing:.015em}\n.hello92 p{margin:0;font-size:14px;color:#51727d;overflow-wrap:anywhere}\n.hello92 .to92{border:0;color:white;padding:10px 17px;font-weight:650;font-size:14px;background:linear-gradient(120deg,#0b6762,#09877a);border-radius:11px}\n.hello92 .cta92{display:flex;align-items:center;gap:12px;flex-shrink:0}\n.student91 .heroCopy{padding:28px 5%}.student91 .heroCopy p{line-height:1.6}\n.student91 .heroCopy h1{font-size:clamp(25px,2.65vw,38px);letter-spacing:.012em}\n.student91 .hero:after{content:\"\";position:absolute;bottom:0;height:3px;left:0;width:40%;background:linear-gradient(90deg,transparent,#7fedcf,#ffda8d);animation:roadLight92 6s infinite linear;pointer-events:none}\n@keyframes roadLight92{from{transform:translateX(-100%)}to{transform:translateX(260%)}}\n.student91 .ticket{background:radial-gradient(ellipse at 99% 8%,#eaf9f4,transparent 68%),#fff;box-shadow:0 8px 20px #09273805}\n.ribbon89{background:linear-gradient(115deg,#081f38,#0c4257 63%,#155b60);padding:18px 25px;border-radius:18px;color:#bee5e3}\n.ribbon89>div>b{font-weight:670;font-variant-numeric:tabular-nums}\n.main>.box,.main>.between,.main>.learn92,.hello92,.main>.split,.main>.smallMain{animation:step91 .31s both}\n.learn92{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin:16px 0 18px;text-align:left}\n.learn92 h3{font-size:19px;margin:5px 0}.learn92>div>b{font-size:23px;color:#06695f}\n.learn92 p{font-size:14px;line-height:1.65;color:#53707b;margin:6px 0 13px}\n.bars92{display:flex;align-items:flex-end;gap:6px;min-height:126px;border-radius:14px;background:repeating-linear-gradient(#f0f6f7 0 23px,#e0ebee 23px 24px);padding:14px 8px 8px}\n.bars92 div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}\n.bars92 i{display:block;width:72%;max-width:58px;background:linear-gradient(#639fb8,#306882);border-radius:6px 6px 0 0;animation:gauge92 .75s both;transform-origin:bottom}\n.bars92 div:last-child i{background:linear-gradient(#41cfac,#128572)}\n.bars92 small{font-size:11px;letter-spacing:0}.bars92 b{font-size:14px}\n@keyframes gauge92{from{transform:scaleY(0)}to{transform:none}}\nheader .bar .account{align-items:center}\n@media(max-width:760px){.hello92 .cta92{flex-direction:column-reverse;align-items:flex-end;gap:6px}.hello92 .to92{padding:7px 10px;font-size:12px}.hello92{margin-bottom:12px;gap:5px}.hello92 h2{font-size:17px}.hello92 small{font-size:10px}.hello92 p{font-size:12px}.student91 .heroCopy{padding:24px 17px}.learn92{grid-template-columns:1fr}.bars92 small{font-size:10px}.ribbon89{padding:14px}.bars92{gap:3px}.bars92 b{font-size:11px}.learn92 p{font-size:13px}}\n@media(max-width:420px){.bars92 small{font-size:9px}.hello92 .cta92{min-width:79px}}\n@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}\n";window.railSounds92?.listen(shadow)
 const icon=(name,n=19)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+({
 train:'M4 15V6Q4 2 9 2H15Q20 2 20 6V15Q20 18 17 18H7Q4 18 4 15ZM4 10H20M12 3V10M8 14H8.1M16 14H16.1M8 18L4 22M16 18L20 22M7 21H17',
+paper96:'M3 4H18V20H5Q3 20 3 18ZM18 8H21V18Q21 20 18 20M6 8H15M6 12H9V16H6ZM12 12H15M12 16H15',
 home:'M3 11L12 3L21 11V21H15V14H9V21H3Z',
 book:'M12 6Q7 2 2 5V19Q7 16 12 20Q17 16 22 19V5Q17 2 12 6V20',
 bell:'M5 11Q5 4 12 4Q19 4 19 11V14L21 18H3L5 14ZM10 21H14M12 2V4',
@@ -925,14 +926,14 @@ setInterval(async()=>{
  }catch{if(el('.ribbon89 small'))el('.ribbon89 small').textContent='更新失败 · '+synced89}finally{busy89=false}
 },45000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateInbox()})
-function show(){if(!teacher){if(tab==='sounds93')return lessonP93();if(tab==='call93')return phoneView93();if(tab==='shelf93')return viewShelf93();if(tab==='reader93')return reader93();if(tab==='inbox')return inbox()+newsToday93()}if(!teacher&&tab==='exam93')return viewExam93();if(!teacher&&tab==='self')return self89();return teacher?(tab==='board'?board():desk89()):tab==='home'?home():tab==='scene'?scenes():tab==='words'?words():tab==='match'?matchView():tab==='quiz'?quizView():tab==='done'?done():tab==='growth'?(auth?summary89():'')+trailView93()+myVoice89()+growth():inbox()}
+function show(){if(!teacher){if(tab==='sounds93')return lessonP93();if(tab==='call93')return phoneView93();if(tab==='shelf93')return viewShelf93();if(tab==='reader93')return reader93();if(tab==='news96')return newsToday93();if(tab==='inbox')return inbox()+newsToday93()}if(!teacher&&tab==='exam93')return viewExam93();if(!teacher&&tab==='self')return self89();return teacher?(tab==='board'?board():desk89()):tab==='home'?home():tab==='scene'?scenes():tab==='words'?words():tab==='match'?matchView():tab==='quiz'?quizView():tab==='done'?done():tab==='growth'?(auth?summary89():'')+trailView93()+myVoice89()+growth():inbox()}
 function full(keep=false){if(tab!=='exam93')stopExam93();
  if(!opened88)return
- if(tab!==lastLocation93){stopVoice93();finish93(true);lastLocation93=tab}window.railSounds92?.quiet(['board','quiz','words','match','call93','exam93','sounds93'].includes(tab));
- const scroll=app.scrollTop,items=[['home','今日实训','home'],['words','图词馆','book'],['inbox','消息','bell'],['growth','成长足迹','chart']]
+ if(tab!==lastLocation93){ed96.voice=null;ed96.voiceError='';stopVoice93();finish93(true);lastLocation93=tab}window.railSounds92?.quiet(['board','quiz','words','match','call93','exam93','sounds93'].includes(tab));
+ const scroll=app.scrollTop,items=[['home','今日实训','home'],['words','图词馆','book'],['news96','新闻','paper96'],['inbox','消息','bell'],['growth','成长足迹','chart']]
  const nav=items.map(([k,t,i])=>button(k,icon(i)+t+(k==='inbox'&&newTask()?'<b class="new"></b>':''),(k===tab||tab==='match'&&k==='words'?'on ':'')+'nav')).join('')
  app.innerHTML='<header><div class="max bar"><div class="brand"><i>'+icon('train',26)+'</i><div><b>柳铁英语实训站</b><small>RAIL ENGLISH　/　LRVTC</small></div></div>'+(teacher?'<b class="teachname">教师工作台　 /　专业实训</b>':'<nav>'+nav+'</nav>')+'<div class="account">'+(tab!=='board'?button('mentor93','问 AI','mentor93','aria-label="打开 DeepSeek 助手"'):'')+(teacher&&tab!=='board'?'<rail-sound92></rail-sound92>':'')+(teacher?(tab==='board'?'':button('reload',icon('redo')+'刷新','light')):auth?button('reload',icon('redo')+'同步','light'):'<a class="light" href="'+base+'archive/">登录存档</a>')+button('leave',icon('close'),'x','aria-label="退出实训站"')+'</div></div></header><div class="max main">'+
- (info?'<div class="info">'+esc(info)+(!teacher?'　<a href="'+base+'yingqi/show.html" target="_blank" rel="noopener">看匿名课堂案例 ↗</a>':'')+'</div>':'')+(msg?'<div class="notice" role="status">'+esc(msg)+'</div>':'')+
+ (info&&!(tab==='news96'&&info.startsWith('体验模式'))?'<div class="info">'+esc(info)+(!teacher?'　<a href="'+base+'yingqi/show.html" target="_blank" rel="noopener">看匿名课堂案例 ↗</a>':'')+'</div>':'')+(msg?'<div class="notice" role="status">'+esc(msg)+'</div>':'')+
  (busy==='home'?'<div class="box loading">正在读取学习档案…</div>':show())+
  '<footer>柳州铁道职业技术学院　·　公共英语教学团队　 /　AI 仿真配图 · 模拟实训，非真实运营通知</footer></div>'
  app.scrollTop=keep?scroll:0
@@ -953,11 +954,11 @@ function init(){
 }
 function leave(){
  if(!opened88)return
- stopExam93();examState93=null
+ silence96();stopExam93();examState93=null
  if(teacher&&lesson89)flush93(versions93.get(lesson89));stopVoice93();finish93(true);lessonRead93=phon93=null;trailMsg93='';stash92();window.railSounds92?.quiet(false);closeDeck91()
  courseSummary89=null;personal89='';opened88=false;host.style.display='none';app.innerHTML='';qid++;busy='';msg='';quiz=round=review=pending=null
  document.body.style.overflow=prevOverflow;chatRoot.classList.remove('atStation')
- if(viewURL.get('view')==='rail'){const u=new URL(location.href);u.searchParams.delete('view');history.replaceState(null,'',u)}
+ if(viewURL.get('view')==='rail'){const u=new URL(location.href);u.searchParams.delete('view');if(u.searchParams.get('study')==='news')u.searchParams.delete('study');history.replaceState(null,'',u)}
  if(window.speechSynthesis)speechSynthesis.cancel()
  returnFocus?.focus()
  if(returnMap94){returnMap94=false;studentMap()}
@@ -974,6 +975,7 @@ async function call(kwargs){
 }
 const warn=e=>e.status?e.message:'网络繁忙，请稍后重试。'
 async function load(first){
+ if(token!==identity())ed96=choose96()
  const epoch=++qid;idea=(initial89?.brief91||'').replace(/姓名/g,'称呼')
  token=identity();c=teacher?teacherAPI.read().c:''
  data=empty();info='';msg='';auth=false;busy='home';tab='home';quiz=round=review=pending=null
@@ -989,6 +991,7 @@ async function load(first){
  if(!auth&&!teacher){data=sample;data.today=day(Date.now());data.rec=plan(data,null);if(!info)info='体验模式　·　可直接闯关，记录仅在本页保留。登录学习档案后可保存进度、接收班级任务和 DeepSeek 加练。'}
  if(teacher&&!auth&&!info)info='请先登录教师工作台。'
  route=data.rec?.route??data.route??1;zone=data.rec?.zone??1
+ if(!teacher&&first&&viewURL.get('study')==='news'){initial89=null;busy='';ed96.topic=0;return pressNav96(-1,false)}
  if(!teacher&&first&&['b','4','6'].includes(viewURL.get('exam'))){initial89=null;busy='';return openExam93(['b','4','6'].indexOf(viewURL.get('exam')))}
  if(!teacher&&first&&viewURL.has('scene')&&routes[+viewURL.get('scene')]){route=+viewURL.get('scene');if(zones[+viewURL.get('zone')])zone=+viewURL.get('zone')}
  if(teacher&&auth&&initial89?.bucket93){const sc=initial89.bucket93;initial89=null;busy='';return list93(sc)}if(!teacher&&first&&['call','phonics','library'].includes(viewURL.get('study'))){initial89=null;busy='';if(viewURL.get('study')==='call')return phoneNav93('call93');if(viewURL.get('study')==='phonics')return soundNav93('sounds93');return list93('class')}if(teacher&&auth&&initial89?.resume92&&!resume92()){msg='本页课件已重置，请重新选择知识点。'}if(teacher&&auth&&initial89?.project91){initial89=null;busy='';return project()}if(!teacher&&initial89)tab='self';initial89=null;focusWord=data.rec?.start||0;busy='';full()
@@ -1290,19 +1293,19 @@ function stopVoice93(){
  if(media93){media93.onended=media93.onerror=null;media93.pause();media93=null}
  window.speechSynthesis?.cancel()
 }
-async function play93(text,onend){
+async function play93(text,onend,onfail96){
  stopVoice93()
  const n=soundRun93,s=text.replace(/[’‘]/g,"'").trim()
  let done=false
  const finish=()=>{if(n!==soundRun93||done)return;done=true;onend?.()}
  const fallback=()=>{
   if(n!==soundRun93)return
-  if(!window.speechSynthesis){msg='本机暂不支持朗读，请更换浏览器或登录使用云端语音。';full(true);return}
+  if(!window.speechSynthesis){if(onfail96)return onfail96();msg='本机暂不支持朗读，请更换浏览器或登录使用云端语音。';full(true);return}
   const u=new SpeechSynthesisUtterance(text)
   u.lang='en-US';u.rate=.91
   const vs=speechSynthesis.getVoices().filter(x=>x.lang.startsWith('en'))
   u.voice=vs.find(x=>/natural|google|online/i.test(x.name))||vs[0]||null
-  u.onend=finish;u.onerror=()=>{if(n===soundRun93){msg='本机未能播放。请开启声音或使用其他浏览器。';stopExam93();full(true)}}
+  u.onend=finish;u.onerror=()=>{if(n===soundRun93){if(onfail96)return onfail96();msg='本机未能播放。请开启声音或使用其他浏览器。';stopExam93();full(true)}}
   speechSynthesis.speak(u)
  }
  if(!auth||teacher||s.length>130||s.length<4||s.split(/\s+/).length>23||!/^[A-Za-z][A-Za-z ',.?!“”"-]+$/.test(s))return fallback()
@@ -1756,23 +1759,155 @@ const press93=[
  ['铁路工程','Laying tracks','柳梧铁路铺轨','Workers laid a pair of rails, each five hundred metres long, on the railway between Liuzhou and Wuzhou.','柳梧铁路施工现场，工人铺设了一对长度为 500 米的钢轨。','a pair of rails','一对钢轨','How long was each rail?',['Five metres','Five hundred metres','Five kilometres'],1,'新华社','2026-01-06','https://www.news.cn/20260106/326ebcce76a34a3ca2d139a91aca1329/c.html'],
  ['中国铁路','A network milestone','中国高铁路网新里程','China’s high-speed railway network passed fifty thousand kilometres when the line from Xi’an to Yan’an opened.','西安至延安高铁开通后，我国高铁营业里程突破五万公里。','railway network','铁路网','What does the number describe?',['Network length','Train speed','Passenger numbers'],0,'交通运输部','2025-12-29','https://www.mot.gov.cn/xinwen/jiaotongyaowen/202601/t20260113_4197199.html']
 ]
-const pressCss93=document.createElement('style')
-pressCss93.textContent='.press93{position:relative;overflow:hidden;isolation:isolate;margin:16px 0;background:linear-gradient(114deg,#fff 62%,#eef8f5);border-top:3px solid #198471}.press93:after{content:"";position:absolute;top:8%;right:-5%;width:19%;aspect-ratio:1;z-index:-1;border-radius:50%;box-shadow:0 0 0 10px #17878308,0 0 0 20px #17878308,0 0 0 30px #17878308;pointer-events:none}.press93 h3{margin:8px 0;color:#153e4b}.press93 p{margin:9px 0}.press93 .english93{font:18px/1.5 Georgia,serif;max-width:72ch;color:#112e42}.press93 summary{cursor:pointer;color:#116456;list-style:none;font-size:13px;font-weight:700}.press93 details[open] summary{margin-bottom:12px}.press93 .lineN93{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:10px 0}.press93 .lineN93>*{font-size:13px}.press93 a{font-size:12px;color:#4a6b71;min-height:30px}.press93 .pressq93{border-top:1px solid #d5e3e3;padding-top:10px}.press93 .buttons button{font-size:14px;min-height:38px}.press93 .lineN93 button{padding:4px 0;min-height:34px}.press93 .lineN93 b{color:#935e13}'
-shadow.append(pressCss93)
-let pressStep93=0
-function newsToday93(index,selection=-1){
- const i=index??(Math.floor((Date.now()+28800000)/86400000)+pressStep93)%press93.length
- const [cat,headline,cn,text,brief,word,translation,q,opts,key,org,date,url]=press93[i]
- const act=(a,v,k='link')=>'<button type="button" class="'+k+'" data-news93="'+a+'">'+esc(v)+'</button>'
- return '<article class="box press93" data-press93="'+i+'"><div class="between"><small>英语新闻精选　/　'+esc(cat)+'</small>'+act('next','换一则 ↻')+'</div><h3>'+esc(headline)+'　·　'+esc(cn)+'</h3><p lang="en" class="english93">'+esc(text)+'</p><div class="lineN93">'+act('listen','▷ 听英文')+'<b>'+esc(word)+'　'+translation+'</b></div><details '+(selection>=0?'open':'')+'><summary>＋ 跟读与小测</summary><div class="pressq93"><p>'+esc(brief)+'</p>'+act('repeat','再听一遍，跟着读')+'<p lang="en"><b>'+esc(q)+'</b></p><div class="buttons">'+opts.map((v,k)=>act(k,v,selection===k?'primary':'light')).join('')+'</div><p aria-live="polite">'+(selection<0?'':selection===key?'✓ 正确　'+esc(opts[key]):'再读一次　'+esc(word)+' · '+translation)+'</p></div></details><a href="'+url+'" target="_blank" rel="noopener noreferrer">原文 ↗　'+org+'　'+date+'　·　英语改写</a></article>'
+const pressStyle96=document.createElement('style')
+pressStyle96.textContent="/* The Rail Post */\n.journal96{--press:#122e3d;--accent:#af3826;--newsline:#d4e0e2;--reading:#506473;--newspaper:Georgia,\"Times New Roman\",serif;container-type:inline-size;text-align:left;color:var(--press);position:relative}\n.journal96 :is(div,span,strong,h2,h3,button,section){min-width:0}\n.journal96 button,.journal96 a{color:inherit;text-align:left}\n.journal96 button:focus-visible,.journal96 a:focus-visible{outline:3px solid #027d79;outline-offset:4px}\n.journal96 button:active{transform:scale(.991)}\n.journal96 .mast96,.journal96 .name96,.journal96 .chapter96,.journal96 .kicker96,.journal96 .meta96,.journal96 .turn96,.journal96 .lex96{display:flex;align-items:center;gap:12px}\n.journal96 .mast96{justify-content:space-between;padding:7px 0 17px;border-bottom:2px solid var(--press);margin-bottom:20px}\n.journal96 .name96{gap:17px}\n.journal96 .name96>span,.journal96 .turn96 em{font:700 45px/1.1 var(--newspaper);letter-spacing:-.055em;white-space:nowrap}\n.journal96 .name96>span:before{content:\"\";display:inline-block;background:var(--accent);width:7px;height:.76em;margin-right:.27em;transform:skew(-10deg) translateY(.025em)}\n.journal96 .name96>b{font-size:20px;line-height:1.3;padding-left:16px;letter-spacing:.06em;border-left:1px solid #a5b4b8}\n.journal96 .chapter96{gap:9px}\n.journal96 .chapter96 button{font-size:15px;padding:8px 15px;color:var(--reading);border-radius:8px;min-height:39px}\n.journal96 .chapter96 button:hover{background:#e5ecec}\n.journal96 .chapter96 button[aria-pressed=true]{color:white;background:var(--press)}\n.journal96 .front96{display:grid;grid-template-columns:minmax(0,1.46fr) minmax(0,1fr);gap:24px;align-items:stretch}\n.journal96 .tile96{display:flex;position:relative;padding:0;background:transparent;border:0;width:100%;align-items:stretch;gap:0;justify-content:flex-start;box-shadow:none;white-space:normal}\n.journal96 .photo96{display:block;background:#bed3d3;isolation:isolate;position:relative;overflow:hidden}\n.journal96 .photo96 img{display:block;position:absolute;width:202%;height:202%;left:var(--left96);top:var(--top96);max-width:none;max-height:none;object-fit:cover;object-position:var(--aim96);transition:transform .5s cubic-bezier(.23,.6,.33,.95);transform-origin:var(--aim96)}\n.journal96 .lead96{border-radius:16px;overflow:hidden;background:#173442;align-items:flex-end;isolation:isolate;min-height:360px}\n.journal96 .lead96 .photo96,.journal96 .lead96:after{position:absolute;inset:0;z-index:-2}\n.journal96 .lead96:after{content:\"\";background:linear-gradient(0deg,#041822ee,#051c2c96 30%,transparent 66%),linear-gradient(125deg,#04182326,transparent 50%);z-index:-1}\n.journal96 .tile96 .copy96{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;flex:1;overflow-wrap:anywhere}\n.journal96 .lead96 .copy96{padding:30px 72px 29px 30px;color:white;gap:10px;text-shadow:0 1px 5px #0005}\n.journal96 .meta96{color:#586f78;font-size:12px;font-weight:500;gap:10px;line-height:1.38;flex-wrap:wrap}\n.journal96 .meta96 b{font-weight:780;color:var(--accent);letter-spacing:.045em}\n.journal96 .meta96 i{font-weight:600;font-style:normal;color:#086953}\n.journal96 .lead96 .meta96,.journal96 .lead96 .meta96 i{color:#fff}\n.journal96 .lead96 .meta96 b{color:#ffde9c}\n.journal96 .copy96 strong,.journal96 .storyTitle96{display:block;color:var(--press);font:700 22px/1.13 var(--newspaper);letter-spacing:-.022em;text-wrap:pretty}\n.journal96 .lead96 .copy96 strong{font-size:clamp(30px,3.25cqw,43px);line-height:1.08;letter-spacing:-.03em;color:white;text-wrap:balance}\n.journal96 .copy96 .zh96{font-size:14px;line-height:1.5;color:var(--reading);font-weight:550}\n.journal96 .lead96 .copy96 .zh96{font-size:17px;font-weight:570;color:#fff}\n.journal96 .flag96{position:absolute;top:20px;left:22px;color:#fff;background:#b13b29;padding:6px 12px;font-size:13px;border-radius:5px;letter-spacing:.065em}\n.journal96 .read96{position:absolute;right:25px;bottom:27px;font:400 23px/1 system-ui;width:41px;height:41px;display:grid;place-items:center;border-radius:50%;background:#fefdf5;color:#133246}\n.journal96 .briefs96{display:grid;grid-template-rows:auto repeat(3,1fr);padding:0 0 2px}\n.journal96 .kicker96{gap:10px;justify-content:space-between}\n.journal96 .kicker96 b{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:740;line-height:1.45;color:var(--press)}\n.journal96 .kicker96 b:before{display:block;content:\"\";width:4px;height:17px;border-radius:1px;background:var(--accent)}\n.journal96 .kicker96 .switch96,.journal96 .again96{color:#385568;font-size:13px;gap:6px;min-height:32px}\n.journal96 .side96{align-items:center;gap:16px;padding:14px 0}\n.journal96 .side96+.side96{border-top:1px solid var(--newsline)}\n.journal96 .side96:last-child{padding-bottom:0}\n.journal96 .side96 .photo96{width:32%;aspect-ratio:1.55;border-radius:10px;flex:none}\n.journal96 .side96 .copy96{gap:4px}\n.journal96 .side96 .copy96 strong{font-size:clamp(19px,1.9cqw,23px)}\n.journal96 .more96{margin:28px 0 14px;justify-content:flex-start;gap:14px}\n.journal96 .more96:after{content:'';height:1px;background:var(--newsline);flex:1}\n.journal96 .more96 span{font:650 11px/1.3 Arial,sans-serif;color:#577179;letter-spacing:.13em}\n.journal96 .collection96{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}\n.journal96 .collection96:has(>.grid96:nth-child(3):last-child),.journal96 .collection96:has(>.grid96:nth-child(2):last-child){grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}\n.journal96 .grid96{flex-direction:column;border-radius:13px;overflow:hidden;background:white;box-shadow:0 2px 6px #18354109,0 0 0 1px #17354110}\n.journal96 .grid96 .photo96{aspect-ratio:1.83;width:100%}\n.journal96 .grid96 .copy96{padding:15px 17px 19px;justify-content:flex-start;gap:8px}\n.journal96 .by96{color:#627680;font-size:12px;line-height:1.5;margin:14px 0 0}\n.journal96 .all96,.journal96 .return96,.journal96 .forward96{color:#086761;min-height:35px;font-size:14px}\n.journal96.compact96{margin-top:28px;padding:22px 24px 12px;border-radius:20px;background:white;box-shadow:0 5px 14px #17324106;border:1px solid #d6e3e3}\n.journal96.compact96 .name96>span{font-size:33px}\n.journal96.compact96 .name96>b{font-size:17px}\n.journal96.compact96 .mast96{padding:0 0 13px;margin-bottom:16px}\n.journal96.compact96 .front96{grid-template-columns:1.18fr 1fr}\n.journal96.compact96 .lead96{min-height:275px}\n.journal96.compact96 .lead96 .copy96 strong{font-size:clamp(26px,2.65cqw,34px)}\n.journal96.compact96 .briefs96{grid-template-rows:auto repeat(2,1fr)}\n@media(hover:hover){.journal96 .tile96:hover .photo96 img{transform:scale(1.047)}.journal96 .tile96:not(.lead96):hover .copy96 strong{color:#036f6a}.journal96 .lead96:hover .read96{background:#fee6b0}.journal96 :is(.again96,.return96,.forward96,.all96,.switch96):hover{text-decoration:underline}}\n\n.journal96 .turn96{justify-content:space-between;border-bottom:2px solid var(--press);padding:0 0 13px;margin:0 0 20px}\n.journal96 .turn96 em{font-size:30px}\n.journal96 .spread96{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:23px;align-items:start}\n.journal96 .report96,.journal96 .reader96,.journal96 .check96{background:white;border:1px solid #dce6e5;border-radius:16px;box-shadow:0 3px 10px #173a4510}\n.journal96 .report96{overflow:hidden}\n.journal96 .report96 .cover96{position:relative}\n.journal96 .cover96 .photo96{aspect-ratio:16/9}\n.journal96 .cover96>span:last-child{position:absolute;right:10px;bottom:10px;color:#fff;font-size:11px;background:#071c2f98;padding:3px 7px;border-radius:5px}\n.journal96 .body96{padding:24px 26px 25px}\n.journal96 .body96 h2{font:700 clamp(28px,3.3cqw,40px)/1.08 var(--newspaper);margin:10px 0;letter-spacing:-.028em;color:var(--press);text-wrap:balance}\n.journal96 .body96 h2:focus{outline:0}\n.journal96 .body96 p{font-weight:600;font-size:17px;line-height:1.55;margin:0 0 20px;color:#365363}\n.journal96 .body96 a{color:#00695f;text-decoration:underline;text-underline-offset:3px;font-size:13px}\n.journal96 .body96 .credit96{margin-left:13px;color:var(--reading);font-size:12px}\n.journal96 .study96{display:grid;gap:16px;align-items:start}\n.journal96 .reader96,.journal96 .check96{padding:20px 24px}\n.journal96 .listen96{font-size:14px;color:white;background:#006b61;border-radius:24px;padding:9px 16px;min-height:39px}\n.journal96 .listen96[aria-pressed=true]{background:#963728}\n.journal96 .alert96{color:#963728;font-size:13px}\n.journal96 .reader96 p[lang=en]{font:400 23px/1.51 var(--newspaper);color:var(--press);margin:12px 0 18px;text-wrap:pretty}\n.journal96 .reader96 mark{color:inherit;background:linear-gradient(transparent 58%,#ffe6a5 58%)}\n.journal96 .lex96{border-top:1px solid #e4eced;padding-top:13px;justify-content:space-between}\n.journal96 .lex96>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 10px}\n.journal96 .lex96 strong{font:700 18px/1.45 var(--newspaper);color:#075f56}\n.journal96 .lex96 span{color:#536770;font-size:14px}\n.journal96 .lex96 button{font-size:14px;white-space:nowrap;flex-shrink:0;border:1px solid #bdd1d2;border-radius:19px;padding:5px 12px;color:#155360;min-height:34px}\n.journal96 .reader96 .trans96{font-size:15px;line-height:1.7;margin:10px 0 0;padding:11px 15px;border-radius:9px;color:#355061;background:#f2f6f6}\n.journal96 .again96{color:#09695f}\n.journal96 .check96 .kicker96 b:before{background:#087b74}\n.journal96 .check96 h3{font:700 20px/1.37 var(--newspaper);line-height:1.45;margin:10px 0 13px}\n.journal96 .answers96{display:grid;gap:8px}\n.journal96 .answers96 button{display:flex;align-items:center;justify-content:flex-start;background:#f9fbfb;border:1px solid #dbe6e5;border-radius:11px;font-weight:500;padding:10px 13px;gap:12px;font-size:16px;min-height:46px}\n.journal96 .answers96 i{display:grid;place-items:center;flex-shrink:0;width:27px;height:27px;border-radius:8px;background:#e7efee;font-size:13px;font-style:normal;font-weight:700}\n.journal96 .answers96 span{flex:1}\n.journal96 .answers96 button:hover{border-color:#4d938f}\n.journal96 .answers96 button.ok96{color:#006556;background:#ebf9ef;border-color:#61ad96}\n.journal96 .answers96 button.retry96{color:#973418;background:#fff6ef;border-color:#e6ad8f}\n.journal96 .answers96 .retry96 i{background:#ffdec8}\n.journal96 .answers96 .ok96 i{background:#08786a;color:#fff}\n.journal96 .remark96:not(:empty){padding-top:14px;color:#3a5360;font-size:14px;line-height:1.75}\n.journal96 .remark96 b{color:#096554;margin-right:8px}\n.journal96 .response96:has(.retry96) b{color:#9a3b2c}\n@media(min-width:831px) and (max-width:1120px){.bar:has([data-j=news96]){gap:8px}.bar .nav{font-size:14px;padding:9px 8px}.bar nav{gap:2px}.bar .account{gap:6px}}\n@media(min-width:831px) and (max-width:975px){.bar:has([data-j=news96]) nav svg{display:none}}\n@media(max-width:590px){.bar:has([data-j=news96]) .nav{padding:8px 3px;font-size:13px;min-height:37px;flex:1 1 auto}.bar:has([data-j=news96]) nav svg{display:none}}\n@media(max-width:360px){.bar:has([data-j=news96]) .nav{font-size:12px;padding:7px 2px}}\n@container(max-width:980px){\n.journal96 .front96,.journal96.compact96 .front96{gap:18px;grid-template-columns:1.15fr 1fr}\n.journal96 .side96{gap:11px}.journal96 .side96 .photo96{width:30%;aspect-ratio:1.21}\n.journal96 .lead96 .copy96{padding:23px 21px}\n.journal96 .lead96 .read96{display:none}\n.journal96 .collection96{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}\n.journal96 .chapter96{gap:3px}.journal96 .chapter96 button{font-size:14px;padding:7px 11px}\n.journal96 .name96>span{font-size:35px}.journal96 .name96>b{font-size:17px}\n.journal96 .side96 .copy96 .zh96{font-size:13px}\n.journal96 .spread96{gap:14px;grid-template-columns:1fr 1.2fr}\n.journal96 .reader96,.journal96 .check96,.journal96 .body96{padding:18px}\n}\n\n@container(max-width:750px){\n.journal96 .mast96{flex-wrap:wrap;gap:12px;padding:0 0 12px;margin-bottom:14px}\n.journal96 .front96,.journal96.compact96 .front96,.journal96 .spread96{grid-template-columns:1fr}\n.journal96 .lead96,.journal96.compact96 .lead96{min-height:0;aspect-ratio:1.82}\n.journal96 .lead96 .photo96{height:100%}\n.journal96 .side96 .photo96{width:27%;aspect-ratio:1.62}\n.journal96 .side96{padding:12px 0;gap:15px}\n.journal96 .side96 .copy96 strong{font-size:21px}\n.journal96 .briefs96,.journal96.compact96 .briefs96{grid-template-rows:auto}\n.journal96 .more96{margin-top:18px}\n.journal96 .report96{display:grid;grid-template-columns:38% 1fr;align-items:center}\n.journal96 .report96 .cover96{align-self:stretch}\n.journal96 .report96 .photo96{position:absolute;inset:0;aspect-ratio:auto}\n.journal96 .body96 p{font-size:15px;margin:0 0 10px}\n.journal96 .study96{gap:14px}\n.journal96 .body96 h2{font-size:25px}\n}\n@container(max-width:515px){\n.journal96 .chapter96{display:grid;width:100%;grid-template-columns:.8fr 1fr 1fr 1fr;gap:3px}\n.journal96 .chapter96 button{padding:5px 3px;min-height:34px;font-size:13px}\n.journal96 .name96{gap:12px}\n.journal96 .name96>b,.journal96.compact96 .name96>b{font-size:15px;padding-left:12px}\n.journal96 .name96>span{font-size:32px}\n.journal96.compact96 .name96>span{font-size:25px}\n.journal96.compact96 .name96>b{display:none}\n.journal96 .turn96 em{font-size:22px}\n.journal96 .turn96{gap:4px;margin-bottom:14px;padding-bottom:8px}\n.journal96 .turn96 button{font-size:13px;gap:3px}\n.journal96 .lead96,.journal96.compact96 .lead96{aspect-ratio:1.4;border-radius:13px;min-height:222px}\n.journal96 .lead96 .copy96{padding:16px;gap:6px}\n.journal96 .lead96 .copy96 strong,.journal96.compact96 .lead96 .copy96 strong{font-size:clamp(23px,6.7cqw,31px)}\n.journal96 .lead96 .copy96 .zh96{font-size:14px}\n.journal96 .lead96:after{background:linear-gradient(0deg,#061c2df5,rgba(7,23,38,.57) 42%,transparent 80%)}\n.journal96 .flag96{top:13px;left:14px;font-size:12px;padding:4px 9px}\n.journal96 .meta96{font-size:11px;gap:7px}\n.journal96 .side96 .photo96{aspect-ratio:1.28;width:31%}\n.journal96 .side96{gap:12px}\n.journal96 .side96 .copy96 strong{font-size:18px}\n.journal96 .side96 .copy96 .zh96,.journal96 .grid96 .copy96 .zh96{font-size:12px}\n.journal96 .front96,.journal96.compact96 .front96{gap:14px}\n.journal96 .kicker96 b{font-size:16px}\n.journal96 .collection96{gap:10px}\n.journal96 .grid96 .copy96{padding:11px 10px 13px;gap:7px}\n.journal96 .grid96 .copy96 strong{font-size:18px}\n.journal96 .grid96 .photo96{aspect-ratio:1.4}\n.journal96 .cover96>span:last-child{font-size:10px;right:6px;bottom:6px}\n.journal96 .report96{border-radius:12px;grid-template-columns:32% 1fr}\n.journal96 .body96{padding:13px}\n.journal96 .body96 h2{font-size:22px;line-height:1.1;margin:5px 0}\n.journal96 .body96 p{font-size:13px;margin-bottom:7px}\n.journal96 .body96 a,.journal96 .credit96{font-size:12px}\n.journal96 .reader96,.journal96 .check96{padding:14px}\n.journal96 .reader96 p[lang=en]{font-size:20px;line-height:1.44;margin:10px 0 14px}\n.journal96 .check96 h3{font-size:19px}\n.journal96 .listen96{font-size:13px;padding:6px 13px;min-height:35px}\n.journal96 .lex96 strong{font-size:17px}\n.journal96 .lex96 button{font-size:13px}\n.journal96 .answers96 button{min-height:42px;padding:7px 11px}\n}\n@media(max-width:590px){.journal96.compact96{padding:14px 12px;margin-top:16px}.bar .nav[data-j=\"news96\"]{padding-left:5px}}\n@media(prefers-reduced-motion:reduce){.journal96 *{transition:none!important;animation:none!important}}\n"
+shadow.append(pressStyle96)
+const stories96=[
+ ['Liuzhou builds its 5,000th humanoid robot','柳州第 5000 台工业人形机器人下线',2,'汽车生产线旁的工业人形机器人','地点线索是 at a factory in Liuzhou，工厂在柳州。'],
+ ['A warm meal close to home','昆山社区食堂为老人提供优惠',3,'社区食堂里，工作人员为老人递上餐盘','discounts for older people 点明了享受优惠的人群。'],
+ ['New high-speed link from Nanning','南宁高铁直达容县、岑溪',1,'白色高铁列车穿行在广西的山水之间','a direct link 指直达线路，乘客不用换车。'],
+ ['Liuzhou noodles go global','一碗柳州螺蛳粉走向海外',3,'配有腐竹和花生的柳州螺蛳粉','从 local snack 到 sold in dozens of countries and regions，说的是市场扩大。'],
+ ['The Pinglu Canal opens to shipping','平陆运河通航，内河连通北部湾',1,'货船在两岸青山间驶向运河船闸','shipping 和 waterways 都指向水路运输。'],
+ ['Supplies on the way to space','天舟十号飞赴太空送补给',2,'蓝天下，火箭从海边的发射场升空','with supplies for astronauts 说明飞船载有航天员所需的物资。'],
+ ['Laying tracks from Liuzhou to Wuzhou','柳梧铁路进入全线铺轨阶段',1,'穿橙色工作服的铺轨工人在检查钢轨','each 指每一根钢轨，每根长 500 米，两根的长度不用相加。'],
+ ['High-speed rail passes 50,000 km','中国高铁营业里程突破五万公里',1,'夕阳下，多列高铁列车并排停靠在动车所','kilometres 是长度单位，这里的数值指高铁营业里程。']
+]
+const topics96=['全部','铁路交通','科技发展','城市生活']
+const topicsOrder96=[4,7,2,0,3,5,6,1]
+const choose96=()=>({topic:0,offset:0,story:-1,answers:new Map(),translations:new Set(),voice:null,voiceError:'',scroll:0})
+let ed96=choose96()
+function ordered96(topic=ed96.topic){
+ const start=(Math.floor((Date.now()+28800000)/86400000)+ed96.offset)%topicsOrder96.length
+ return topicsOrder96.slice(start).concat(topicsOrder96.slice(0,start)).filter(i=>!topic||stories96[i][2]===topic)
+}
+function pressButton96(key,body,cl='',extra=''){
+ return '<button type="button" data-news93="'+key+'" class="'+cl+'" '+extra+'>'+body+'</button>'
+}
+function photo96(i,eager=false){
+ const x=i%2,y=Math.floor(i%4/2)
+ return '<span class="photo96" style="--left96:'+(-1-100*x)+'%;--top96:'+(-1-100*y)+'%;--aim96:'+(25+x*50)+'% '+(25+y*50)+'%"><img alt="'+esc(stories96[i][3])+'（AI 示意图）" src="'+base+'yingqi/press96-'+Math.floor(i/4)+'.webp" width="1672" height="941" decoding="async" loading="'+(eager?'eager':'lazy')+'"></span>'
+}
+function played96(i){
+ return ed96.answers.has(i)||(data.trails93||[]).some(z=>z.kind==='news'&&z.title==='新闻 · '+press93[i][2])
+}
+function meta96(i){
+ const p=press93[i]
+ return '<span class="meta96"><b>'+esc(p[0])+'</b><time datetime="'+p[11]+'">'+p[11].replaceAll('-','.')+'</time>'+(played96(i)?'<i>✓ 已练</i>':'')+'</span>'
+}
+function tile96(i,type='grid'){
+ const [headline,cn]=stories96[i],lead=type==='lead',card=type==='grid'
+ return pressButton96('open:'+i,photo96(i,tab==='news96'&&(lead||!card))+
+ '<span class="copy96">'+meta96(i)+'<strong lang="en">'+esc(headline)+'</strong><span class="zh96">'+esc(cn)+'</span></span>'+
+ (lead?'<span class="flag96">精选头条</span><span class="read96" aria-hidden="true">↗</span>':''),
+ 'tile96 '+type+'96')
+}
+function title96(compact){
+ return '<div class="mast96"><div class="name96"><span lang="en">The Rail Post</span><b>柳铁英语报</b></div>'+
+ (compact?pressButton96('all','全部新闻 '+icon('go',16),'all96'):'<div class="chapter96" role="group" aria-label="新闻栏目">'+topics96.map((label,i)=>pressButton96('topic:'+i,label,'','aria-pressed="'+(i===ed96.topic)+'"')).join('')+'</div>')+'</div>'
+}
+function newsToday93(){
+ const compact=tab!=='news96'
+ if(!compact&&ed96.story>=0)return reader96(ed96.story)
+ const items=ordered96(compact?0:ed96.topic)
+ const rail=items.slice(1,compact?3:4)
+ return '<section class="press93 journal96 '+(compact?'compact96':'edition96')+'" data-press93="'+items[0]+'" aria-label="英语新闻精选">'+
+ title96(compact)+
+ (!compact&&ed96.topic?'<div class="collection96">'+items.map(i=>tile96(i)).join('')+'</div>':
+ '<div class="front96">'+tile96(items[0],'lead')+'<div class="briefs96"><div class="kicker96"><b>新闻速览</b>'+pressButton96('next',icon('redo',14)+' 换一组','switch96')+'</div>'+
+ rail.map(i=>tile96(i,'side')).join('')+'</div></div>'+
+ (compact?'':'<div class="kicker96 more96"><b>更多报道</b><span>MORE STORIES</span></div><div class="collection96">'+items.slice(4).map(i=>tile96(i)).join('')+'</div>'))+
+ '<div class="by96">新闻英语改写　·　AI 场景配图</div></section>'
+}
+function listening96(i){
+ const active=ed96.voice===i
+ return icon(active?'close':'audio',17)+(active?'停止播放':'听英文')
+}
+function response96(i){
+ const story=press93[i],choice=ed96.answers.get(i),key=story[9]
+ return '<div class="answers96">'+story[8].map((o,k)=>{
+  const on=k===choice
+  return pressButton96(k,'<i>'+String.fromCharCode(65+k)+'</i><span lang="en">'+esc(o)+'</span>'+(on?(k===key?'✓':'×'):''),
+   on?(key===k?'ok96':'retry96'):'','aria-pressed="'+on+'"')
+ }).join('')+'</div><div aria-live="polite" class="remark96">'+(choice===undefined?'':choice===key?'<b>✓ 答对了</b>'+esc(stories96[i][4]):'<b>再试一次</b>回到原文找一找 <span lang="en">'+esc(story[5])+'</span>。')+'</div>'
+}
+function reader96(i){
+ const [cat,,,body,cn,term,meaning,q,,,org,date,url]=press93[i]
+ const [headline,title]=stories96[i],show=ed96.translations.has(i)
+ const match=i===0?'rolled off the production line':i===1?'discounts':term
+ const loc=body.toLowerCase().indexOf(match.toLowerCase())
+ const para=loc<0?esc(body):esc(body.slice(0,loc))+'<mark>'+esc(body.slice(loc,loc+match.length))+'</mark>'+esc(body.slice(loc+match.length))
+ return '<article class="journal96 press93 story96" data-press93="'+i+'"><div class="turn96">'+
+ pressButton96('back',icon('back',18)+' 新闻列表','return96')+'<em>The Rail Post</em>'+
+ pressButton96('next','下一篇 '+icon('go',16),'forward96')+'</div>'+
+ '<div class="spread96"><div class="report96"><div class="cover96">'+photo96(i,true)+'<span>AI 场景配图</span></div><div class="body96">'+meta96(i)+
+ '<h2 lang="en" tabindex="-1">'+esc(headline)+'</h2><p>'+esc(title)+'</p>'+
+ '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(org)+'原文 ↗</a><span class="credit96">英语改写</span></div></div>'+
+ '<div class="study96"><section class="reader96"><div class="kicker96"><b>听读新闻</b>'+pressButton96('listen',listening96(i),'listen96','aria-pressed="'+(ed96.voice===i)+'"')+'</div>'+
+ '<div class="alert96" role="status">'+esc(ed96.voiceError)+'</div><p lang="en">'+para+'</p>'+
+ '<div class="lex96"><div><strong lang="en">'+esc(term)+'</strong><span>'+esc(meaning)+'</span></div>'+
+ pressButton96('cn',show?'收起译文':'看译文','cn96','aria-expanded="'+show+'"')+'</div>'+
+ (show?'<p class="trans96">'+esc(cn)+'</p>':'')+'</section>'+
+ '<section class="check96"><div class="kicker96"><b>读后小测</b>'+pressButton96('repeat',icon('audio',16)+' 再听一遍','again96')+'</div>'+
+ '<h3 lang="en">'+esc(q)+'</h3><div class="response96">'+response96(i)+'</div></section></div></div>'+
+ '<div class="by96">'+(auth?'首答计入成长足迹，不计平时分。':'体验模式，练习仅在本页保留。')+'</div></article>'
+}
+function silence96(){
+ if(ed96.voice!==null){stopVoice93();ed96.voice=null}
+ ed96.voiceError=''
+}
+function voiceState96(i,error=''){
+ if(tab!=='news96'||i!==ed96.story||!opened88)return
+ ed96.voiceError=error
+ const btn=el('.listen96')
+ if(btn){btn.innerHTML=listening96(i);btn.setAttribute('aria-pressed',String(ed96.voice===i))}
+ const hint=el('.alert96');if(hint)hint.textContent=error
+}
+function pressNav96(i=-1,focus=true){
+ silence96()
+ ed96.story=i
+ tab='news96';msg='';full()
+ const target=el(i<0?'.chapter96 button[aria-pressed="true"]':'.body96 h2')
+ if(focus)target?.focus({preventScroll:true})
 }
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-news93]'),card=b?.closest('[data-press93]')
- if(!card||teacher||!opened88||identity()!==token)return
- const a=b.dataset.news93,i=+card.dataset.press93
- if(a==='next'){stopVoice93();pressStep93=(pressStep93+1)%press93.length;card.outerHTML=newsToday93();return}
- if(a==='listen'||a==='repeat'){play93(press93[i][3],()=>{});return}
- if(/^[012]$/.test(a)){if(!card.querySelector('.primary'))track93('news','新闻 · '+press93[i][2],+a===press93[i][9]?100:0);card.outerHTML=newsToday93(i,+a)}
+ if(!card||teacher||!opened88||identity()!==token||!['home','inbox','news96'].includes(tab))return
+ const [a,z]=b.dataset.news93.split(':'),index=Number(z),i=+card.dataset.press93
+ const choose=tab==='news96'&&ed96.story>=0
+ if(a==='all'){ed96.topic=0;return pressNav96()}
+ if(a==='open'&&stories96[index]){
+  if(tab!=='news96')ed96.topic=0
+  ed96.scroll=tab==='news96'?app.scrollTop:0
+  return pressNav96(index)
+ }
+ if(a==='back'){pressNav96();app.scrollTop=ed96.scroll;el('.journal96 [data-news93="open:'+i+'"]')?.focus({preventScroll:true});return}
+ if(a==='topic'&&topics96[index]){ed96.topic=index;return pressNav96()}
+ if(a==='next'){
+  if(choose){const items=ordered96();return pressNav96(items[(items.indexOf(i)+1)%items.length])}
+  ed96.offset=(ed96.offset+3)%press93.length
+  card.outerHTML=newsToday93()
+  el('.switch96')?.focus({preventScroll:true});return
+ }
+ if(!choose)return
+ if(a==='listen'||a==='repeat'){
+  const stop=ed96.voice===i&&a==='listen'
+  silence96()
+  if(stop)return voiceState96(i)
+  ed96.voice=i;voiceState96(i)
+  play93(press93[i][3],()=>{ed96.voice=null;voiceState96(i)},()=>{ed96.voice=null;voiceState96(i,'暂时无法朗读，请检查设备声音后重试。')})
+  return
+ }
+ if(a==='cn'){
+  if(ed96.translations.has(i))ed96.translations.delete(i);else ed96.translations.add(i)
+  full(true);el('.cn96')?.focus({preventScroll:true});return
+ }
+ if(/^[012]$/.test(a)){
+  const first=!ed96.answers.has(i)
+  ed96.answers.set(i,+a)
+  card.querySelector('.response96').innerHTML=response96(i)
+  card.querySelector('.answers96 [aria-pressed="true"]')?.focus({preventScroll:true})
+  if(first)track93('news','新闻 · '+press93[i][2],+a===press93[i][9]?100:0)
+ }
 })
 
 function rowZone(){
@@ -2796,11 +2931,12 @@ app.addEventListener('click',e=>{
  if(['list93','openShelf93','read93','save93','share93','copy93','del93','cancel93','remove93','more93','back93','answer93','page93'].includes(a))return bookAction93(a,k,i)
  if(!teacher&&(a==='call93'||a.startsWith('phone93')))return phoneNav93(a,k,i)
  if(!teacher&&(a==='sounds93'||/^p(unit|phase|word|voice|audio|pick|next|rec)93$/.test(a)))return soundNav93(a,i)
- if((tab==='quiz'||pending)&&['home','words','inbox','growth','reload','stop'].includes(a)){
+ if((tab==='quiz'||pending)&&['home','words','news96','inbox','growth','reload','stop'].includes(a)){
  if(!confirm(pending?'本轮尚未确认保存，仍要离开吗？':'离开将放弃本轮进度，确定退出吗？'))return
  pending=quiz=null
  }
  if(!busy)ui89(a,k,i);if(a==='reload'&&!busy){if(teacher&&lesson89){flush93(versions93.get(lesson89));stash92();initial89={k:'design',resume92:true}}return load()}
+ if(!teacher&&a==='news96'){if(tab!=='news96')ed96.topic=0;return pressNav96()}
  if(['home','words','growth','inbox','scene'].includes(a))return navTo(a)
  if(!teacher&&a==='exam93')return openExam93(i);if(!teacher&&a==='ex93')return clickExam93(k);if(a==='zone'){zone=i;msg='';full(true)}
  if(a==='route'){route=i;focusWord=0;navTo('home')}
