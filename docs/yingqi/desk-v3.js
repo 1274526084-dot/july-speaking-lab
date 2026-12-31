@@ -3310,7 +3310,8 @@ function railStudio(dom,ctx){
   const boot=!dataset
   fill()
   if(boot){
-   pref=dataset.style52||{mode:0,lang:0,minutes:45,habit:''}
+   pref=dataset.style52||{mode:0,lang:0,minutes:40,habit:''}
+   if(pref.minutes===45)pref={...pref,minutes:40}
    style=pref.mode
    const selected=savedSelection()
    if(Number.isInteger(selected.topic)&&topics[selected.topic])topic=selected.topic
@@ -3649,7 +3650,7 @@ async function ensure(){
 }
 function stylePanel(){
  const list=(arr,x)=>arr.map((s,i)=>'<option value="'+i+'" '+(x===i?'selected':'')+'>'+s+'</option>').join('')
- modal('<div class="eyebrow">仅当前教师账号可见</div><h2>我的教学习惯</h2><p>每次备课沿用这些偏好，单节课也能临时切换教法。</p><div class="setting"><label>常用教法<select id="habitMode">'+list(modes,pref.mode)+'</select></label><label>课堂语言<select id="habitLang">'+list(attributes,pref.lang)+'</select></label><label>时长<select id="habitTime">'+[10,15,20,30,45,90].map(x=>'<option value="'+x+'" '+(x===pref.minutes?'selected':'')+'>'+x+' 分钟</option>').join('')+'</select></label></div><label>我的备课要求<textarea maxlength="180" id="habitText" class="edit" placeholder="比如，先给一段站内对话，学生先猜后练，每次结尾用 B 级题检验。">'+esc(pref.habit)+'</textarea></label><p class="hint">不要填写师生个人信息。保存后会在本账号的 AI 备课中使用。</p><button class="main" data-a="styleSave">设为我的默认教法</button>'+habitsView())
+ modal('<div class="eyebrow">仅当前教师账号可见</div><h2>我的教学习惯</h2><p>每次备课沿用这些偏好，单节课也能临时切换教法。</p><div class="setting"><label>常用教法<select id="habitMode">'+list(modes,pref.mode)+'</select></label><label>课堂语言<select id="habitLang">'+list(attributes,pref.lang)+'</select></label><label>时长<select id="habitTime">'+[10,15,20,30,40,90].map(x=>'<option value="'+x+'" '+(x===pref.minutes?'selected':'')+'>'+x+' 分钟</option>').join('')+'</select></label></div><label>我的备课要求<textarea maxlength="180" id="habitText" class="edit" placeholder="比如，先给一段站内对话，学生先猜后练，每次结尾用 B 级题检验。">'+esc(pref.habit)+'</textarea></label><p class="hint">不要填写师生个人信息。保存后会在本账号的 AI 备课中使用。</p><button class="main" data-a="styleSave">设为我的默认教法</button>'+habitsView())
 }
 async function saveStyle(b){
  const value={mode:+$('#habitMode').value,lang:+$('#habitLang').value,minutes:+$('#habitTime').value,habit:$('#habitText').value}

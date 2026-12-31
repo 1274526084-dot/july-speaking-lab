@@ -239,7 +239,7 @@ moments89.push(...[["1","新室友来自不同地方。介绍专业后，用哪�
 caseNames93.push(...["平等交往","包容互助","自主学习","职业选择","责任意识","团队协作","认真负责","感恩传递","坚持成长","换位思考","平等待人","真诚表达","校园认同","工匠精神","诚实守信","尊重差异","关爱同伴","终身学习","健康自律","协作互助","守时尽责","自主管理","科技向善","文化表达","合作担当","提前准备","履行承诺","诚实记录","劳逸结合","尊重隐私","珍惜光阴","合理规划","敬业奉献","严谨细致","专注做事","交流互鉴","同伴互助","平等参与","敬老关怀","迎难而上","文化传承","倾听需求","尊重劳动","守信履约","严谨操作","分工负责","集体意识","友好服务","学以致用","勤俭节约","科技向善","环境责任","志愿奉献","修身担当","兴趣育人","自主择业","诚信求职","理性沟通","尊重差异","生涯规划","诚实守信","严谨表达","持续学习","独立思考","审慎用智","关爱儿童","自我认识","科学精神","知行合一","细致观察","绿色发展","服务社会","准确沟通","礼貌待人","严谨核实","体谅同伴","协作守约","细致负责","求实辨析","守时尽责","严谨求实","尊重创造","关爱互助","认真负责","据实沟通","换位思考","守时负责","诚信填报","严谨表达","服务意识","忠实传意","遵守规程","换位思考","严谨细致","服务意识","诚实守信"])
 relay92.push(...[[97,"换一道题练「社团邀请与报名」，说出判断依据。"],[98,"换一道题练「礼貌求助与示范」，说出判断依据。"],[99,"换一道题练「听转折辨志向」，说出判断依据。"],[100,"换一道题练「听辩论辨态度」，说出判断依据。"],[101,"换一道题练「听自述分栏记」，说出判断依据。"],[102,"下一课 · 把日常活动和入学往事分两栏。"],[103,"换一道题练「一般过去时与动词」，说出判断依据。"],[104,"换一道题练「时间词辨时态」，说出判断依据。"],[105,"换一道题练「记叙文铺设场景」，说出判断依据。"],[106,"换一道题练「转折与结尾感悟」，说出判断依据。"],[107,"换一道题练「自我介绍用细节」，说出判断依据。"],[108,"下一课 · 从校训中选一个想弄懂的词。"],[109,"换一道题练「A篇词义与事例」，说出判断依据。"],[110,"换一道题练「A篇行为推断」，说出判断依据。"],[111,"换一道题练「B篇事实与猜测」，说出判断依据。"],[112,"换一道题练「B篇追溯行为原因」，说出判断依据。"],[113,"换一道题练「B篇由反转推主旨」，说出判断依据。"],[114,"下一课 · 列出复习与参赛的冲突。"],[115,"换一道题练「安慰与排查故障」，说出判断依据。"],[116,"换一道题练「四象限排优先级」，说出判断依据。"],[117,"换一道题练「听出手机用途」，说出判断依据。"],[118,"换一道题练「听转折找困难」，说出判断依据。"],[119,"换一道题练「听广播抓三层要点」，说出判断依据。"],[120,"下一课 · 找出日志里表示先后顺序的词。"],[121,"换一道题练「过去完成时」，说出判断依据。"],[122,"换一道题练「将来进行时」，说出判断依据。"],[123,"换一道题练「日志步骤排序」，说出判断依据。"],[124,"换一道题练「番茄法流程说明」，说出判断依据。"],[125,"换一道题练「问卷目的与设问」，说出判断依据。"],[126,"下一课 · 预测拖延和过度忙碌各有什么后果。"],[127,"换一道题练「A篇拖延与递进」，说出判断依据。"],[128,"换一道题练「A篇从事例看观点」，说出判断依据。"],[129,"换一道题练「B篇按日期找因果」，说出判断依据。"],[130,"换一道题练「B篇两周对照推断」，说出判断依据。"],[131,"换一道题练「中西时间观求同」，说出判断依据。"],[132,"下一课 · 看招募条件，听同学说出顾虑。"],[133,"换一道题练「看招新条件邀约」，说出判断依据。"],[134,"换一道题练「志愿活动报名」，说出判断依据。"],[135,"换一道题练「听问句辨语气」，说出判断依据。"],[136,"换一道题练「听收藏展分人物」，说出判断依据。"],[137,"换一道题练「听广播找因果」，说出判断依据。"],[138,"下一课 · 圈出活动中承受动作的事物。"],[139,"换一道题练「一般将来时被动」，说出判断依据。"],[140,"换一道题练「现在进行时被动」，说出判断依据。"],[141,"换一道题练「现在完成时被动」，说出判断依据。"],[142,"换一道题练「说明文因果链」，说出判断依据。"],[143,"换一道题练「海报报名指引」，说出判断依据。"],[144,"下一课 · 读两篇标题，预测“回报”的含义。"],[145,"换一道题练「A篇专业与实践」，说出判断依据。"],[146,"换一道题练「A篇实践与责任」，说出判断依据。"],[147,"换一道题练「B篇修正初判」，说出判断依据。"],[148,"换一道题练「B篇读懂回报」，说出判断依据。"],[149,"换一道题练「中西对读看责任」，说出判断依据。"],[168,"下一课 · 先做6月卷日常应答，标出时间、地点、人物与方式类选项。"],[151,"换一道题练「问计划与谈长处」，说出判断依据。"],[152,"换一道题练「给出求职建议」，说出判断依据。"],[153,"换一道题练「听转折辨态度」，说出判断依据。"],[154,"换一道题练「听人物与特征」，说出判断依据。"],[155,"换一道题练「听辨SWOT四项」，说出判断依据。"],[156,"下一课 · 找出职位要求，给经历标上关键词。"],[157,"换一道题练「再提同一事物用the」，说出判断依据。"],[158,"换一道题练「泛指与零冠词」，说出判断依据。"],[159,"换一道题练「议论文亮明立场」，说出判断依据。"],[160,"换一道题练「让步与回应异议」，说出判断依据。"],[161,"换一道题练「求职信用经历举证」，说出判断依据。"],[162,"下一课 · 用一句话写下你心中的成功。"],[163,"换一道题练「科学家事例与论点」，说出判断依据。"],[164,"换一道题练「读懂目标与行动」，说出判断依据。"],[165,"换一道题练「序数词与生长记录」，说出判断依据。"],[166,"换一道题练「园艺项目中的指代」，说出判断依据。"],[167,"换一道题练「从经历推断职业志向」，说出判断依据。"],[96,"回看第 1 课的自我介绍，把职业方向补进新版本。"],[169,"换一道题练「A 先判交际意图」，说出判断依据。"],[170,"换一道题练「B 记数字和限定词」，说出判断依据。"],[171,"换一道题练「B 听原因找同义项」，说出判断依据。"],[172,"换一道题练「C 多问分栏速记」，说出判断依据。"],[173,"换一道题练「D 预判听写再复核」，说出判断依据。"],[174,"下一课 · 抽看两套卷第25–34题，按词义、搭配和句法归类。"],[175,"换一道题练「词义结合主宾语」，说出判断依据。"],[176,"换一道题练「句型成对找信号」，说出判断依据。"],[177,"换一道题练「从句先查缺口」，说出判断依据。"],[178,"换一道题练「词形先定词性」，说出判断依据。"],[179,"换一道题练「动词先分主被动」，说出判断依据。"],[180,"下一课 · 看题型总览，分清五项任务的作答方式，圈出两类限词题。"],[181,"换一道题练「T1主旨与态度」，说出判断依据。"],[182,"换一道题练「T2海报分区查找」，说出判断依据。"],[183,"换一道题练「T3按栏目限词抄填」，说出判断依据。"],[184,"换一道题练「T4匹配排除法」，说出判断依据。"],[185,"换一道题练「T5简答补全句子」，说出判断依据。"],[186,"下一课 · 比较两组译文，圈出意思不同的词，再从两张申请表中找出待填栏目。"],[187,"换一道题练「圈连词判先后」，说出判断依据。"],[188,"换一道题练「段落先主干后修饰」，说出判断依据。"],[189,"换一道题练「先认栏目再填空」，说出判断依据。"],[190,"换一道题练「出差目的分点写」，说出判断依据。"],[191,"换一道题练「请假事由按序写」，说出判断依据。"],[150,"下一课 · 列出兴趣与能力，预测职业选择。"]])
 let minutes93=15,casePool93=false
-const clockNet93=()=>({15:[2,5,5,3],30:[4,8,12,6],45:[5,12,20,8],90:[10,25,40,15]})[minutes93]
+const clockNet93=()=>({15:[2,5,5,3],30:[4,8,12,6],40:[5,10,18,7],90:[10,25,40,15]})[minutes93]
 function routeBrief93(x,isValues=false){
  if(typeof x==='number')x=bank[x]
  if(x?.book94)return brief94(x,isValues)
@@ -268,7 +268,7 @@ function taskShell93(){
  return '<div class="target93"><strong>'+esc(lens?caseNames93[p.i]:r.task)+'</strong><span>'+esc(lens?'课堂任务　'+r.task:'课后成果　'+r.output)+'</span></div>'
 }
 function chooseTime93(){
- return '<div class="timing93"><span>课时</span><div>'+[15,30,45,90].map(m=>btn('time93:'+m,m+'′',minutes93===m?'picked93':'','aria-label="'+m+' 分钟" aria-pressed="'+(m===minutes93)+'"')).join('')+'</div></div>'
+ return '<div class="timing93"><span>课时</span><div>'+[15,30,40,90].map(m=>btn('time93:'+m,m+'′',minutes93===m?'picked93':'','aria-label="'+m+' 分钟" aria-pressed="'+(m===minutes93)+'"')).join('')+'</div></div>'
 }
 function mapBrief93(x,lens95=lens,mins111=minutes93){
  if(x.exam95){const c=course94(x);return ('第'+x.lesson+'课 B级'+c.kind+'，'+mins111+'分钟。先教“'+x.name+'”的方法。'+(lens95?x.challenge:x.teach95)+'易错点：'+x.trap95+'用同类题迁移复测。').slice(0,140)}
@@ -907,7 +907,7 @@ function eventNet92(key,k,target){
  if(casePool93){mode91='subject';filter91=''}
  draw();return true}
  if(key==='case93'){openRail93(k);return true}
- if(key==='time93'&&[15,30,45,90].includes(k)){
+ if(key==='time93'&&[15,30,40,90].includes(k)){
  minutes93=k;draw();map.querySelector('.timing93 [aria-pressed=true]')?.focus({preventScroll:true});return true}
  if(key==='phase92'){stage92(k);return true}
  if(key==='close92'){drawExit93(target);return true}
@@ -3166,7 +3166,7 @@ function studio111(p){
  const back=spare?button('workshop111','共备工坊','link'):''
  const head='<div class="rail111"><span>'+esc(title)+'</span><div>'+back+button('changeClass',cls+'　切换班级','link')+'</div></div>'
  if(lesson89)return head+'<details class="box revise111" '+(revise111||failure111?.k==='design'||job111?.k==='design'?'open':'')+'><summary>调整备课要求，生成新课件</summary>'+task89()+'</details>'+editor89(lesson89)
- const parts=({15:[2,3,5,5],30:[4,8,12,6],45:[5,12,18,10],90:[10,25,35,20]})[studioMins93]
+ const parts=({15:[2,3,5,5],30:[4,8,12,6],40:[5,10,18,7],45:[5,12,18,10],90:[10,25,35,20]})[studioMins93]
  const context=passages112[lesson-1],local=context&&idea.includes(context[3])&&idea.includes(context[0])
  const steps=local?[['导入',context[0]+' · '+context[3]],['示范',p.teach95||p.rule],['练习',context[4]],['验收',context[5]+' 请学生先作答，再说明理由。']]:[['导入',p.challenge],['示范',p.teach95||p.rule],['练习',brief.task||p.q],['验收',brief.output||p.rule]]
  const note=steps.map(([k,v],i)=>'<li><span>'+k+'<small>'+parts[i]+'′</small></span>'+esc(v)+'</li>').join('')
@@ -3613,6 +3613,7 @@ const timetable92=[
  ['迁移检测','NEW CONTEXT','Use it in a new situation.',5,4],
  ['离堂任务','EXIT TICKET','Hand in your own example.',4,5]
 ]
+const timetable127=timetable92.map((row,i)=>row.map((v,k)=>k===3?[2,3,5,5,4,4,6,4,4,3][i]:v))
 const sessions92=new WeakMap()
 function noteText92(p){
  return String(p.q).includes('___')?String(p.q).replace(/_{2,}/,()=>p.key):String(p.key)
@@ -3644,7 +3645,7 @@ function expand92(pack){
  pack.slides=[open,pre,demo,model,test,practice,pair,peer,exit,out]
 }
 let studioMins93=15,studioValues93=false
-const long93=new WeakMap(),times93=[15,30,45,90]
+const long93=new WeakMap(),times93=[15,30,40,90]
 function launch93(start){
  studioMins93=times93.includes(+start?.minutes93)?+start.minutes93:15
  studioValues93=!!start?.values93
@@ -3661,7 +3662,7 @@ function form93(p){
 }
 function outline93(p){
  const r=typeof routeBrief93==='function'?routeBrief93(p,studioValues93):null,
- mins=studioMins93,parts=mins===90?[10,25,35,20]:mins===45?[5,12,18,10]:mins===30?[4,8,12,6]:[2,3,5,5]
+ mins=studioMins93,parts=mins===90?[10,25,35,20]:mins===40?[5,10,18,7]:mins===45?[5,12,18,10]:mins===30?[4,8,12,6]:[2,3,5,5]
  return '<div class="box strategy89"><aside>'+scene89(station.indexOf(p.lens)===5?4:1)+'</aside><div><small>'+mins+' 分钟 · 备课预览</small><h2>'+esc(p.name)+'</h2>'+
  ['导入','示范','练习','验收'].map((h,i)=>'<p><b>'+parts[i]+' 分钟 · '+h+'　</b>'+esc([p.challenge,p.q+' → '+p.key+'。'+p.rule,r?.task||'两人合作，围绕'+res().place+'改写一处关键信息。',r?.output||'互换作品，指出目标表达和需要核实的信息。'][i])+'</p>').join('')+'</div></div>'
 }
@@ -3672,7 +3673,7 @@ function saveEdit93(fresh){
 }
 function restoreLesson93(pack){
  lesson89=pack
- studioMins93=times93.includes(+pack.minutes93)?+pack.minutes93:pack.slides.filter(x=>!x.activity93).length===10?45:15
+ studioMins93=(times93.includes(+pack.minutes93)||+pack.minutes93===45)?+pack.minutes93:pack.slides.filter(x=>!x.activity93).length===10?45:15
  pack.minutes93=studioMins93
  idea=typeof pack.brief93==='string'?pack.brief93:idea||''
  studioValues93=!!pack.values93
@@ -3685,18 +3686,18 @@ function slot93(pack,m){
  if(pages.length===10)long93.set(pack,pages)
  const short=pages.length===10?[0,2,4,6,8].map(i=>pages[i]):pages
  pack.slides=short
- if(m>=45&&short.length===5){
+ if(m>=40&&short.length===5){
   const old=long93.get(pack)
   if(old)pack.slides=old.slice()
   else{expand92(pack);long93.set(pack,pack.slides.slice())}
  }
  pack.slides=pack.slides.slice()
- pack.slides.splice(pack.slides.length-(m>=45?2:1),0,...extras)
+ pack.slides.splice(pack.slides.length-(m>=40?2:1),0,...extras)
 }
 function switch93(m){
  if(!times93.includes(m)||busy||!teacher||work!=='design')return
  const pack=lesson89
- const withTime=v=>v?.replace(/([。，])(?:15|30|45|90)\s*分钟([，。])(?=围绕|聚焦|先教)/,(_,a,b)=>a+m+' 分钟'+b)
+ const withTime=v=>v?.replace(/([。，])(?:15|30|40|45|90)\s*分钟([，。])(?=围绕|聚焦|先教)/,(_,a,b)=>a+m+' 分钟'+b)
  idea=withTime(idea)
  if(pack)pack.brief93=withTime(pack.brief93)
  studioMins93=m;revise111=true;keep111()
@@ -3709,7 +3710,7 @@ function switch93(m){
  msg='';full(true)
 }
 function switch92(){
- switch93(studioMins93>=45?15:45)
+ switch93(studioMins93>=40?15:40)
  el('.editor89')?.scrollIntoView({block:'start'})
 }
 function syncLesson92(){}
@@ -3717,10 +3718,10 @@ function track92(){}
 function stage91(i,count,slide){
  const p=work==='design'?lesson89:null
  const rows=p?.slides||[]
- if(rows.length!==count||!rows[i]||(slide&&rows[i]!==slide))return count===10?timetable92[i]:count===5?stages91[i]:['课堂活动','IN CLASS','Think. Share. Reflect.',2,i%6]
+ if(rows.length!==count||!rows[i]||(slide&&rows[i]!==slide))return count===10?((p?.minutes93||studioMins93)===40?timetable127:timetable92)[i]:count===5?stages91[i]:['课堂活动','IN CLASS','Think. Share. Reflect.',2,i%6]
  const regular=rows.filter(s=>!s.activity93)
  const j=regular.indexOf(rows[i]),kind=rows[i].activity93,game=kind==='game'
- const phases=regular.length===10?timetable92:stages91
+ const phases=regular.length===10?((p.minutes93||studioMins93)===40?timetable127:timetable92):stages91
  const same=kind?rows.filter(s=>s.activity93===kind):[]
  const step=kind?same.indexOf(rows[i])+1:0
  const info=kind?[game?'闯关 '+step:'检测 '+step,game?'RAIL QUEST':'QUICK CHECK',game?'Win a star in 30 seconds.':'Choose alone, then explain.',1,game?0:3]:phases[j]||['课堂活动','IN CLASS','Think. Share. Reflect.',2,i%6]
@@ -3769,7 +3770,7 @@ async function addActivity93(kind){
   }))
   const base=pack.slides.filter(s=>s.activity93!==kind)
   const where=base.findIndex(s=>s.activity93==='quiz')
-  const pos=game&&where>=0?where:base.length-(studioMins93>=45?2:1)
+  const pos=game&&where>=0?where:base.length-(studioMins93>=40?2:1)
   base.splice(pos,0,...slides)
   pack.slides=base;pack.brief93=brief;slide89=pos;saveEdit93()
  }catch(e){if(qid===epoch&&!failure111)fail111(kind,warn(e))}
@@ -3779,7 +3780,7 @@ async function addActivity93(kind){
 function flow92(pack){
  if(work==='ppt')return ''
  const big=pack.slides.filter(x=>!x.activity93).length===10
- return '<div class="flow92"><div><small>LESSON STUDIO　/　'+(pack.minutes93||studioMins93)+' MIN　/　'+pack.slides.length+' 页'+'</small> <h2>'+caption94(bank[pick89])+'　'+esc(bank[pick89].name)+'</h2><p>'+(big?'含诊断、示范、分层操练、互评和离堂任务。':'课时可调整，互动页随课件导出。')+'</p></div>'+button('expand92',big?'切回 15 分钟微课':'展开 45 分钟常规课 ↗','sun89')+'</div>'
+ return '<div class="flow92"><div><small>LESSON STUDIO　/　'+(pack.minutes93||studioMins93)+' MIN　/　'+pack.slides.length+' 页'+'</small> <h2>'+caption94(bank[pick89])+'　'+esc(bank[pick89].name)+'</h2><p>'+(big?'含诊断、示范、分层操练、互评和离堂任务。':'课时可调整，互动页随课件导出。')+'</p></div>'+button('expand92',big?'切回 15 分钟微课':'展开 40 分钟常规课 ↗','sun89')+'</div>'
 }
 function guide92(){
  return '<div class="guide92"><div><b>01　选择内容</b>从图谱带入知识点，调整情境和难度。</div><div><b>02　生成与修改</b>逐页编辑，设置问题、提示和答案。</div><div><b>03　上课与跟进</b>打开互动放映或导出 PPT 和 Word 教案。</div></div>'
